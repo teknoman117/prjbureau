@@ -164,3 +164,31 @@ def run(input, pins, device, *, strategy={}, options=[], name="work", format="v"
                 f.write(struct.pack('i', 0))
                 pickle.dump(exn, f)
             raise
+
+
+# Number of fitter processes `prefetch` may run at once (default 1: no prefetching).
+jobs = int(os.environ.get("PRJBUREAU_JOBS", "1"))
+
+
+def _prefetch_one(call):
+    input, pins, device, kwargs = call
+    try:
+        run(input, pins, device, name=f"work{os.getpid()}", **kwargs)
+    except (subprocess.CalledProcessError, FitterError):
+        pass # cached as well; reported when the fuzzer runs it
+
+
+def prefetch(calls):
+    """Fill the cache for `calls`, a list of `(input, pins, device, kwargs)` arguments of `run`,
+    using `PRJBUREAU_JOBS` fitter processes in parallel. Fuzzers whose next runs do not depend on
+    each other's results call this before running them one by one as usual, so the results are
+    the same as without prefetching."""
+    if not has_cache or jobs <= 1 or len(calls) <= 1:
+        return
+    import multiprocessing
+    # the workers do not interfere: util.runner runs the fitters side by side, every run with a
+    # FITTERDIR of its own (locally, and in a container with PRJBUREAU_RUNNER=podman or docker)
+    with multiprocessing.get_context("fork").Pool(jobs) as pool:
+        for _ in pool.imap_unordered(_prefetch_one, calls):
+            pass
+
