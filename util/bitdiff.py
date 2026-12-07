@@ -2,19 +2,24 @@ from collections import defaultdict
 from bitarray import bitarray
 
 
+def _endian(bits):
+    # a method before bitarray 3, an attribute since
+    return bits.endian() if callable(bits.endian) else bits.endian
+
+
 def _pairwise_difference(bitstreams, expected, *, scope):
-    pairwise_xor = bitarray(bitstreams[0], endian=bitstreams[0].endian())
+    pairwise_xor = bitarray(bitstreams[0], endian=_endian(bitstreams[0]))
     pairwise_xor.setall(0)
     for a, b in zip(bitstreams, bitstreams[1:]):
         pairwise_xor |= a ^ b
     if scope is not None:
-        mask = bitarray(len(pairwise_xor), endian=pairwise_xor.endian())
+        mask = bitarray(len(pairwise_xor), endian=_endian(pairwise_xor))
         mask.setall(0)
         for n in scope:
             mask[n] = 1
         pairwise_xor &= mask
 
-    fuses = pairwise_xor.search(bitarray([1]))
+    fuses = list(pairwise_xor.search(bitarray([1])))
     assert pairwise_xor.count(1) == expected, \
            f"{pairwise_xor.count(1)} fuses differ ({expected} expected): {fuses}"
     return fuses
