@@ -1,4 +1,4 @@
-import os, os.path, ntpath
+import os, os.path
 import subprocess
 import hashlib
 import struct
@@ -7,7 +7,7 @@ import json
 from contextlib import contextmanager
 from bitarray import bitarray
 
-from . import root_dir, progress, vendor
+from . import root_dir, progress, runner, vendor
 from .jesd3 import JESD3Parser
 
 
@@ -15,17 +15,6 @@ vendor_dir = vendor.vendor_dir
 work_dir   = os.path.join(root_dir, "work")
 cache_dir  = os.path.join(root_dir, "cache")
 has_cache  = os.path.exists(cache_dir)
-
-fitter_env = {
-    **os.environ,
-    "WINEPREFIX": f"{os.getenv('HOME')}/.wine_atf"
-}
-subprocess.call([
-    "wineserver", "-p"
-], env=fitter_env)
-fitter_env["FITTERDIR"] = subprocess.check_output([
-    "winepath", "-w", vendor_dir
-], env=fitter_env, text=True).strip()
 
 
 class FitterError(Exception):
@@ -78,8 +67,9 @@ def run_uncached(input, pins, device, *, strategy={}, options=[], name="work", f
     strategy_options = []
     for strategy_option in strategy.items():
         strategy_options += ["-strategy", *strategy_option]
-    subprocess.check_output([
-        "wine", ntpath.join(fitter_env["FITTERDIR"], f"fit{series[3:7]}.exe"),
+    # the fitter runs through util.runner, beside any other runs, in work_dir
+    fitter_args = [
+        f"fit{series[3:7]}.exe",
         "-silent",
         "-i", f"{name}.{format}",
         "-o", f"{name}.jed",
@@ -88,7 +78,10 @@ def run_uncached(input, pins, device, *, strategy={}, options=[], name="work", f
         "-preassign", "keep",
         *options,
         *strategy_options,
-    ], cwd=work_dir, env=fitter_env)
+    ]
+    status, _ = runner.run(fitter_args, work_dir)
+    if status != 0:
+        raise subprocess.CalledProcessError(status, fitter_args)
 
     with open(os.path.join(work_dir, f"{name}.fit"), encoding='windows-1252') as f:
         fitter_log = f.read()
