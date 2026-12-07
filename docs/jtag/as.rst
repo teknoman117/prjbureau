@@ -196,7 +196,7 @@ Every density has standard, low-power (``L``), 3.3 V (``V``) and 3.3 V low-power
    ATF1504ASV    ``0151403f``  BSDL
    ATF1508AS     ``0150803f``  BSDL
    ATF1508ASV    ``0151803f``  BSDL
-   ``…L``        as without L  no BSDL file; the vendor software expects the same IDCODE
+   ``…L``        as without L  BSDL of the part without L (``bsdl/1508_readme.txt``: the ATF1508AS files are for AS/ASL, the ASV files for ASV/ASVL; taken to hold for the ATF1502 and ATF1504 too); the vendor software expects the same IDCODE
    ============= ============= ==============================================================
 
 The vendor software expects these values with every bit compared, and for the ATF1502ASVL it checks no IDCODE.
@@ -243,7 +243,7 @@ Every statement on this page that is about the vendor software comes from the SV
 
 What does not come from the vendor software's files:
 
-* The IDCODEs fuseconv checks: the BSDL files, by ``fuzzers/035-idcode``; for the L parts, which have none, the part's without L.
+* The IDCODEs fuseconv checks: the BSDL files, by ``fuzzers/035-idcode``; for the L parts, the files of the part without L, as the vendor's readme of the ATF1508 files says (``bsdl/1508_readme.txt``).
 
 * The meaning of the cells: ``read_protection``, ``jtag_pin_func`` and ``arming_switch`` are the database's (fuzzers 030, 033 and 034) for the ATF1502AS, ATF1504AS and ATF1508AS, as ``util/device.py`` has them (``util/test_fuseconv_as.py`` checks it); the vendor's *secure* step agrees for ``read_protection``.
 * The :ref:`order of programming <flowas-order>` that fuseconv uses: it follows the requirements of the :doc:`programming options <../options/program>`, and it was not tested on a device.
