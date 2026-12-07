@@ -29,6 +29,7 @@ Source = "https://github.com/whitequark/prjbureau"
 prjbureau-database = "prjbureau.database:main"
 prjbureau-fuseconv = "prjbureau.fuseconv:main"
 prjbureau-fusecli = "prjbureau.fusecli:main"
+prjbureau-svfinfo = "prjbureau.svfinfo:main"
 
 [tool.hatch.build.targets.sdist]
 only-include = ["pyproject.toml", "README.md", "LICENSE.txt", "util", "database.json",

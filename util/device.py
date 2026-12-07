@@ -261,19 +261,20 @@ class ATF1508ASDevice(ATF15xxDevice):
 
 
 
-# The fuses the order of programming depends on, by their database names (config section):
-# `arming_switch` is the first configuration fuse (in the word at 0x100), `read_protection` the
-# first fuse after the 32 configuration fuses and `jtag_pin_func` the next (both in the 4-bit
-# word at 0x200). docs/options/program.rst says in which order they must be written.
-ATF1502ASDevice.arming_switch_fuse   = 16750
-ATF1504ASDevice.arming_switch_fuse   = 34134
-ATF1508ASDevice.arming_switch_fuse   = 74082
-ATF1502ASDevice.read_protection_fuse = 16782
-ATF1502ASDevice.jtag_pin_func_fuse   = 16783
-ATF1504ASDevice.read_protection_fuse = 34166
-ATF1504ASDevice.jtag_pin_func_fuse   = 34167
-ATF1508ASDevice.read_protection_fuse = 74114
-ATF1508ASDevice.jtag_pin_func_fuse   = 74115
+# The cells the order of programming depends on (docs/options/program.rst), the same in every
+# density: `arming_switch` is column 31 of the configuration word (0x100), `read_protection` and
+# `jtag_pin_func` are columns 3 and 2 of the 4-bit word at 0x200. For every density these are the
+# database's fuses (fuzzers 030-device, 033-arming, 034-security), checked by
+# util/test_fuseconv_as.py; for `read_protection` the vendor software agrees, as its "secure" step
+# clears column 3 of word 0x200 on every density (docs/jtag/as.rst, "How the flows were
+# determined").
+CONFIG_WORD, ARMING_SWITCH_COL = 0x100, 31
+PROTECTION_WORD, READ_PROTECTION_COL, JTAG_PIN_FUNC_COL = 0x200, 3, 2
+
+for _device in (ATF1502ASDevice, ATF1504ASDevice, ATF1508ASDevice):
+    _device.arming_switch_fuse   = _device.svf_to_jed_coords(CONFIG_WORD, ARMING_SWITCH_COL)
+    _device.read_protection_fuse = _device.svf_to_jed_coords(PROTECTION_WORD, READ_PROTECTION_COL)
+    _device.jtag_pin_func_fuse   = _device.svf_to_jed_coords(PROTECTION_WORD, JTAG_PIN_FUNC_COL)
 
 
 def _variant(base, name, idcode):
