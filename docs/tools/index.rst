@@ -10,3 +10,4 @@ To use these tools, :ref:`set up <develop>` the development environment first.
    fusecli
    vendor
    runner
+   atmisp

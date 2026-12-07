@@ -18,5 +18,12 @@ c652478e7d2fc067655b9779539493e9e806119c  fit1502.exe
 e278af83b4de5d690713580e490ab54c69e01511  fit1504.exe
 e1dcce0fade88ef2706691d6c8640ab5088a3e1d  fit1508.exe
 
+For util.atmisp (writing SVF files with the vendor programming software), optionally ATMISP 7.3
+(its installer's version, v7.3; its release notes date it March 28th, 2020), the two files from its
+installation directory; ftd2xx.dll is the FTDI driver it ships, v2.12.28 by its release notes:
+
+460209b23ee18fbbe8221799a8c191c93048f941  ATMISP.exe
+f315dcc6154427f06aa0a16e44c149527d61d918  ftd2xx.dll
+
 util.runner copies every file of this directory into the wine prefixes it runs them in
 (C:\vendor); see docs/tools/runner.rst.
