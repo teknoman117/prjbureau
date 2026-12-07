@@ -11,8 +11,9 @@ class SVFRecorder(SVFEventHandler):
     # the AS series' data instructions (ATF_DATA0..3)
     DATA_INSTRUCTIONS = range(ATF15xxInstr.ISC_DATA, ATF15xxInstr.ISC_DATA + 4)
 
-    def __init__(self, *, address_msb_first=False, data_instructions=None):
+    def __init__(self, *, address_msb_first=False, data_instructions=None, erase_instruction=None):
         self.address_msb_first = address_msb_first
+        self.erase_instruction = erase_instruction or ATF15xxInstr.ISC_LATCH_ERASE
         self.data_instructions = set(data_instructions or self.DATA_INSTRUCTIONS)
         self.steps = []         # short descriptions, in order
         self.addresses = {}     # data instruction -> addresses scanned before it, in order
@@ -39,7 +40,7 @@ class SVFRecorder(SVFEventHandler):
     def svf_sir(self, tdi, smask, tdo, mask):
         self._ir = int.from_bytes(tdi.tobytes(), 'little')
         self.steps.append("IR {:03x}".format(self._ir))
-        if self._ir == ATF15xxInstr.ISC_LATCH_ERASE:
+        if self._ir == self.erase_instruction:
             self.erases += 1
 
     def svf_sdr(self, tdi, smask, tdo, mask):
@@ -161,17 +162,40 @@ def arg_parser():
     effect instead (the order of the steps is not compared). Works on the SVF files written by
     the vendor's programming software as on those written by fuseconv.
     """))
+    parser.add_argument(
+        '-d', '--device', metavar='DEVICE', default=None,
+        help='read the files as for DEVICE; for a BE-series device, the BE protocol: 16-bit '
+             'addresses MSB first, page and word data, bulk erase, and the words programmed as '
+             'fuseconv reads them back (verified words are not listed)')
     parser.add_argument('svf', metavar='SVF', type=argparse.FileType('r'), nargs='+',
                         help='one file to describe, or two to compare')
     return parser
 
 
+def record_as(file, device_name):
+    """`record`, for the named device (AS by default; the BE series by its own protocol)."""
+    from .fuseconv import DEVICES, read_svf
+    from .device_be import ATF15xxBEDevice, ATF15xxBEInstr
+    device = DEVICES[device_name] if device_name else None
+    if device is None or not issubclass(device, ATF15xxBEDevice):
+        return record(file)
+    text = file.read()
+    import io
+    recorder = record(io.StringIO(text), address_msb_first=True,
+                      data_instructions=(ATF15xxBEInstr.ISC_PAGE_DATA, ATF15xxBEInstr.ISC_WORD_DATA),
+                      erase_instruction=ATF15xxBEInstr.ISC_BULK_ERASE)
+    words, _ = read_svf(io.StringIO(text), device)
+    recorder.programmed = {index: word.to01() for index, word in words.items()}
+    recorder.verified = {}
+    return recorder
+
+
 def main():
     args = arg_parser().parse_args()
     if len(args.svf) == 1:
-        print(describe(record(args.svf[0])))
+        print(describe(record_as(args.svf[0], args.device)))
     elif len(args.svf) == 2:
-        diffs = compare(record(args.svf[0]), record(args.svf[1]))
+        diffs = compare(record_as(args.svf[0], args.device), record_as(args.svf[1], args.device))
         print("\n".join(diffs) if diffs else "same effect")
         raise SystemExit(1 if diffs else 0)
     else:
