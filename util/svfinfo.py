@@ -8,8 +8,14 @@ from .device import ATF15xxInstr
 class SVFRecorder(SVFEventHandler):
     """Records what an AS-series programming SVF does: the steps in order, and their effect."""
 
-    def __init__(self):
+    # the AS series' data instructions (ATF_DATA0..3)
+    DATA_INSTRUCTIONS = range(ATF15xxInstr.ISC_DATA, ATF15xxInstr.ISC_DATA + 4)
+
+    def __init__(self, *, address_msb_first=False, data_instructions=None):
+        self.address_msb_first = address_msb_first
+        self.data_instructions = set(data_instructions or self.DATA_INSTRUCTIONS)
         self.steps = []         # short descriptions, in order
+        self.addresses = {}     # data instruction -> addresses scanned before it, in order
         self.idcode = None      # expected IDCODE (a 32-bit scan with TDO), if any
         self.erases = 0
         self.programmed = {}    # address -> word: the AND of every write (programming clears)
@@ -37,13 +43,21 @@ class SVFRecorder(SVFEventHandler):
             self.erases += 1
 
     def svf_sdr(self, tdi, smask, tdo, mask):
-        # (the data of short scans: addresses, keys, the small registers)
-        value = " ({:x})".format(int.from_bytes(tdi.tobytes(), 'little')) if len(tdi) <= 32 else ""
+        # (the data of short scans: keys, the small registers; addresses are listed separately)
+        if self._ir == ATF15xxInstr.ISC_ADDRESS:
+            value = " (address)"
+        elif len(tdi) <= 32:
+            value = " ({:x})".format(int.from_bytes(tdi.tobytes(), 'little'))
+        else:
+            value = ""
         self.steps.append("DR {}{}{}".format(len(tdi), value, " expect" if tdo is not None else ""))
+        if self._ir in self.data_instructions and self._addr is not None:
+            self.addresses.setdefault(self._ir, []).append(self._addr)
         if self._ir == ATF15xxInstr.IDCODE and tdo is not None and len(tdo) == 32:
             self.idcode = int.from_bytes(tdo.tobytes(), 'little')
         elif self._ir == ATF15xxInstr.ISC_ADDRESS:
-            self._addr = int.from_bytes(tdi.tobytes(), 'little')
+            self._addr = int(tdi.to01(), 2) if self.address_msb_first \
+                else int.from_bytes(tdi.tobytes(), 'little')
         elif self._ir is not None and (self._ir & ~0x3) == ATF15xxInstr.ISC_DATA:
             if tdo is not None:
                 self.verified[self._addr] = tdo.to01()
@@ -62,8 +76,21 @@ class SVFRecorder(SVFEventHandler):
             self._data = None
 
 
-def record(file):
-    recorder = SVFRecorder()
+def ranges(values):
+    """'a..b c d..e' for the distinct values, in hexadecimal."""
+    out, start, prev = [], None, None
+    for v in sorted(set(values)) + [None]:
+        if start is not None and v is not None and v == prev + 1:
+            prev = v
+            continue
+        if start is not None:
+            out.append("{:x}".format(start) if start == prev else "{:x}..{:x}".format(start, prev))
+        start = prev = v
+    return " ".join(out)
+
+
+def record(file, **kwargs):
+    recorder = SVFRecorder(**kwargs)
     SVFParser(file.read(), recorder).parse_file()
     return recorder
 
@@ -72,7 +99,6 @@ def collapsed(steps):
     """The steps with runs of the same step counted, and the per-word blocks of programming and
     verification shown once with their count."""
     out = []
-    steps = [s if not s.startswith("DR 11 (") else "DR 11 (address)" for s in steps]
     for step in steps:
         if out and out[-1][0] == step:
             out[-1][1] += 1
@@ -105,7 +131,9 @@ def describe(recorder):
                                                           len(recorder.verified)),
              "last writes: {}".format(" ".join("{:03x}".format(a)
                                                for a in recorder.program_order[-4:])),
-             "steps:"]
+             "addresses scanned before each data instruction:"]
+    lines += ["  IR {:03x}: {}".format(ir, ranges(addrs)) for ir, addrs in sorted(recorder.addresses.items())]
+    lines += ["steps:"]
     lines += ["  " + s for s in collapsed(recorder.steps)]
     return "\n".join(lines)
 
