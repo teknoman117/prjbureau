@@ -5,7 +5,7 @@ from bitarray import bitarray
 
 
 
-__all__ = ['ATF15xxInstr', 'ATF1502ASDevice', 'ATF1504ASDevice', 'ATF1508ASDevice']
+__all__ = ['ATF15xxInstr', 'ATF1502ASDevice', 'ATF1504ASDevice', 'ATF1508ASDevice', 'AS_DEVICES']
 
 
 class ATF15xxInstr(enum.IntEnum):
@@ -259,6 +259,46 @@ class ATF1508ASDevice(ATF15xxDevice):
             return 74118 + (15 - svf_col)
         assert False
 
+
+
+# The fuses the order of programming depends on, by their database names (config section):
+# `arming_switch` is the first configuration fuse (in the word at 0x100), `read_protection` the
+# first fuse after the 32 configuration fuses and `jtag_pin_func` the next (both in the 4-bit
+# word at 0x200). docs/options/program.rst says in which order they must be written.
+ATF1502ASDevice.arming_switch_fuse   = 16750
+ATF1504ASDevice.arming_switch_fuse   = 34134
+ATF1508ASDevice.arming_switch_fuse   = 74082
+ATF1502ASDevice.read_protection_fuse = 16782
+ATF1502ASDevice.jtag_pin_func_fuse   = 16783
+ATF1504ASDevice.read_protection_fuse = 34166
+ATF1504ASDevice.jtag_pin_func_fuse   = 34167
+ATF1508ASDevice.read_protection_fuse = 74114
+ATF1508ASDevice.jtag_pin_func_fuse   = 74115
+
+
+def _variant(base, name, idcode):
+    return type(name + 'Device', (base,), {'idcode': idcode, '__doc__': name})
+
+
+# Device names and the IDCODE that the vendor programming software (Atmel ATMISP 7.3) expects in
+# the IDCODE scan of the SVF files it writes for each (a Blank Check of that device). The L
+# (low-power) parts have the IDCODE of the standard part, the V (3.3 V) parts their own. ATMISP
+# writes no IDCODE check for the ATF1502ASVL, so neither does fuseconv (idcode None). The fuse
+# packing is the same for every name of a density.
+AS_DEVICES = {
+    'ATF1502AS':   ATF1502ASDevice,
+    'ATF1502ASL':  _variant(ATF1502ASDevice, 'ATF1502ASL', 0x0150203f),
+    'ATF1502ASV':  _variant(ATF1502ASDevice, 'ATF1502ASV', 0x0151203f),
+    'ATF1502ASVL': _variant(ATF1502ASDevice, 'ATF1502ASVL', None),
+    'ATF1504AS':   ATF1504ASDevice,
+    'ATF1504ASL':  _variant(ATF1504ASDevice, 'ATF1504ASL', 0x0150403f),
+    'ATF1504ASV':  _variant(ATF1504ASDevice, 'ATF1504ASV', 0x0151403f),
+    'ATF1504ASVL': _variant(ATF1504ASDevice, 'ATF1504ASVL', 0x0151403f),
+    'ATF1508AS':   ATF1508ASDevice,
+    'ATF1508ASL':  _variant(ATF1508ASDevice, 'ATF1508ASL', 0x0150803f),
+    'ATF1508ASV':  _variant(ATF1508ASDevice, 'ATF1508ASV', 0x0151803f),
+    'ATF1508ASVL': _variant(ATF1508ASDevice, 'ATF1508ASVL', 0x0151803f),
+}
 
 if __name__ == '__main__':
     with open('atf1502as_svf2jed.csv', 'w') as f:
