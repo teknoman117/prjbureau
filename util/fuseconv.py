@@ -125,8 +125,8 @@ def _bitarray_to_hex(input_bits):
 
 
 def write_svf_be(file, svf_bits, device, *, comment):
-    """BE-series programming sequence, following the one written by Atmel ATMISP 7.3 (see the
-    open-atf150x specification, chapter 7.5): bulk erase, then every word written through the
+    """BE-series programming sequence, following the one written by Atmel ATMISP 7.3 (see
+    docs/jtag/be.rst): bulk erase, then every word written through the
     32-word page buffer and the trailing words one at a time, then verified."""
     I = ATF15xxBEInstr
     w = file.write

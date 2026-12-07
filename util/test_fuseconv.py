@@ -49,3 +49,27 @@ class BEPackingTestCase(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FusemapCSVTestCase(unittest.TestCase):
+    """The BE packing tables (util/device_be.py) equal the maps matched from ATMISP's SVF files
+    (fusemap/, see fusemap/README.txt), cell for cell."""
+
+    def check(self, device_name, csv_name):
+        import csv, os
+        device = DEVICES[device_name]
+        path = os.path.join(os.path.dirname(__file__), '..', 'fusemap', csv_name + '_svf2jed.csv')
+        with open(path) as f:
+            matched = {(int(r['SVF ROW']), int(r['SVF COL'])): int(r['JED']) for r in csv.DictReader(f)}
+        stored = {}
+        for row in range(device.word_count):
+            for col in range(8):
+                index = device.svf_to_jed_coords(row, col)
+                if index is not None:
+                    stored[(row, col)] = index
+        self.assertEqual(stored, matched)
+
+    def test_atf1502be(self): self.check('ATF1502BE', 'atf1502be')
+    def test_atf1504be(self): self.check('ATF1504BE', 'atf1504be')
+    def test_atf1508be(self): self.check('ATF1508BE', 'atf1508be')
+    def test_atf1508re(self): self.check('ATF1508RE', 'atf1508be')
