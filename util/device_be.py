@@ -7,7 +7,9 @@
 # software writes: given JED files in which every fuse spells out its own index in binary across
 # the set (all 0, all 1, and fuse i = bit k of i), the fuse behind every bit of every scan can be
 # read back. They reproduce ATMISP's SVF bit-for-bit for those files and for random fuse maps of
-# every BE device. Source: the open-atf150x specification, §5.3 "BE-type families".
+# every BE device. The maps themselves are in fusemap/atf150*be_*.csv, written by util.patgen and
+# util.patmatch from ATMISP's SVF files (fusemap/README.txt); util/test_fuseconv.py checks these
+# tables against them.
 #
 # Notation: a segment covers rows r0..r1; with i = row - r0, g = i // G and k = i % G (G = None:
 # g = 0, k = i), the cell in column c (0..7) holds fuse  base + g + rstride*k + T[c].

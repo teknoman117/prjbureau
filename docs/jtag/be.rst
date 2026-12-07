@@ -5,7 +5,7 @@ ATF15xxBE devices store their configuration in integrated Flash memory organized
 
 .. caution::
 
-   The description below was obtained from the vendor programming software (Atmel ATMISP 7.3): its programming sequences were reconstructed and the SVF files produced by :doc:`fuseconv <../tools/fuseconv>` program exactly the same words as the SVF files ATMISP writes for the same JED files. It has **not** been tested on BE silicon.
+   The description below was obtained from the vendor programming software (Atmel ATMISP 7.3), from the SVF files it writes for generated JED files: its programming sequences were reconstructed from them, the packing was matched with ``util.patgen`` and ``util.patmatch`` (``fusemap/``), and the SVF files produced by :doc:`fuseconv <../tools/fuseconv>` program exactly the same words as the SVF files ATMISP writes for the same JED files. It has **not** been tested on BE or RE silicon (ATF1502BE, ATF1504BE, ATF1508BE, ATF1508RE): treat it as experimental.
 
 JTAG instructions
 =================
