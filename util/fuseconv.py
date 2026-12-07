@@ -7,9 +7,13 @@ from .svf import SVFParser, SVFEventHandler
 from .device import *
 
 
-def read_jed(file):
+def read_jed(file, *, with_security=False):
+    """The fuse array and the design specification; with `with_security`, also the security
+    field (`G`: 1 asks the programmer to set read protection, 0 or absent does not)."""
     parser = JESD3Parser(file.read().encode('ascii'))
     parser.parse()
+    if with_security:
+        return parser.fuse, parser.design_spec.decode('ascii'), bool(parser.security_fuse)
     return parser.fuse, parser.design_spec.decode('ascii')
 
 
@@ -63,7 +67,12 @@ class ATFSVFEventHandler(SVFEventHandler):
 
     def svf_runtest(self, run_state, run_count, run_clock, min_time, max_time, end_state):
         if not self.erase and self.ir == ATF15xxInstr.ISC_PROGRAM_ERASE:
-            self.bits[self.addr] = self.data
+            # Programming only clears cells, so a word written twice holds the AND of both
+            # (the protection word is written again at the end of a flow).
+            if self.addr in self.bits:
+                self.bits[self.addr] = self.bits[self.addr] & self.data
+            else:
+                self.bits[self.addr] = self.data
 
 
 def read_svf(file):
@@ -80,7 +89,40 @@ def _bitarray_to_hex(input_bits):
     return bits.tobytes().hex()
 
 
-def write_svf(file, svf_bits, device, *, comment):
+OPERATIONS = ('program', 'verify', 'erase', 'blank-check')
+
+
+def protection_word(device):
+    """The address of the word holding `read_protection` and `jtag_pin_func`, and those two cells."""
+    addr, rp_col = device.jed_to_svf_coords(device.read_protection_fuse)
+    addr2, jtag_col = device.jed_to_svf_coords(device.jtag_pin_func_fuse)
+    assert addr == addr2
+    return addr, rp_col, jtag_col
+
+
+def blank_words(device):
+    """Every word of the device as an erased device holds it: all ones."""
+    ones = bitarray(device.fuse_count)
+    ones.setall(1)
+    return device.jed_to_svf(ones)
+
+
+def write_svf(file, svf_bits, device, *, comment, operation='program', secure=False):
+    """Write an SVF file that performs `operation` on a single device.
+
+    program      erase, program every word, verify it, as the vendor's software does; in the
+                 order docs/options/program.rst requires: the word with `arming_switch` after
+                 every other, then the word with `read_protection` and `jtag_pin_func`, written
+                 first with both off (1) so that everything can be verified, and once more at
+                 the very end with its final value if the fuse map or `secure` asks for read
+                 protection or user pins
+    verify       compare every word with `svf_bits`
+    erase        erase, then check that every word is blank
+    blank-check  check that every word is blank
+
+    `secure` sets read protection after programming and verifying (the vendor's
+    Program/Verify/Secure, and its Program/Verify of a JED file with `G1`).
+    """
     # This code is kind of awful.
     def emit_header():
         for comment_line in comment.splitlines():
@@ -94,6 +136,9 @@ def write_svf(file, svf_bits, device, *, comment):
         file.write("TIR 0;\n")
         file.write("STATE RESET;\n")
     def emit_check_idcode(idcode):
+        if idcode is None:
+            file.write("// No IDCODE check for this device\n")
+            return
         file.write("// Check IDCODE\n")
         file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.IDCODE))
         file.write("SDR 32 TDI (ffffffff)\n\tTDO ({:08x})\n\tMASK (ffffffff);\n".format(idcode))
@@ -142,14 +187,40 @@ def write_svf(file, svf_bits, device, *, comment):
             int(data.to01()[::-1], 2), len(data) // 4,
             (1 << len(data)) - 1, len(data) // 4))
 
+    assert operation in OPERATIONS
     emit_header()
     emit_check_idcode(device.idcode)
     emit_enable()
-    emit_erase()
-    for svf_row in svf_bits:
-        emit_program(svf_row, svf_bits[svf_row])
-    for svf_row in svf_bits:
-        emit_verify(svf_row, svf_bits[svf_row])
+    if operation in ('erase', 'blank-check'):
+        if operation == 'erase':
+            emit_erase()
+        for svf_row, word in sorted(blank_words(device).items()):
+            emit_verify(svf_row, word)
+    elif operation == 'verify':
+        for svf_row in svf_bits:
+            emit_verify(svf_row, svf_bits[svf_row])
+    else:
+        # The protection word last, and first with both options off so that the words before
+        # it, and itself, can be verified (docs/options/program.rst).
+        prot, rp_col, jtag_col = protection_word(device)
+        final = svf_bits[prot].copy()
+        if secure:
+            final[rp_col] = 0
+        safe = final.copy()
+        safe[rp_col] = 1
+        safe[jtag_col] = 1
+        config = device.jed_to_svf_coords(device.arming_switch_fuse)[0]
+        order = [r for r in svf_bits if r not in (prot, config)] + [config]
+        emit_erase()
+        for svf_row in order:
+            emit_program(svf_row, svf_bits[svf_row])
+        emit_program(prot, safe)
+        for svf_row in order:
+            emit_verify(svf_row, svf_bits[svf_row])
+        emit_verify(prot, safe)
+        if final != safe:
+            file.write("// Protection word, final value (cannot be verified once it applies)\n")
+            emit_program(prot, final)
     emit_disable()
 
 
@@ -173,11 +244,19 @@ def arg_parser():
     """))
     parser.add_argument(
         '-d', '--device', metavar='DEVICE',
-        choices=('ATF1502AS', 'ATF1504AS', 'ATF1508AS'), default='ATF1502AS',
+        choices=tuple(AS_DEVICES), default='ATF1502AS',
         help='Select the device to use.')
     parser.add_argument(
-        'input', metavar='INPUT', type=ATFFileType('r'),
-        help='Read fuses from file INPUT.')
+        '--operation', choices=OPERATIONS, default='program',
+        help='The SVF file performs: program (erase, program, verify; the default), verify, '
+             'erase (and check that the device is blank), or blank-check. Erase and blank-check '
+             'take no input file.')
+    parser.add_argument(
+        '--secure', action='store_true',
+        help='Set read protection after programming (also done when the JED file has G1).')
+    parser.add_argument(
+        'input', metavar='INPUT', type=ATFFileType('r'), nargs='?',
+        help='Read fuses from file INPUT (not with --operation erase or blank-check).')
     parser.add_argument(
         'output', metavar='OUTPUT', type=ATFFileType('w'),
         help='Write fuses to file OUTPUT.')
@@ -186,19 +265,23 @@ def arg_parser():
 
 def main():
     args = arg_parser().parse_args()
+    device = AS_DEVICES[args.device]
 
-    if args.device == 'ATF1502AS':
-        device = ATF1502ASDevice
-    elif args.device == 'ATF1504AS':
-        device = ATF1504ASDevice
-    elif args.device == 'ATF1508AS':
-        device = ATF1508ASDevice
-    else:
-        assert False
+    if args.operation in ('erase', 'blank-check'):
+        if args.input is not None:
+            raise SystemExit(f"--operation {args.operation} takes no input file")
+        if not args.output.name.lower().endswith('.svf'):
+            raise SystemExit(f"--operation {args.operation} writes an SVF file")
+        write_svf(args.output, {}, device, comment=args.device, operation=args.operation)
+        return
+    if args.input is None:
+        raise SystemExit("an input file is required")
 
     jed_bits = svf_bits = None
+    secure = args.secure
     if args.input.name.lower().endswith('.jed'):
-        jed_bits, comment = read_jed(args.input)
+        jed_bits, comment, g = read_jed(args.input, with_security=True)
+        secure = secure or g
         if device.fuse_count != len(jed_bits):
             raise SystemExit(f"Device has {device.fuse_count} fuses, JED file "
                              f"has {len(jed_bits)}; wrong --device option?")
@@ -214,7 +297,8 @@ def main():
     elif args.output.name.lower().endswith('.svf'):
         if svf_bits is None:
             svf_bits = device.jed_to_svf(jed_bits)
-        write_svf(args.output, svf_bits, device, comment=comment)
+        write_svf(args.output, svf_bits, device, comment=comment,
+                  operation=args.operation, secure=secure)
     else:
         assert False
 
