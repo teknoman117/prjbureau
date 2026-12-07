@@ -223,7 +223,19 @@ It is not known whether a device needs any of this; fuseconv does not do it.
 How the flows were determined
 -----------------------------
 
-Every statement on this page that is about the vendor software comes from the SVF files it writes, read with :doc:`svfinfo <../tools/svfinfo>`. To repeat it, write the SVF files in the vendor software, for a chain of one device each and with *Write SVF file* selected (the files used were written with ATMISP 7.3, SVF revision D, TCK 1 µs, with the TAP reset option on); a JED file written by the fitter for any design will do where one is needed, as long as it leaves ``read_protection`` off; for a JED file with ``G1``, add the field ``G1*`` after ``QF``. Then:
+Every statement on this page that is about the vendor software comes from the SVF files it writes, read with :doc:`svfinfo <../tools/svfinfo>`. To repeat it, write the SVF files with :doc:`util.atmisp <../tools/atmisp>`, or by hand in the vendor software, for a chain of one device each and with *Write SVF file* selected (the files used were written with ATMISP 7.3, SVF revision D, TCK 1 µs, with the TAP reset option on: ``util.atmisp``'s defaults); a JED file written by the fitter for any design will do where one is needed, as long as it leaves ``read_protection`` off; for a JED file with ``G1``, add the field ``G1*`` after ``QF``. For example:
+
+.. code-block:: console
+
+   $ python3 -m util.atmisp -d ATF1504ASV --operation blank-check -o id_ATF1504ASV.svf
+   $ python3 -m util.atmisp -d ATF1504AS --operation erase -o erase.svf
+   $ python3 -m util.atmisp design.jed design_g1.jed
+   $ python3 -m util.atmisp --operation program-secure -o secure.svf design.jed
+   $ python3 -m util.svfinfo id_ATF1504ASV.svf
+   $ python3 -m util.fuseconv -d ATF1504AS --operation erase fuseconv_erase.svf
+   $ python3 -m util.svfinfo erase.svf fuseconv_erase.svf
+
+Then:
 
 .. table::
    :widths: auto
