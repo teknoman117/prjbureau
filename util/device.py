@@ -285,13 +285,13 @@ def _variant(base, name, idcode):
 for _device in (ATF1502ASDevice, ATF1504ASDevice, ATF1508ASDevice):
     _device.idcode_mask = 0xffffefff
 
-# Device names and their IDCODEs, as the vendor's BSDL files (bsdl/) give them for the AS and ASV
-# parts (database: `idcodes`, fuzzers/035-idcode; util/test_fuseconv_as.py checks these against
-# it). The low-power (L) parts have no BSDL file of their own: the vendor's readme of the
-# ATF1508 BSDL files (bsdl/1508_readme.txt) gives the AS files for the AS and ASL parts and the
-# ASV files for the ASV and ASVL parts, and the same is taken for the ATF1502 and ATF1504, whose
-# readmes are not in bsdl/. The vendor programming software (Atmel ATMISP 7.3) expects these
-# IDCODEs for every L part but the ATF1502ASVL, for which it checks none (docs/jtag/as.rst).
+# Device names and their IDCODEs, as the vendor's BSDL files (bsdl/) give them (database:
+# `idcodes`, fuzzers/035-idcode; util/test_fuseconv_as.py checks these against it). The low-power
+# (L) parts have no BSDL file of their own: the vendor's readmes (bsdl/*_readme.txt) give the AS
+# files for the AS and ASL parts and the ASV files for the ASV and ASVL parts. They name no file
+# for the ATF1502ASVL; it is given the ATF1502ASV's IDCODE here, as for the other densities, which
+# is an assumption. The vendor programming software (Atmel ATMISP 7.3) expects these IDCODEs for
+# every L part but the ATF1502ASVL, for which it checks none (docs/jtag/as.rst).
 # The fuse packing is the same for every name of a density.
 AS_DEVICES = {
     'ATF1502AS':   ATF1502ASDevice,

@@ -511,7 +511,7 @@ This option :ref:`configures <reset_hysteresis>` the behavior of the power-on re
 Node ``device['idcodes']``
 ==========================
 
-This node maps the name of every part of this density that has a BSDL file (e.g. ``ATF1504AS`` and ``ATF1504ASV``) to the IDCODE it reports: ``value`` and ``mask``, eight hexadecimal digits each; a bit that is 0 in ``mask`` may read either way. It is read from the vendor's BSDL files (``bsdl/``) by ``fuzzers/035-idcode``, and is absent for densities without one.
+This node maps the name of every part of this density that a BSDL file is for (e.g. ``ATF1504AS``, ``ATF1504ASL``, ``ATF1504ASV`` and ``ATF1504ASVL``) to the IDCODE it reports: ``value`` and ``mask``, eight hexadecimal digits each; a bit that is 0 in ``mask`` may read either way. It is read from the vendor's BSDL files (``bsdl/``) by ``fuzzers/035-idcode``, which takes the parts each file is for from the vendor's readmes (``bsdl/*_readme.txt``; a file named for the AS part is also for the ASL part), and is absent for densities without one.
 
 Node ``device['user']``
 =======================
