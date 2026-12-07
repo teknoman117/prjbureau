@@ -109,10 +109,23 @@ class FuseconvASTestCase(unittest.TestCase):
     def test_variants(self):
         for name, device in AS_DEVICES.items():
             text = svf(device, None, operation='blank-check')
-            if device.idcode is None:
-                self.assertNotIn('SIR 10 TDI (059)', text, name)
-            else:
-                self.assertIn('TDO ({:08x})'.format(device.idcode), text, name)
+            self.assertIn('TDO ({:08x})\n\tMASK ({:08x})'.format(device.idcode, device.idcode_mask), text, name)
+
+    def test_idcodes_are_the_database_ones(self):
+        import json, os
+        with open(os.path.join(os.path.dirname(__file__), '..', 'database.json')) as f:
+            db = json.load(f)
+        checked = 0
+        for name, device in AS_DEVICES.items():
+            entry = db.get(name[:len('ATF1502AS')], {}).get('idcodes', {})
+            # an L part, which has no BSDL file, has the IDCODE of the part without L
+            part = name if name in entry else name[:-1] if name.endswith('L') else None
+            if part not in entry:
+                continue
+            self.assertEqual((device.idcode, device.idcode_mask),
+                             (int(entry[part]['value'], 16), int(entry[part]['mask'], 16)), name)
+            checked += 1
+        self.assertGreater(checked, 0)
 
     def test_option_cells_are_the_database_fuses(self):
         import json, os
