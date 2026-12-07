@@ -24,7 +24,7 @@ BE-series CPLDs have a 10 bit long instruction register. The programming-related
    ``ISC_DISABLE``       ``2a5``      10        leave programming mode (DR ``000``)
    ``ISC_SELECT_BANK1``  ``290``      —         select words 0..4811
    ``ISC_HANDSHAKE``     ``291``      —
-   ``ISC_CONTROL``       ``292``      8         ``06`` / ``02`` before a write, ``03`` before a read
+   ``ISC_CONTROL``       ``292``      8         ``06`` / ``02`` before a write, ``03`` before a read (MSB first)
    ``ISC_BULK_ERASE``    ``293``      —         wait 1.8 s
    ``ISC_SELECT_BANK2``  ``294``      —         select words 4812.. (ATF1508BE/RE only)
    ``ISC_ADDRESS``       ``2a1``      16        word address, shifted MSB first
@@ -59,9 +59,11 @@ In all flows, after shifting into IR or DR, enter Run-Test/Idle. *Handshake* mea
 To program a page of 32 words ``data`` at word address ``32 × p`` (or a single word at address ``a``):
 
   1. Handshake with the bank select instruction.
-  2. Shift ``ISC_CONTROL``, shift ``06``, run 8 and then 10 TCK cycles.
+  2. Shift ``ISC_CONTROL``, shift ``06`` (most significant bit first, as the address), then run
+     8 and 10 TCK cycles for a page (and wait 1 µs in bank 2); for a single word, run 8 TCK
+     cycles, wait 1 µs and run 10 (in bank 2: run 8 and 10, then wait 1 µs).
   3. Handshake with ``ISC_HANDSHAKE``, then with the bank select instruction.
-  4. Shift ``ISC_CONTROL``, shift ``02``, run 8 and then 5 TCK cycles.
+  4. Shift ``ISC_CONTROL``, shift ``02``, run 8 TCK cycles, and 5 more for a page or in bank 2.
   5. Shift ``ISC_ADDRESS``, shift the address (MSB first), run 16 TCK cycles.
   6. Shift ``ISC_PAGE_DATA`` (``ISC_WORD_DATA``), shift the data, run 256 (8) TCK cycles.
   7. Shift ``ISC_PROGRAM``, wait 10 ms; handshake with ``ISC_HANDSHAKE``.
@@ -69,6 +71,30 @@ To program a page of 32 words ``data`` at word address ``32 × p`` (or a single 
 To read back, use ``ISC_CONTROL`` value ``03`` (once, with 8 TCK cycles), the address as above, and shift the page or word out of ``ISC_PAGE_DATA``/``ISC_WORD_DATA``.
 
 The complete sequence used by ``fuseconv`` is: check IDCODE, enable, bulk erase, disable, enable, program every page and single word of every bank, verify them, disable.
+
+The vendor software's files also enter programming mode before the IDCODE check, leave it twice after the bulk erase and reset the TAP before entering it again, and wait 50 ms around every TAP reset. It is not known whether a device needs any of this; fuseconv does not do it.
+
+How the flows were determined
+=============================
+
+As for the :ref:`AS series <jtagas-determined>`, from the SVF files the vendor software writes, read with :doc:`svfinfo <../tools/svfinfo>` and its ``-d`` option for the BE protocol. For each of ATF1502BE, ATF1504BE, ATF1508BE and ATF1508RE, write the SVF file of *Program/Verify* of a JED file (one-device chain, *Write SVF file*; any JED file of that fuse count) in the vendor software, convert the same JED file with ``fuseconv -d DEVICE``, and:
+
+.. table::
+   :widths: auto
+
+   ================================ ======================================================================================
+   Statement                        What to look at
+   ================================ ======================================================================================
+   Instructions, data lengths,      ``svfinfo -d DEVICE VENDOR.svf``: the steps (the data of scans up to 32 bits is shown,
+   control bytes, waits             so ``DR 8 (60)`` is the control byte ``06`` shifted most significant bit first)
+   Memory layout                    the same: "addresses scanned before each data instruction" (``2a2`` pages, ``2a3``
+                                    single words; bank 2 after ``294``)
+   The words programmed             ``svfinfo -d DEVICE VENDOR.svf FUSECONV.svf``: "same effect"
+   The whole flow                   ``diff`` of the two ``svfinfo -d DEVICE`` outputs: only the vendor's extra steps above
+   ================================ ======================================================================================
+
+The instruction names and the "Function" column above are descriptions of what the instructions are used for in those files, not names or functions the vendor documents.
+
 
 Fuse packing
 ============
