@@ -235,6 +235,7 @@ Every statement on this page that is about the vendor software comes from the SV
                                                                                    ``svfinfo VENDOR.svf FUSECONV.svf`` against ``fuseconv --secure`` (or the ``G1`` file):
                                                                                    "same effect", on every density
    Vendor's order of the last words    *Program/Verify*                            "last writes": ``200 300 100``
+   Memory layout                       *Program/Verify*                            "addresses scanned before each data instruction" (``ATF_DATA0`` to ``ATF_DATA3``)
    The vendor's other steps and waits  all of the above, and *Read UES*            ``svfinfo FILE``, the steps
    =================================== =========================================== ===========================================================================================
 
