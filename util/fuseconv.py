@@ -141,7 +141,7 @@ def write_svf_be(file, svf_bits, device, *, comment):
         else:
             w("SDR {} TDI ({:0{}x});\n".format(len(bits), value, digits))
     def byte(value):
-        return bitarray(format(value, '08b')[::-1], endian='little')
+        return bitarray(format(value, '08b'), endian='little') # MSB first, as the address
     def addr16(value):
         return bitarray(format(value, '016b'), endian='little') # MSB first
     def idle():
@@ -158,11 +158,23 @@ def write_svf_be(file, svf_bits, device, *, comment):
             out += svf_bits[offset + index]
         return out
     def write(sel, address, data_ir, data, page):
+        # the waits differ between pages and single words, and between the banks (as the vendor
+        # software's SVF files have them: docs/jtag/be.rst, How the flows were determined)
+        bank2 = sel == I.ISC_SELECT_BANK2
         hs(sel)
-        sir(I.ISC_CONTROL); sdr(byte(0x06)); idle(); clocks(8); clocks(10)
+        sir(I.ISC_CONTROL); sdr(byte(0x06)); idle()
+        if page:
+            clocks(8); clocks(10)
+            if bank2: wait_us(1)
+        elif bank2:
+            clocks(8); clocks(10); wait_us(1)
+        else:
+            clocks(8); wait_us(1); clocks(10)
         hs(I.ISC_HANDSHAKE)
         hs(sel)
-        sir(I.ISC_CONTROL); sdr(byte(0x02)); idle(); clocks(8); clocks(5)
+        sir(I.ISC_CONTROL); sdr(byte(0x02)); idle(); clocks(8)
+        if page or bank2:
+            clocks(5)
         sir(I.ISC_ADDRESS); sdr(addr16(address)); idle(); clocks(16)
         sir(data_ir); sdr(data); idle(); clocks(256 if page else 8)
         sir(I.ISC_PROGRAM); idle(); wait_us(10001)
