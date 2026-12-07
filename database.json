@@ -10532,6 +10532,10 @@
         "value": "0150203f",
         "mask": "ffffefff"
       },
+      "ATF1502ASL": {
+        "value": "0150203f",
+        "mask": "ffffefff"
+      },
       "ATF1502ASV": {
         "value": "0151203f",
         "mask": "ffffefff"
@@ -43228,7 +43232,15 @@
         "value": "0150403f",
         "mask": "ffffefff"
       },
+      "ATF1504ASL": {
+        "value": "0150403f",
+        "mask": "ffffefff"
+      },
       "ATF1504ASV": {
+        "value": "0151403f",
+        "mask": "ffffefff"
+      },
+      "ATF1504ASVL": {
         "value": "0151403f",
         "mask": "ffffefff"
       }
@@ -111249,7 +111261,15 @@
         "value": "0150803f",
         "mask": "ffffefff"
       },
+      "ATF1508ASL": {
+        "value": "0150803f",
+        "mask": "ffffefff"
+      },
       "ATF1508ASV": {
+        "value": "0151803f",
+        "mask": "ffffefff"
+      },
+      "ATF1508ASVL": {
         "value": "0151803f",
         "mask": "ffffefff"
       }

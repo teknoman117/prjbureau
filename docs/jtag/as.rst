@@ -196,10 +196,12 @@ Every density has standard, low-power (``L``), 3.3 V (``V``) and 3.3 V low-power
    ATF1504ASV    ``0151403f``  BSDL
    ATF1508AS     ``0150803f``  BSDL
    ATF1508ASV    ``0151803f``  BSDL
-   ``…L``        as without L  BSDL of the part without L (``bsdl/1508_readme.txt``: the ATF1508AS files are for AS/ASL, the ASV files for ASV/ASVL; taken to hold for the ATF1502 and ATF1504 too); the vendor software expects the same IDCODE
+   ``…L``        as without L  BSDL of the part without L: the vendor's readmes (``bsdl/*_readme.txt``) give the AS files for the AS and ASL parts, the ASV files for the ASV and ASVL parts; the vendor software expects the same IDCODE
+   ATF1502ASVL   ``0151203f``  assumed, as the ATF1502ASV's: the vendor's readme (``bsdl/1502_readme.txt``) names no BSDL file for it, and the vendor software checks no IDCODE for it
    ============= ============= ==============================================================
 
 The vendor software expects these values with every bit compared, and for the ATF1502ASVL it checks no IDCODE.
+The database (``device['idcodes']``) has every value here but the assumed one.
 
 .. _jtagas-vendor:
 
@@ -243,7 +245,7 @@ Every statement on this page that is about the vendor software comes from the SV
 
 What does not come from the vendor software's files:
 
-* The IDCODEs fuseconv checks: the BSDL files, by ``fuzzers/035-idcode``; for the L parts, the files of the part without L, as the vendor's readme of the ATF1508 files says (``bsdl/1508_readme.txt``).
+* The IDCODEs fuseconv checks: the BSDL files and the parts the vendor's readmes say each is for (``bsdl/*_readme.txt``), by ``fuzzers/035-idcode``; for the ATF1502ASVL, which no file is for, the ATF1502ASV's, an assumption.
 
 * The meaning of the cells: ``read_protection``, ``jtag_pin_func`` and ``arming_switch`` are the database's (fuzzers 030, 033 and 034) for the ATF1502AS, ATF1504AS and ATF1508AS, as ``util/device.py`` has them (``util/test_fuseconv_as.py`` checks it); the vendor's *secure* step agrees for ``read_protection``.
 * The :ref:`order of programming <flowas-order>` that fuseconv uses: it follows the requirements of the :doc:`programming options <../options/program>`, and it was not tested on a device.

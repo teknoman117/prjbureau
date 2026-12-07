@@ -115,17 +115,22 @@ class FuseconvASTestCase(unittest.TestCase):
         import json, os
         with open(os.path.join(os.path.dirname(__file__), '..', 'database.json')) as f:
             db = json.load(f)
-        checked = 0
+        checked, missing = 0, set()
         for name, device in AS_DEVICES.items():
-            entry = db.get(name[:len('ATF1502AS')], {}).get('idcodes', {})
-            # an L part, which has no BSDL file, has the IDCODE of the part without L
-            part = name if name in entry else name[:-1] if name.endswith('L') else None
-            if part not in entry:
+            density = name[:len('ATF1502AS')]
+            if 'idcodes' not in db.get(density, {}):
+                continue
+            entry = db[density]['idcodes']
+            if name not in entry:
+                missing.add(name)
                 continue
             self.assertEqual((device.idcode, device.idcode_mask),
-                             (int(entry[part]['value'], 16), int(entry[part]['mask'], 16)), name)
+                             (int(entry[name]['value'], 16), int(entry[name]['mask'], 16)), name)
             checked += 1
         self.assertGreater(checked, 0)
+        # no vendor BSDL file is for the ATF1502ASVL (bsdl/1502_readme.txt); fuseconv assumes the
+        # ATF1502ASV's IDCODE for it
+        self.assertEqual(missing, {'ATF1502ASVL'})
 
     def test_option_cells_are_the_database_fuses(self):
         import json, os
