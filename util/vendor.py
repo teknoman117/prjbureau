@@ -18,7 +18,9 @@ from . import root_dir
 __all__ = ['VendorFile', 'KNOWN', 'vendor_dir', 'sha1', 'identify', 'inventory', 'fingerprint']
 
 
-vendor_dir = os.path.join(root_dir, "vendor")
+# PRJBUREAU_VENDOR names another directory to take the vendor's files from
+vendor_dir = os.path.abspath(os.environ.get("PRJBUREAU_VENDOR") or
+                             os.path.join(root_dir, "vendor"))
 
 
 # package: the vendor's package the file is installed by, with its version;

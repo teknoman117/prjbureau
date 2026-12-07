@@ -17,3 +17,6 @@ d3c1c8535e0842f342c2b6e724cbaaefe6ee5f22  atmel.std
 c652478e7d2fc067655b9779539493e9e806119c  fit1502.exe
 e278af83b4de5d690713580e490ab54c69e01511  fit1504.exe
 e1dcce0fade88ef2706691d6c8640ab5088a3e1d  fit1508.exe
+
+util.runner copies every file of this directory into the wine prefixes it runs them in
+(C:\vendor); see docs/tools/runner.rst.

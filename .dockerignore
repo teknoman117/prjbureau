@@ -1,0 +1,3 @@
+# nothing of the repository goes into the image but Containerfile, above all not vendor/
+*
+!Containerfile
