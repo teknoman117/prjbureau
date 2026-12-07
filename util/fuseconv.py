@@ -135,13 +135,10 @@ def write_svf(file, svf_bits, device, *, comment, operation='program', secure=Fa
         file.write("TDR 0;\n")
         file.write("TIR 0;\n")
         file.write("STATE RESET;\n")
-    def emit_check_idcode(idcode):
-        if idcode is None:
-            file.write("// No IDCODE check for this device\n")
-            return
+    def emit_check_idcode(idcode, mask=0xffffffff):
         file.write("// Check IDCODE\n")
         file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.IDCODE))
-        file.write("SDR 32 TDI (ffffffff)\n\tTDO ({:08x})\n\tMASK (ffffffff);\n".format(idcode))
+        file.write("SDR 32 TDI (ffffffff)\n\tTDO ({:08x})\n\tMASK ({:08x});\n".format(idcode, mask))
     def emit_enable():
         file.write("// ISC enable\n")
         file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.ISC_CONFIG))
@@ -189,7 +186,7 @@ def write_svf(file, svf_bits, device, *, comment, operation='program', secure=Fa
 
     assert operation in OPERATIONS
     emit_header()
-    emit_check_idcode(device.idcode)
+    emit_check_idcode(device.idcode, getattr(device, 'idcode_mask', 0xffffffff))
     emit_enable()
     if operation in ('erase', 'blank-check'):
         if operation == 'erase':

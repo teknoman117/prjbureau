@@ -264,6 +264,21 @@
           ],
           "additionalProperties": false
         },
+        "idcodes": {
+          "type": "object",
+          "patternProperties": {
+            "^ATF15\\w+$": {
+              "type": "object",
+              "properties": {
+                "value": {"type": "string", "pattern": "^[0-9a-f]{8}$"},
+                "mask": {"type": "string", "pattern": "^[0-9a-f]{8}$"}
+              },
+              "required": ["value", "mask"],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
         "user": {
           "type": "array",
           "items": [

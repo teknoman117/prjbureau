@@ -182,22 +182,24 @@ The vendor software writes the words in another order: after the rows ``200``, t
 Device variants
 ---------------
 
-Every density has standard, low-power (``L``), 3.3 V (``V``) and 3.3 V low-power (``VL``) parts. They share the memory layout and the fuse packing. The IDCODE the vendor software expects for each:
+Every density has standard, low-power (``L``), 3.3 V (``V``) and 3.3 V low-power (``VL``) parts. They share the memory layout and the fuse packing. Their IDCODEs, as the vendor's BSDL files (``bsdl/``) give them (database ``idcodes``, read by ``fuzzers/035-idcode``); bit 12 may read either way (an ``X`` in the BSDL files), so the IDCODE check masks it:
 
 .. table::
    :widths: auto
 
-   ============= =============
-   Device        IDCODE
-   ============= =============
-   ATF1502AS(L)  ``0150203f``
-   ATF1502ASV    ``0151203f``
-   ATF1502ASVL   (none: the vendor software checks no IDCODE)
-   ATF1504AS(L)  ``0150403f``
-   ATF1504ASV(L) ``0151403f``
-   ATF1508AS(L)  ``0150803f``
-   ATF1508ASV(L) ``0151803f``
-   ============= =============
+   ============= ============= ==============================================================
+   Device        IDCODE        Source
+   ============= ============= ==============================================================
+   ATF1502AS     ``0150203f``  BSDL
+   ATF1502ASV    ``0151203f``  BSDL
+   ATF1504AS     ``0150403f``  BSDL
+   ATF1504ASV    ``0151403f``  BSDL
+   ATF1508AS     ``0150803f``  BSDL
+   ATF1508ASV    ``0151803f``  BSDL
+   ``…L``        as without L  no BSDL file; the vendor software expects the same IDCODE
+   ============= ============= ==============================================================
+
+The vendor software expects these values with every bit compared, and for the ATF1502ASVL it checks no IDCODE.
 
 .. _jtagas-vendor:
 
@@ -227,7 +229,7 @@ Every statement on this page that is about the vendor software comes from the SV
    =================================== =========================================== ===========================================================================================
    Statement                           Vendor operation(s)                         What to look at
    =================================== =========================================== ===========================================================================================
-   IDCODE of each device name          *Blank Check* of each name                  ``svfinfo FILE``: "IDCODE expected" (none: a one-bit scan, for the ATF1502ASVL)
+   What the vendor expects as IDCODE   *Blank Check* of each name                  ``svfinfo FILE``: "IDCODE expected" (none: a one-bit scan, for the ATF1502ASVL)
    Erase, blank check, verify          *Erase*, *Blank Check*, *Verify*            ``svfinfo VENDOR.svf FUSECONV.svf`` with the same device and ``--operation``: "same effect"
    Program                             *Program/Verify*                            the same, with the JED file
    Secure, and ``G1``                  *Program/Verify/Secure*; *Program/Verify*   ``svfinfo``: the steps end with ``IR 292`` ``DR 4 (7)``, written to ``200`` (the last of
@@ -240,6 +242,8 @@ Every statement on this page that is about the vendor software comes from the SV
    =================================== =========================================== ===========================================================================================
 
 What does not come from the vendor software's files:
+
+* The IDCODEs fuseconv checks: the BSDL files, by ``fuzzers/035-idcode``; for the L parts, which have none, the part's without L.
 
 * The meaning of the cells: ``read_protection``, ``jtag_pin_func`` and ``arming_switch`` are the database's (fuzzers 030, 033 and 034) for the ATF1502AS, ATF1504AS and ATF1508AS, as ``util/device.py`` has them (``util/test_fuseconv_as.py`` checks it); the vendor's *secure* step agrees for ``read_protection``.
 * The :ref:`order of programming <flowas-order>` that fuseconv uses: it follows the requirements of the :doc:`programming options <../options/program>`, and it was not tested on a device.

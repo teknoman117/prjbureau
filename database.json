@@ -10526,6 +10526,16 @@
       "TDO": "M20",
       "TCK": "M25",
       "PD2": "M31"
+    },
+    "idcodes": {
+      "ATF1502AS": {
+        "value": "0150203f",
+        "mask": "ffffefff"
+      },
+      "ATF1502ASV": {
+        "value": "0151203f",
+        "mask": "ffffefff"
+      }
     }
   },
   "ATF1502BE": {
@@ -43212,6 +43222,16 @@
       "TCK": "M48",
       "TDO": "M56",
       "CLK3": "M64"
+    },
+    "idcodes": {
+      "ATF1504AS": {
+        "value": "0150403f",
+        "mask": "ffffefff"
+      },
+      "ATF1504ASV": {
+        "value": "0151403f",
+        "mask": "ffffefff"
+      }
     }
   },
   "ATF1504BE": {
@@ -111223,6 +111243,16 @@
       "TCK": "M96",
       "TDO": "M112",
       "CLK3": "M128"
+    },
+    "idcodes": {
+      "ATF1508AS": {
+        "value": "0150803f",
+        "mask": "ffffefff"
+      },
+      "ATF1508ASV": {
+        "value": "0151803f",
+        "mask": "ffffefff"
+      }
     }
   }
 }

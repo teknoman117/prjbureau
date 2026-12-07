@@ -281,16 +281,21 @@ def _variant(base, name, idcode):
     return type(name + 'Device', (base,), {'idcode': idcode, '__doc__': name})
 
 
-# Device names and the IDCODE that the vendor programming software (Atmel ATMISP 7.3) expects in
-# the IDCODE scan of the SVF files it writes for each (a Blank Check of that device). The L
-# (low-power) parts have the IDCODE of the standard part, the V (3.3 V) parts their own. ATMISP
-# writes no IDCODE check for the ATF1502ASVL, so neither does fuseconv (idcode None). The fuse
-# packing is the same for every name of a density.
+# Every AS part reports its IDCODE with bit 12 undetermined (an X in its BSDL file).
+for _device in (ATF1502ASDevice, ATF1504ASDevice, ATF1508ASDevice):
+    _device.idcode_mask = 0xffffefff
+
+# Device names and their IDCODEs, as the vendor's BSDL files (bsdl/) give them for the AS and ASV
+# parts (database: `idcodes`, fuzzers/035-idcode; util/test_fuseconv_as.py checks these against
+# it). The low-power (L) parts have no BSDL file; they are given the IDCODE of the part without
+# L, which the vendor programming software (Atmel ATMISP 7.3) expects for every one of them but
+# the ATF1502ASVL, for which it checks no IDCODE at all (docs/jtag/as.rst, Device variants).
+# The fuse packing is the same for every name of a density.
 AS_DEVICES = {
     'ATF1502AS':   ATF1502ASDevice,
     'ATF1502ASL':  _variant(ATF1502ASDevice, 'ATF1502ASL', 0x0150203f),
     'ATF1502ASV':  _variant(ATF1502ASDevice, 'ATF1502ASV', 0x0151203f),
-    'ATF1502ASVL': _variant(ATF1502ASDevice, 'ATF1502ASVL', None),
+    'ATF1502ASVL': _variant(ATF1502ASDevice, 'ATF1502ASVL', 0x0151203f),
     'ATF1504AS':   ATF1504ASDevice,
     'ATF1504ASL':  _variant(ATF1504ASDevice, 'ATF1504ASL', 0x0150403f),
     'ATF1504ASV':  _variant(ATF1504ASDevice, 'ATF1504ASV', 0x0151403f),
