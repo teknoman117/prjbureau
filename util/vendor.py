@@ -2,7 +2,7 @@
 
 A file is known by its SHA-1. The fitters exist in two builds, which differ in what they accept
 (see ``vendor/README.txt``); the database and the fuzzers' results can depend on the build, so
-the tools say which one they ran.
+the tools say which one they ran. The programming software (ATMISP) is known the same way.
 """
 
 import os
@@ -51,6 +51,13 @@ KNOWN = {
         VendorFile("fit1504.exe", "WinCUPL 5.30.4", "1.8.7.8"),
     "e1dcce0fade88ef2706691d6c8640ab5088a3e1d":
         VendorFile("fit1508.exe", "WinCUPL 5.30.4", "1.8.7.8"),
+
+    # ATMISP 7.3 (its installer's version, v7.3; its release notes date it 2020-03-28, and name
+    # the FTDI driver it ships v2.12.28). The program does not report its version.
+    "460209b23ee18fbbe8221799a8c191c93048f941":
+        VendorFile("ATMISP.exe",  "ATMISP 7.3", None),
+    "f315dcc6154427f06aa0a16e44c149527d61d918":
+        VendorFile("ftd2xx.dll",  "ATMISP 7.3", None),
 }
 
 # the files the fitters read: the program, and the libraries in FITTERDIR

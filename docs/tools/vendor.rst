@@ -13,7 +13,9 @@ The vendor's programs are not part of this repository; ``vendor/README.txt`` say
 * **ProChip Designer:** the database was first made with these files. Their versions were not recorded.
 * **WinCUPL 5.30.4:** the version is the installer's product version. Its fitters report ``Fitter Version 1.8.7.8 (02-05-03)``.
 
-``util.vendor`` knows each file by its SHA-1, and says which package and version it comes from. ``util.toolchain`` puts the SHA-1s of the fitter and of its libraries into the key of each cached fitter run, so that results from one build are never taken for the other's. It warns once about each file it does not know.
+The programming software, for :doc:`util.atmisp <atmisp>`, is **ATMISP 7.3**: its installer gives the version as v7.3, and its release notes date it 2020-03-28. ``ftd2xx.dll`` is the FTDI driver it ships, v2.12.28 by the same notes. The program itself does not report a version.
+
+``util.vendor`` knows each file by its SHA-1, and says which package and version it comes from. ``util.toolchain`` puts the SHA-1s of the fitter and of its libraries into the key of each cached fitter run, so that results from one build are never taken for the other's; ``util.atmisp`` checks its two files the same way. Both warn once about each file they do not know.
 
 Example
 =======
