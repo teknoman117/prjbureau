@@ -12,3 +12,4 @@ cache/
 *.bak
 /*.py
 !templates/*.jed
+/dist/

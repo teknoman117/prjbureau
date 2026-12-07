@@ -1,12 +1,23 @@
 import os.path
+import sys
 import json
+import argparse
 import contextlib
 
 from . import root_dir
 
 
+def path(name="database.json"):
+    """The file NAME of the chip database (``database.json`` or ``schema.json``): installed with
+    the package, or else in this checkout."""
+    installed = os.path.join(os.path.dirname(__file__), name)
+    if os.path.exists(installed):
+        return installed
+    return os.path.join(root_dir, name)
+
+
 def load():
-    with open(os.path.join(root_dir, "database.json")) as f:
+    with open(path()) as f:
         return json.load(f)
 
 
@@ -22,3 +33,37 @@ def transact():
     db = load()
     yield db
     save(db)
+
+
+def arg_parser():
+    parser = argparse.ArgumentParser(description="""
+    Print the chip database: the names of its devices, or the description of one device
+    (as JSON).
+    """)
+    parser.add_argument(
+        '--path', action='store_true',
+        help="Print the path of database.json instead; schema.json is beside it.")
+    parser.add_argument(
+        'device', metavar='DEVICE', nargs='?',
+        help="The device to describe (e.g. ATF1502AS).")
+    return parser
+
+
+def main():
+    args = arg_parser().parse_args()
+    if args.path:
+        print(path())
+        return
+    db = load()
+    if args.device is None:
+        for device in db:
+            print(device)
+    elif args.device in db:
+        json.dump(db[args.device], sys.stdout, indent=2)
+        print()
+    else:
+        raise SystemExit(f"No device {args.device} in the database: {', '.join(db)}")
+
+
+if __name__ == "__main__":
+    main()

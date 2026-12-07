@@ -1,0 +1,50 @@
+# The Python package `prjbureau`: the chip database (database.json, schema.json) and the utilities
+# of util/, installed as the package `prjbureau`. The database and the vendor's BSDL files are also
+# installed in PREFIX/share/prjbureau, for tools that are not written in Python.
+#
+#   pip install .                (or: python3 -m build, for an sdist and a wheel in dist/)
+#
+# In a checkout nothing needs installing: the fuzzers run from it with PYTHONPATH set to it, and
+# write database.json there.
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "prjbureau"
+version = "0.1.0"
+description = "Documentation, chip database and tools for the Microchip (Atmel) ATF15xx CPLDs"
+readme = "README.md"
+license = "0BSD AND LicenseRef-Atmel-BSDL"
+license-files = ["LICENSE.txt", "bsdl/README.txt"]
+requires-python = ">=3.8"
+dependencies = ["bitarray"]
+
+[project.urls]
+Documentation = "https://whitequark.github.io/prjbureau"
+Source = "https://github.com/whitequark/prjbureau"
+
+[project.scripts]
+prjbureau-database = "prjbureau.database:main"
+prjbureau-fuseconv = "prjbureau.fuseconv:main"
+prjbureau-fusecli = "prjbureau.fusecli:main"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["pyproject.toml", "README.md", "LICENSE.txt", "util", "database.json",
+                "schema.json", "bsdl"]
+exclude = ["util/test_*.py"]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["util"]
+sources = {"util" = "prjbureau"}
+exclude = ["util/test_*.py"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"database.json" = "prjbureau/database.json"
+"schema.json" = "prjbureau/schema.json"
+
+[tool.hatch.build.targets.wheel.shared-data]
+"database.json" = "share/prjbureau/database.json"
+"schema.json" = "share/prjbureau/schema.json"
+"bsdl" = "share/prjbureau/bsdl"

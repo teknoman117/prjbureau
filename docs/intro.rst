@@ -63,14 +63,30 @@ Virtually every aspect of the ATF15xx architecture is well-understood. However, 
 Installation
 ============
 
-There is nothing to install! Aside from this document, the ultimate artefact of Project Bureau is a single `chip database file <database/database.json.gz>`__ containing a machine-readable description of every known fuse in every supported device. This file, together with the detailed descriptions from this document, can be used by downstream tooling to produce or manipulate fuse maps. It can also be :doc:`explored <explore>` as hypertext.
+The ultimate artefact of Project Bureau, aside from this document, is a single `chip database file <database/database.json.gz>`__ containing a machine-readable description of every known fuse in every supported device. This file, together with the detailed descriptions from this document, can be used by downstream tooling to produce or manipulate fuse maps. It can also be :doc:`explored <explore>` as hypertext.
+
+The database and the :doc:`utilities <tools/index>` can be installed as the Python package ``prjbureau`` from a checkout of this repository. They require Python 3.8 and the bitarray_ PyPI package, which is installed with them. The utilities are provided for *experimental purposes only*.
+
+To install:
+
+.. code-block:: console
+
+   $ pip3 install .
+
+This installs:
+
+* the Python package ``prjbureau``, with the database. ``prjbureau.database.load()`` reads the database, and ``prjbureau-database --path`` prints where it is;
+* the commands ``prjbureau-fuseconv`` and ``prjbureau-fusecli`` (:doc:`tools/fuseconv`, :doc:`tools/fusecli`) and ``prjbureau-database``;
+* ``share/prjbureau/`` under the installation prefix, with ``database.json``, ``schema.json`` and the vendor's BSDL files (``bsdl/``), for tools that are not written in Python. A toolchain that needs the database while it is being built can find it there, as nextpnr finds Project Trellis's.
+
+The package's version names a version of the database: a downstream tool can depend on one.
 
 .. _develop:
 
 Development
 ===========
 
-This project provides several :doc:`utilities <tools/index>` for manipulating fuse maps. They require Python 3.6 and the bitarray_ PyPI package. These utilities are provided for *experimental purposes only* and are intentionally not packaged; to use them, add this repository to ``PYTHONPATH``:
+The :doc:`utilities <tools/index>` can also be run from a checkout without installing anything; this is how the fuzzers run, and how they update ``database.json``. Add this repository to ``PYTHONPATH``:
 
 .. _bitarray: https://pypi.org/project/bitarray
 
@@ -78,6 +94,8 @@ This project provides several :doc:`utilities <tools/index>` for manipulating fu
 
    $ pip3 install bitarray
    $ export PYTHONPATH=../path/to/prjbureau
+
+A module of the checkout is then ``util.NAME`` (``python3 -m util.fuseconv``); installed, it is ``prjbureau.NAME``.
 
 Acknowledgements
 ================
