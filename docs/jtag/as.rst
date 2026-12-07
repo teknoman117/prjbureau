@@ -140,6 +140,78 @@ To read a configuration word ``data`` from address ``addr``:
   6. Shift ``data`` out of DR.
      DR length is determined by the address and the :ref:`memory layout <jtagas-layout>`.
 
+.. _flowas-blank:
+
+Verify and blank check
+----------------------
+
+To verify a device against a configuration, :ref:`read <flowas-read>` every word and compare it with the expected one. To check that a device is blank, compare every word with all ones (the erased state).
+
+.. _flowas-secure:
+
+Secure
+------
+
+To set :ref:`read protection <read_protection>` on a programmed device:
+
+  1. Shift ``ATF_ADDRESS`` into IR.
+  2. Shift ``200`` into DR.
+  3. Shift ``ATF_DATA2`` into IR.
+  4. Shift a word with the ``read_protection`` cell (column 3) at 0 and every other cell at 1 into DR. Programming only clears cells, so the ones leave the word's other options as they are.
+  5. Shift ``ATF_PROGRAM_ERASE`` into IR.
+  6. Wait 30 ms.
+
+The vendor software does this after programming and verifying the device for its *Program/Verify/Secure* operation, and for *Program/Verify* of a JED file whose ``G`` (security) field is 1. It writes the word ``1110`` (columns 0 to 2 at 1, column 3 at 0).
+
+.. _flowas-order:
+
+Order of programming
+--------------------
+
+The :doc:`programming options <../options/program>` require the word with ``arming_switch`` (at ``100``) to be written after every other word except the one with ``jtag_pin_func`` and ``read_protection`` (at ``200``), and that one last. If it disables the JTAG port or enables read protection, it can only be verified while those cells are still 1. :doc:`fuseconv <../tools/fuseconv>` therefore programs the device in this order:
+
+  1. Every word except ``100`` and ``200``, then ``100``.
+  2. The word ``200`` with ``read_protection`` and ``jtag_pin_func`` both at 1 (off and JTAG).
+  3. Every word is verified.
+  4. Only if the configuration asks for read protection or for the JTAG pins as user I/O: ``200`` again with its final value.
+
+The vendor software writes the words in another order: after the rows ``200``, then the user signature (``300``), then ``100``. Whether a device that this disables the JTAG port of could be programmed that way depends on when ``jtag_pin_func`` takes effect. That has not been tested. The order above is correct either way.
+
+.. _jtagas-variants:
+
+Device variants
+---------------
+
+Every density has standard, low-power (``L``), 3.3 V (``V``) and 3.3 V low-power (``VL``) parts. They share the memory layout and the fuse packing. The IDCODE the vendor software expects for each:
+
+.. table::
+   :widths: auto
+
+   ============= =============
+   Device        IDCODE
+   ============= =============
+   ATF1502AS(L)  ``0150203f``
+   ATF1502ASV    ``0151203f``
+   ATF1502ASVL   (none: the vendor software checks no IDCODE)
+   ATF1504AS(L)  ``0150403f``
+   ATF1504ASV(L) ``0151403f``
+   ATF1508AS(L)  ``0150803f``
+   ATF1508ASV(L) ``0151803f``
+   ============= =============
+
+.. _jtagas-vendor:
+
+The vendor software's flows
+---------------------------
+
+The flows above, the order of programming excepted, are those the vendor software (Atmel ATMISP 7.3) writes into the SVF files it produces: for one-device chains of every device name above and each of its operations, every word that :doc:`fuseconv <../tools/fuseconv>` programs and verifies equals the vendor's. The vendor's files also:
+
+* enter programming mode (:ref:`enable <flowas-enable>`) before the IDCODE check;
+* between erase and program, reset the TAP, :ref:`disable <flowas-disable>` and enable programming mode again;
+* wait 50 ms around every TAP reset, 10 ms after leaving programming mode and 20 ms after ``ATF_READ_UES``.
+
+It is not known whether a device needs any of this; fuseconv does not do it.
+
 .. _jtagas-fusemap:
 
 Fuse packing
