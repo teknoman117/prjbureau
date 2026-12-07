@@ -113,3 +113,32 @@ class FuseconvASTestCase(unittest.TestCase):
                 self.assertNotIn('SIR 10 TDI (059)', text, name)
             else:
                 self.assertIn('TDO ({:08x})'.format(device.idcode), text, name)
+
+    def test_option_cells_are_the_database_fuses(self):
+        import json, os
+        with open(os.path.join(os.path.dirname(__file__), '..', 'database.json')) as f:
+            db = json.load(f)
+        checked = 0
+        for name, device in AS_DEVICES.items():
+            if name not in db:
+                continue
+            for option in ('arming_switch', 'read_protection', 'jtag_pin_func'):
+                self.assertEqual(db[name]['config'][option]['fuses'],
+                                 [getattr(device, option + '_fuse')], f"{name} {option}")
+                checked += 1
+        self.assertGreater(checked, 0)
+
+    def test_svfinfo_effect(self):
+        from .svfinfo import record, compare
+        device = AS_DEVICES['ATF1502AS']
+        jed = random_jed(device, 'svfinfo')
+        a = record(io.StringIO(svf(device, jed)))
+        b = record(io.StringIO(svf(device, jed, secure=True)))
+        self.assertEqual(compare(a, record(io.StringIO(svf(device, jed)))), [])
+        prot, rp_col, _ = protection_word(device)
+        diffs = compare(a, b)
+        self.assertEqual(len(diffs), 1)
+        self.assertTrue(diffs[0].startswith('programmed {:03x}'.format(prot)))
+        self.assertEqual(b.programmed[prot][rp_col], '0')
+        self.assertEqual(a.idcode, device.idcode)
+        self.assertEqual(a.erases, 1)
