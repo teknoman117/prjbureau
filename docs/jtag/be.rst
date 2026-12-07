@@ -77,7 +77,7 @@ The vendor software's files also enter programming mode before the IDCODE check,
 How the flows were determined
 =============================
 
-As for the :ref:`AS series <jtagas-determined>`, from the SVF files the vendor software writes, read with :doc:`svfinfo <../tools/svfinfo>` and its ``-d`` option for the BE protocol. For each of ATF1502BE, ATF1504BE, ATF1508BE and ATF1508RE, write the SVF file of *Program/Verify* of a JED file (one-device chain, *Write SVF file*; any JED file of that fuse count) in the vendor software, convert the same JED file with ``fuseconv -d DEVICE``, and:
+As for the :ref:`AS series <jtagas-determined>`, from the SVF files the vendor software writes, read with :doc:`svfinfo <../tools/svfinfo>` and its ``-d`` option for the BE protocol. For each of ATF1502BE, ATF1504BE, ATF1508BE and ATF1508RE, write the SVF file of *Program/Verify* of a JED file (one-device chain, *Write SVF file*; any JED file of that fuse count) in the vendor software or with :doc:`util.atmisp <../tools/atmisp>` (``python3 -m util.atmisp -d DEVICE design.jed``), convert the same JED file with ``fuseconv -d DEVICE``, and:
 
 .. table::
    :widths: auto
