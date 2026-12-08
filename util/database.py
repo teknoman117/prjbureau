@@ -21,7 +21,25 @@ def load():
         return json.load(f)
 
 
+def _devices():
+    """The devices that the fuzzers rebuild, from ``PRJBUREAU_DEVICES`` (a comma-separated list:
+    ``python3 -m util.fuzz DEVICE...`` sets it), or None for every device."""
+    devices = os.environ.get("PRJBUREAU_DEVICES")
+    return None if not devices else devices.split(",")
+
+
 def save(database):
+    devices = _devices()
+    if devices is not None and os.path.exists(os.path.join(root_dir, "database.json")):
+        # only those devices change: the others are kept as they are in the file, in its order
+        with open(os.path.join(root_dir, "database.json")) as f:
+            current = json.load(f)
+        database = {
+            **{name: (database[name] if name in devices and name in database else entry)
+               for name, entry in current.items()},
+            **{name: entry for name, entry in database.items()
+               if name in devices and name not in current},
+        }
     with open(os.path.join(root_dir, "database.json.new"), "w") as f:
         json.dump(database, f, indent=2)
     os.rename(os.path.join(root_dir, "database.json.new"),
@@ -30,7 +48,11 @@ def save(database):
 
 @contextlib.contextmanager
 def transact():
+    """The database for a fuzzer to change: with ``PRJBUREAU_DEVICES``, only those devices."""
     db = load()
+    devices = _devices()
+    if devices is not None:
+        db = {name: entry for name, entry in db.items() if name in devices}
     yield db
     save(db)
 
