@@ -11,3 +11,4 @@ To use these tools, :ref:`set up <develop>` the development environment first.
    vendor
    runner
    atmisp
+   fuzz
