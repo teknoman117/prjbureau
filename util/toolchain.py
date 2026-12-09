@@ -103,12 +103,8 @@ def run_uncached(input, pins, device, *, strategy={}, options=[], name="work", f
         return parser.fuse
 
 
-def run(input, pins, device, *, strategy={}, options=[], name="work", format="v"):
-    if not has_cache:
-        return run_uncached(input, pins, device, strategy=strategy, options=options,
-                            name=name, format=format)
-
-    cache_key = hashlib.sha1(json.dumps({
+def _cache_key(input, pins, device, *, strategy={}, options=[], name="work", format="v"):
+    return hashlib.sha1(json.dumps({
         'input': input,
         'format': format,
         'pins': None if pins is None else dict(sorted(pins.items())),
@@ -119,6 +115,16 @@ def run(input, pins, device, *, strategy={}, options=[], name="work", format="v"
         'vendor': vendor.fingerprint(f"fit{device.split('-')[0][3:7]}.exe",
                                      *vendor.FITTER_FILES),
     }).encode('ascii')).hexdigest()
+
+
+def run(input, pins, device, *, strategy={}, options=[], name="work", format="v"):
+    if not has_cache:
+        return run_uncached(input, pins, device, strategy=strategy, options=options,
+                            name=name, format=format)
+
+    cache_key = _cache_key(input, pins, device, strategy=strategy, options=options, format=format)
+    if cache_key in _pending:
+        _pending.pop(cache_key).wait()   # being fitted ahead: its result goes to the cache
 
     # quick and dirty caching code; i didn't bother making this properly portable because bitarray
     # will screw it up anyway
@@ -154,3 +160,68 @@ def run(input, pins, device, *, strategy={}, options=[], name="work", format="v"
                 f.write(struct.pack('i', 0))
                 pickle.dump(exn, f)
             raise
+
+
+# Number of fitter processes `prefetch` may run at once (default 1: no prefetching).
+jobs = int(os.environ.get("PRJBUREAU_JOBS", "1"))
+
+
+def _prefetch_init(fitters_dir):
+    # The fitter writes its temporary files into %FITTERDIR% under fixed names, so fitters that
+    # run at once must not share it: each worker process gets a copy of the vendor directory.
+    import shutil
+    worker_dir = os.path.join(fitters_dir, str(os.getpid()))
+    shutil.copytree(vendor_dir, worker_dir,
+                    ignore=shutil.ignore_patterns("*.tmp", "*.TMP", "*.ren", "*.REN"))
+    fitter_env["FITTERDIR"] = subprocess.check_output([
+        "winepath", "-w", worker_dir
+    ], env=fitter_env, text=True).strip()
+
+
+def _prefetch_one(call):
+    input, pins, device, kwargs = call
+    try:
+        run(input, pins, device, name=f"work{os.getpid()}", **kwargs)
+    except (subprocess.CalledProcessError, FitterError):
+        pass # cached as well; reported when the fuzzer runs it
+
+
+def prefetch(calls):
+    """Start fitting `calls`, a list of `(input, pins, device, kwargs)` arguments of `run`, with
+    `PRJBUREAU_JOBS` fitter processes, and return at once.
+
+    Only the cache is filled: the fuzzer then runs the same calls one by one, in its own order;
+    `run` waits for a call that is still being fitted and reads its result from the cache. So
+    every decision the fuzzer takes is the one it takes without prefetching, whatever the number
+    of jobs and whichever fitter finishes first. A call that the fuzzer does not reach in the end
+    costs a fitter run and changes nothing. Calls already cached, or already started, are not
+    fitted again."""
+    if not has_cache or jobs <= 1:
+        return
+    for call in calls:
+        key = _cache_key(call[0], call[1], call[2], **call[3])
+        if key not in _pending and not os.path.exists(os.path.join(cache_dir, key)):
+            _pending[key] = _pool().apply_async(_prefetch_one, (call,))
+
+
+# prefetched calls not yet read by `run`: cache key -> the pool's result
+_pending = {}
+_workers = None
+
+
+def _pool():
+    # one pool for the whole fuzzer, started at the first prefetch: a fit takes a fraction of a
+    # second, and starting workers for every prefetch can cost more than the fits they run
+    global _workers
+    if _workers is None:
+        import atexit, multiprocessing, shutil, tempfile
+        fitters_dir = tempfile.mkdtemp(prefix="fitters-", dir=work_dir)
+        _workers = multiprocessing.get_context("fork").Pool(
+            jobs, initializer=_prefetch_init, initargs=(fitters_dir,))
+
+        def close():
+            _workers.close()
+            _workers.join()
+            shutil.rmtree(fitters_dir, ignore_errors=True)
+        atexit.register(close)
+    return _workers
