@@ -636,11 +636,25 @@ A step is an array. Its first element says what it does:
                                               ``STEPS`` with the word at that address as the current word; then do ``AFTER`` once.
                                               ``SOURCE`` gives the values: ``"fuses"``, those of the fuse map; ``"blank"``, all ones.
    ``["word", ADDRESS, SOURCE, STEPS]``       Do ``STEPS`` with the word at ``ADDRESS`` as the current word. ``SOURCE`` is ``"fuses"``,
-                                              ``"blank"`` or an integer, the value itself.
+                                              ``"blank"`` or an integer, the value itself: bit ``i`` of the word is bit ``i`` of the
+                                              integer (the one worth 2\ :sup:`i`), for every bit of the word's ``width``; the integer
+                                              is less than 2\ :sup:`width`. E.g. ``7`` for a word of 4 bits: bits 0 to 2 are 1, bit 3
+                                              is 0.
    ``["if_security", STEPS]``                 Do ``STEPS`` if the security field of the fuse map is 1.
    ========================================== ==========================================================================================
 
 Every shift ends in Run-Test/Idle. An ``idle`` step after one therefore moves nothing; the steps have it where the vendor software's files say so, so that a file written from the steps is the vendor's.
+
+What the steps of an operation may not do:
+
+* The steps ``ir_data``, ``dr_address``, ``dr_word`` and ``dr_word_expect`` need a current word. They occur only in the ``STEPS`` of an ``each_word`` or a ``word`` step, or in a procedure that is called (directly, or through other procedures or an ``if_security``) only from there. The ``AFTER`` of an ``each_word`` has no current word, and neither have the steps of an operation outside these two.
+* An ``each_word`` or a ``word`` step does not occur where there is a current word already: the two do not nest.
+* A procedure does not call itself, neither directly nor through other procedures; every procedure a ``call`` names exists, and so does every instruction of an ``ir`` and every wait of a ``wait``.
+* The ``ADDRESS`` of a ``word`` step is the address of a word (``jtag['words']``).
+
+Which operations take a fuse map: those that reach, directly or through the procedures they call, an ``each_word`` or a ``word`` step whose ``SOURCE`` is ``"fuses"``. In this database they are ``program``, ``program_secure`` and ``verify``; every other operation needs only the part. An ``if_security`` step does not make an operation take a fuse map: the security field belongs to the fuse map of an operation that takes one, and is 0 for one that takes none.
+
+``util/test_fuseconv_vendor.py`` checks all of this for the database.
 
 Node ``device['user']``
 =======================

@@ -114,6 +114,59 @@ class DatabaseTestCase(unittest.TestCase):
             for steps in list(flow['procedures'].values()) + list(flow['operations'].values()):
                 check(steps)
 
+    def test_steps_are_well_formed(self):
+        # what docs/schema.rst says the steps of an operation may not do, and which
+        # operations take a fuse map
+        word_steps = ('ir_data', 'dr_address', 'dr_word', 'dr_word_expect')
+        for name, node in self.db.items():
+            if 'jtag' not in node:
+                continue
+            jtag, flow = node['jtag'], node['jtag']['flow']
+            addresses = {address for word in jtag['words']
+                         for address in range(*word['addresses'])}
+            def walk(steps, has_word, calls):
+                # True if the steps use the fuses of a fuse map
+                fuses = False
+                for step in steps:
+                    kind = step[0]
+                    if kind in word_steps:
+                        self.assertTrue(has_word, (name, step))
+                    elif kind == 'call':
+                        self.assertNotIn(step[1], calls, (name, step))
+                        fuses |= walk(flow['procedures'][step[1]], has_word, calls + (step[1],))
+                    elif kind == 'if_security':
+                        fuses |= walk(step[1], has_word, calls)
+                    elif kind in ('each_word', 'word'):
+                        self.assertFalse(has_word, (name, step))
+                        if kind == 'each_word':
+                            source, inner, after = step[1], step[2], step[3]
+                            walk(after, False, calls)
+                        else:
+                            self.assertIn(step[1], addresses, (name, step))
+                            source, inner = step[2], step[3]
+                            if isinstance(source, int):
+                                width = next(word['width'] for word in jtag['words']
+                                             if step[1] in range(*word['addresses']))
+                                self.assertLess(source, 1 << width, (name, step))
+                        fuses |= source == 'fuses'
+                        fuses |= walk(inner, True, calls)
+                return fuses
+            with_fuse_map = {operation for operation, steps in flow['operations'].items()
+                             if walk(steps, False, ())}
+            self.assertEqual(with_fuse_map, {'program', 'program_secure', 'verify'}, name)
+            for steps in flow['procedures'].values():
+                # no procedure calls itself, whatever it is called from
+                def calls_of(steps, seen):
+                    for step in steps:
+                        if step[0] == 'call':
+                            self.assertNotIn(step[1], seen, name)
+                            calls_of(flow['procedures'][step[1]], seen + (step[1],))
+                        elif step[0] in ('each_word', 'word', 'if_security'):
+                            for inner in step[1:]:
+                                if isinstance(inner, list):
+                                    calls_of(inner, seen)
+                calls_of(steps, ())
+
     def test_node_fits_the_schema(self):
         try:
             import jsonschema
