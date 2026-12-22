@@ -14,7 +14,7 @@ import unittest
 
 from . import database, root_dir
 from .device import AS_DEVICES, ATF15xxInstr, run_cell
-from .fuseconv import main, read_svf, write_svf, VENDOR_OPERATIONS
+from .fuseconv import main, read_jed, read_svf, write_svf, VENDOR_OPERATIONS
 from .jesd3 import JESD3ParsingError
 from .test_fuseconv_as import random_jed
 
@@ -104,14 +104,12 @@ class DatabaseTestCase(unittest.TestCase):
                         self.assertIn(step[1], jtag['instructions'])
                     elif step[0] == 'wait':
                         self.assertIn(step[1], flow['waits'])
-                    elif step[0] == 'call':
-                        self.assertIn(step[1], flow['procedures'])
                     elif step[0] == 'each_word':
                         check(step[2])
                         check(step[3])
                     elif step[0] in ('word', 'if_security'):
                         check(step[-1])
-            for steps in list(flow['procedures'].values()) + list(flow['operations'].values()):
+            for steps in flow['operations'].values():
                 check(steps)
 
     def test_steps_are_well_formed(self):
@@ -124,23 +122,20 @@ class DatabaseTestCase(unittest.TestCase):
             jtag, flow = node['jtag'], node['jtag']['flow']
             addresses = {address for word in jtag['words']
                          for address in range(*word['addresses'])}
-            def walk(steps, has_word, calls):
+            def walk(steps, has_word):
                 # True if the steps use the fuses of a fuse map
                 fuses = False
                 for step in steps:
                     kind = step[0]
                     if kind in word_steps:
                         self.assertTrue(has_word, (name, step))
-                    elif kind == 'call':
-                        self.assertNotIn(step[1], calls, (name, step))
-                        fuses |= walk(flow['procedures'][step[1]], has_word, calls + (step[1],))
                     elif kind == 'if_security':
-                        fuses |= walk(step[1], has_word, calls)
+                        fuses |= walk(step[1], has_word)
                     elif kind in ('each_word', 'word'):
                         self.assertFalse(has_word, (name, step))
                         if kind == 'each_word':
                             source, inner, after = step[1], step[2], step[3]
-                            walk(after, False, calls)
+                            walk(after, False)
                         else:
                             self.assertIn(step[1], addresses, (name, step))
                             source, inner = step[2], step[3]
@@ -149,23 +144,11 @@ class DatabaseTestCase(unittest.TestCase):
                                              if step[1] in range(*word['addresses']))
                                 self.assertLess(source, 1 << width, (name, step))
                         fuses |= source == 'fuses'
-                        fuses |= walk(inner, True, calls)
+                        fuses |= walk(inner, True)
                 return fuses
             with_fuse_map = {operation for operation, steps in flow['operations'].items()
-                             if walk(steps, False, ())}
+                             if walk(steps, False)}
             self.assertEqual(with_fuse_map, {'program', 'program_secure', 'verify'}, name)
-            for steps in flow['procedures'].values():
-                # no procedure calls itself, whatever it is called from
-                def calls_of(steps, seen):
-                    for step in steps:
-                        if step[0] == 'call':
-                            self.assertNotIn(step[1], seen, name)
-                            calls_of(flow['procedures'][step[1]], seen + (step[1],))
-                        elif step[0] in ('each_word', 'word', 'if_security'):
-                            for inner in step[1:]:
-                                if isinstance(inner, list):
-                                    calls_of(inner, seen)
-                calls_of(steps, ())
 
     def test_node_fits_the_schema(self):
         try:
@@ -187,6 +170,41 @@ class DatabaseTestCase(unittest.TestCase):
             if 'jtag' in node:
                 self.assertEqual(node['jtag']['instructions'],
                                  {instr.name: instr.value for instr in ATF15xxInstr})
+
+
+class DerivationTestCase(unittest.TestCase):
+    def test_analysis_gives_back_the_node(self):
+        # fuzzers/036-jtag derives the node from the vendor software's files. Here its analysis
+        # is given, for every file it asks the vendor software for, the file that fuseconv
+        # writes from the node: what it derives from them has to be the node again.
+        import contextlib
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'fuzzer_036_jtag', os.path.join(root_dir, 'fuzzers', '036-jtag', 'fuzzer.py'))
+        fuzzer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fuzzer)
+        operations = {'bypass': 'identify', 'load': 'read', 'program-secure': 'program'}
+
+        def write(stem, part, operation, jed=None):
+            if part not in AS_DEVICES:
+                return None
+            device, svf_bits, security = AS_DEVICES[part], {}, False
+            if jed is not None:
+                jed_bits, _, security = read_jed(io.StringIO(jed), with_security=True)
+                svf_bits = device.jed_to_svf(jed_bits)
+            os.makedirs(os.path.dirname(stem), exist_ok=True)
+            with open(stem + '.svf', 'w', newline='') as f:
+                write_svf(f, svf_bits, device, comment='', flow='vendor', security=security,
+                          operation=operations.get(operation, operation),
+                          secure=operation == 'program-secure')
+            return stem + '.svf'
+
+        db = database.load()
+        with tempfile.TemporaryDirectory() as work:
+            fuzzer.work_dir, fuzzer.vendor_svf = work, write
+            with contextlib.redirect_stderr(io.StringIO()):
+                derived = fuzzer.derive('ATF1502AS', db['ATF1502AS'])
+        self.assertEqual(derived, db['ATF1502AS']['jtag'])
 
 
 class VendorFlowTestCase(unittest.TestCase):

@@ -36,10 +36,10 @@
     "step": {
       "oneOf": [
         {"type": "array", "items": [{"enum": ["idle", "reset", "ir_data", "dr_address", "dr_word", "dr_status"]}], "additionalItems": false},
-        {"type": "array", "items": [{"enum": ["ir", "wait", "call"]}, {"type": "string"}], "minItems": 2, "additionalItems": false},
+        {"type": "array", "items": [{"enum": ["ir", "wait"]}, {"type": "string"}], "minItems": 2, "additionalItems": false},
         {"type": "array", "items": [{"const": "dr_key"}, {"enum": ["enable", "disable"]}], "minItems": 2, "additionalItems": false},
         {"type": "array", "items": [{"const": "dr_word_expect"}, {"enum": ["mask", "nomask"]}], "minItems": 2, "additionalItems": false},
-        {"type": "array", "items": [{"const": "dr_idcode"}, {"enum": ["exact", "masked"]}], "minItems": 2, "additionalItems": false},
+        {"type": "array", "items": [{"const": "dr_idcode"}, {"const": "exact"}], "minItems": 2, "additionalItems": false},
         {"type": "array", "items": [{"const": "each_word"}, {"enum": ["fuses", "blank"]}, {"$ref": "#/definitions/steps"}, {"$ref": "#/definitions/steps"}], "minItems": 4, "additionalItems": false},
         {"type": "array", "items": [{"const": "word"}, {"type": "integer", "minimum": 0}, {"oneOf": [{"enum": ["fuses", "blank"]}, {"type": "integer", "minimum": 0}]}, {"$ref": "#/definitions/steps"}], "minItems": 4, "additionalItems": false},
         {"type": "array", "items": [{"const": "if_security"}, {"$ref": "#/definitions/steps"}], "minItems": 2, "additionalItems": false}
@@ -357,13 +357,6 @@
                   "items": {"$ref": "#/definitions/range"}
                 },
                 "status_length": {"type": "integer", "minimum": 1},
-                "procedures": {
-                  "type": "object",
-                  "patternProperties": {
-                    "^[a-z_]+$": {"$ref": "#/definitions/steps"}
-                  },
-                  "additionalProperties": false
-                },
                 "operations": {
                   "type": "object",
                   "patternProperties": {
@@ -372,7 +365,7 @@
                   "additionalProperties": false
                 }
               },
-              "required": ["waits", "order", "status_length", "procedures", "operations"],
+              "required": ["waits", "order", "status_length", "operations"],
               "additionalProperties": false
             }
           },

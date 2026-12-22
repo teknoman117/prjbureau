@@ -518,7 +518,9 @@ This node maps the name of every part of this density that a BSDL file is for (e
 Node ``device['jtag']``
 =======================
 
-This node is what a programmer has to know about the device: the JTAG instructions, the words of the Flash memory, where each fuse of a fuse map is in them, and what is done to them in which order. :doc:`fuseconv <tools/fuseconv>` reads all of it from here. It is present for AS-series devices, and holds for every part of the density (``jtag['parts']``). It is written by ``fuzzers/036-jtag``; :ref:`how each part of it is known <jtagas-determined>` is on the AS-series programming page.
+This node is what a programmer has to know about the device: the JTAG instructions, the words of the Flash memory, where each fuse of a fuse map is in them, and what is done to them in which order. :doc:`fuseconv <tools/fuseconv>` reads all of it from here. It is present for AS-series devices, and holds for every part of the density (``jtag['parts']``).
+
+Every value of it is derived by ``fuzzers/036-jtag`` from the SVF files that the vendor programming software (Atmel ATMISP 7.3) writes for inputs the fuzzer makes; nothing in it is entered by hand. :ref:`Below <schema-jtag-derived>` is, key by key, what is derived from that run, what is read from the vendor's BSDL files, and what is a naming convention; :ref:`how the run is analysed <jtagas-determined>` is on the AS-series programming page.
 
 Every number in this node is an integer (not a string of hexadecimal digits). Bit 0 of a register is the first bit shifted in (and out), the bit nearest TDO.
 
@@ -599,10 +601,10 @@ An array of ranges of word addresses: the order in which the words are gone thro
 
 The number of bits of the ``dr_status`` step.
 
-``flow['procedures']`` and ``flow['operations']``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+``flow['operations']``
+~~~~~~~~~~~~~~~~~~~~~~
 
-Both are maps from names to arrays of steps. An operation is what a programmer does from beginning to end (``program``, ``program_secure``, ``verify``, ``erase``, ``blank_check``, ``secure``, ``verify_secure``, ``read_ues``, ``read``, ``identify``; :ref:`what each is <jtagas-vendor>`); a procedure is a part that operations and other procedures ``call``.
+A map from names to arrays of steps. An operation is what a programmer does from beginning to end (``program``, ``program_secure``, ``verify``, ``erase``, ``blank_check``, ``secure``, ``verify_secure``, ``read_ues``, ``read``, ``identify``; :ref:`what each is <jtagas-vendor>`). Each has all of its steps: there are no shared parts that operations refer to.
 
 An operation takes the part (for its IDCODE) and, where it has a step that uses them, the fuses of a fuse map and its security field (the ``G`` field of a JED file, 0 if it has none). Some steps are done on *the current word*, which the ``each_word`` and ``word`` steps set for the steps inside them: an address and a value of the word's width.
 
@@ -627,11 +629,9 @@ A step is an array. Its first element says what it does:
    ``["dr_idcode", "exact"]``                 Shift 32 ones into DR and expect the IDCODE of the part (``device['idcodes'][part]``),
                                               every bit compared, those that its ``mask`` leaves open as 0. For a part without an
                                               IDCODE there: shift a single 1 and expect a 1 (the bit that every IDCODE begins with).
-   ``["dr_idcode", "masked"]``                The same, comparing only the bits of the ``mask``.
    ``["idle"]``                               Go to Run-Test/Idle.
    ``["reset"]``                              Go to Test-Logic-Reset.
    ``["wait", NAME]``                         Stay in Run-Test/Idle (going there first) for ``flow['waits'][NAME]`` microseconds.
-   ``["call", NAME]``                         Do the steps of ``flow['procedures'][NAME]``, with the same current word.
    ``["each_word", SOURCE, STEPS, AFTER]``    For each range of ``flow['order']`` in turn: for each address in it, ascending, do
                                               ``STEPS`` with the word at that address as the current word; then do ``AFTER`` once.
                                               ``SOURCE`` gives the values: ``"fuses"``, those of the fuse map; ``"blank"``, all ones.
@@ -647,14 +647,51 @@ Every shift ends in Run-Test/Idle. An ``idle`` step after one therefore moves no
 
 What the steps of an operation may not do:
 
-* The steps ``ir_data``, ``dr_address``, ``dr_word`` and ``dr_word_expect`` need a current word. They occur only in the ``STEPS`` of an ``each_word`` or a ``word`` step, or in a procedure that is called (directly, or through other procedures or an ``if_security``) only from there. The ``AFTER`` of an ``each_word`` has no current word, and neither have the steps of an operation outside these two.
+* The steps ``ir_data``, ``dr_address``, ``dr_word`` and ``dr_word_expect`` need a current word. They occur only in the ``STEPS`` of an ``each_word`` or a ``word`` step (also inside an ``if_security`` there). The ``AFTER`` of an ``each_word`` has no current word, and neither have the steps of an operation outside these two.
 * An ``each_word`` or a ``word`` step does not occur where there is a current word already: the two do not nest.
-* A procedure does not call itself, neither directly nor through other procedures; every procedure a ``call`` names exists, and so does every instruction of an ``ir`` and every wait of a ``wait``.
+* Every instruction of an ``ir`` and every wait of a ``wait`` exists.
 * The ``ADDRESS`` of a ``word`` step is the address of a word (``jtag['words']``).
 
-Which operations take a fuse map: those that reach, directly or through the procedures they call, an ``each_word`` or a ``word`` step whose ``SOURCE`` is ``"fuses"``. In this database they are ``program``, ``program_secure`` and ``verify``; every other operation needs only the part. An ``if_security`` step does not make an operation take a fuse map: the security field belongs to the fuse map of an operation that takes one, and is 0 for one that takes none.
+Which operations take a fuse map: those that have, at any depth, an ``each_word`` or a ``word`` step whose ``SOURCE`` is ``"fuses"``. In this database they are ``program``, ``program_secure`` and ``verify``; every other operation needs only the part. An ``if_security`` step does not make an operation take a fuse map: the security field belongs to the fuse map of an operation that takes one, and is 0 for one that takes none.
 
 ``util/test_fuseconv_vendor.py`` checks all of this for the database.
+
+.. _schema-jtag-derived:
+
+Where each value comes from
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+*Run* means: derived by ``fuzzers/036-jtag`` from the vendor software's SVF files (:ref:`how <jtagas-determined>`). *Convention* means: a name or a grouping that the files do not give and a fixed rule does; a second run gives the same.
+
+.. table::
+   :widths: auto                   
+
+   ================================ ================================================================================================
+   Key                              Where it comes from
+   ================================ ================================================================================================
+   ``ir_length``                    Run: the one length of every instruction scan. The BSDL files say the same (checked).
+   ``instructions``                 ``EXTEST``, ``BYPASS``, ``SAMPLE``, ``IDCODE``: names and codes from the BSDL files. The others:
+                                    the codes from the run, the names a convention, each for what the files show of the instruction.
+   ``key_length``                   Run: the length of the scan after ``ISC_CONFIG``.
+   ``enable_key``, ``disable_key``  Run: what is scanned after the first and after the last ``ISC_CONFIG`` of every file.
+   ``address_length``               Run: the length of the scan that comes before each word.
+   ``parts``                        Run: of the names tried (the entry's name, and with ``L``, ``V`` and ``VL`` added), those that the
+                                    vendor software writes a file for.
+   ``words``                        Run: the addresses scanned before, the lengths of, and the instructions before the scans that differ
+                                    between two fuse maps. Convention: consecutive words that are alike are one entry.
+   ``packing``                      Run: the cell in which the programming of pattern fuse maps spells each fuse's number. Convention:
+                                    the folding of that map into runs (each run as long as it can be, from the lowest fuse up).
+   ``flow['waits']``                Run: the times. Convention: the names, each for what the wait follows.
+   ``flow['order']``                Run: the addresses in the order the files go through them, as ranges.
+   ``flow['status_length']``        Run: the length of the one scan through a word's register that is not as long as the word.
+   ``flow['operations']``           Run: the steps, from each operation's files for every part. Convention: the names of the operations
+                                    (the vendor software's, but ``read`` for its *Load* and ``identify`` for its *Bypass*), and the
+                                    gathering of the steps on words into ``each_word`` and ``word`` steps.
+   ================================ ================================================================================================
+
+What the vendor software expects of a part when it identifies it is not stored in this node: the run checks that it is what the step ``["dr_idcode", "exact"]`` says with ``device['idcodes']`` (the BSDL files' IDCODEs), for every part.
+
+Not in the node, because no file of the vendor software shows it: which cells the register of ``ISC_READ_UES`` holds (the step is written as a ``word`` step at the address of the one word that is as long as that register, which says nothing about it), what a device shifts out during ``dr_status``, and anything about what a device does.
 
 Node ``device['user']``
 =======================

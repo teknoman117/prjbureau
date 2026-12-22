@@ -222,7 +222,7 @@ For the ATF1502ASVL the vendor software shifts one bit after the ``IDCODE`` inst
 The vendor software's flows
 ---------------------------
 
-The vendor software (Atmel ATMISP 7.3) has ten operations for a device. The database has what each does to a chain of one device, step by step (``device['jtag']['flow']``: :ref:`the steps <schema-jtag>`), and ``fuseconv --flow vendor`` writes the SVF file of each from those steps:
+The vendor software (Atmel ATMISP 7.3) has ten operations for a device. The database has what each does to a chain of one device, step by step and in full (``device['jtag']['flow']['operations']``: :ref:`the steps <schema-jtag>`; the names *begin*, *restart* and so on below are this page's), and ``fuseconv --flow vendor`` writes the SVF file of each from those steps:
 
 .. table::
    :widths: auto
@@ -266,7 +266,72 @@ Whether a device needs what the vendor's flows do beyond fuseconv's own flow is 
 How the flows were determined
 -----------------------------
 
-Every statement on this page that is about the vendor software comes from the SVF files it writes for inputs made for the purpose, read with :doc:`svfinfo <../tools/svfinfo>`; the software itself was only run. To repeat it, write the SVF files with :doc:`util.atmisp <../tools/atmisp>`, or by hand in the vendor software, for a chain of one device each and with *Write SVF file* selected (the files used were written with ATMISP 7.3, SVF revision D, TCK 1 µs, with the TAP reset option on: ``util.atmisp``'s defaults); a JED file written by the fitter for any design will do where one is needed, as long as it leaves ``read_protection`` off; for a JED file with ``G1``, add the field ``G1*`` after ``QF``. For example:
+Every statement on this page that is about the vendor software comes from the SVF files it writes for inputs made for the purpose; the software itself was only run. The database's node :ref:`device['jtag'] <schema-jtag>` is derived from such files by ``fuzzers/036-jtag``, with no value entered by hand:
+
+.. code-block:: console
+
+   $ PRJBUREAU_RUNNER=podman PRJBUREAU_JOBS=12 python3 -m util.fuzz --from 036-jtag ATF1502AS ATF1504AS ATF1508AS
+
+**What it runs.** The vendor software, through :doc:`util.atmisp <../tools/atmisp>` (SVF revision D, TCK 1 µs, *Use state reset* on), for a chain of one device:
+
+* *Bypass* for the name of the database entry and that name with ``L``, ``V`` and ``VL`` added. The names it writes a file for are the parts.
+* For every part, each of its ten operations. Those that take a fuse map (*Program/Verify*, *Program/Verify/Secure*, *Verify*) four times: for a fuse map with every fuse 0 and one with every fuse 1, each without and with the security field ``G1``.
+* For the part named as the entry, *Program/Verify* of the pattern fuse maps: in pattern *n*, fuse *i* is bit *n* of *i* (15, 16 and 17 patterns for the three densities).
+
+That is 95, 96 and 97 files; with twelve at a time in containers the three densities took 4 min 21 s, and one at a time (``PRJBUREAU_RUNNER=local``, about a quarter of a minute a file) they would take over an hour. The files stay in ``work/jtag/`` and are used again by a later run that asks for the same.
+
+**What it reads from them.** A file is a sequence of four kinds of statements: an instruction scan, a data scan (with or without an expected value, with or without a mask), a move to Run-Test/Idle or Test-Logic-Reset, and a wait. Its header says that every scan ends in Run-Test/Idle. A file with anything else is refused. From all files of a density:
+
+* The instruction length is the one length of the instruction scans.
+* What differs between the files for the two fuse maps is a word: a data scan. The instruction before it selects its register (``instruction`` of ``words``), the data scan before that one is its address, and its length is the word's width.
+* The number of a fuse is spelled, pattern by pattern, in the cell that holds it (a cell that no fuse is in spells all ones, which is past the last fuse): the :ref:`packing <jtagas-fusemap>`.
+* The instructions are named. The four that the BSDL files declare have their names (``EXTEST``, ``BYPASS``, ``SAMPLE``, ``IDCODE``). The others are named for what the files show of them:
+
+  .. table::
+     :widths: auto
+
+     ===================== ==========================================================================================
+     Name                  The instruction
+     ===================== ==========================================================================================
+     ``ISC_CONFIG``        of the first scan of every file; the register it selects takes the keys
+     ``ISC_DATA``          the lowest of those whose register takes a word
+     ``ISC_ADDRESS``       whose register is the last one scanned before a word's instruction (the address)
+     ``ISC_PROGRAM_ERASE`` that follows a word shifted in without an expected value
+     ``ISC_READ``          between the address and a word shifted with an expected value
+     ``ISC_LATCH_ERASE``   directly before an ``ISC_PROGRAM_ERASE`` that follows no word
+     ``ISC_READ_UES``      not named so far, whose register is scanned
+     ``ISC_UNKNOWN``       that is left: nothing is scanned after it (there has to be exactly one)
+     ===================== ==========================================================================================
+
+  (The table at the :ref:`top of this page <jtagas-instrs>` has them as ``ATF_…``.)
+* The keys are what is scanned after the first and after the last ``ISC_CONFIG`` of every file.
+* Every statement becomes a step (:ref:`the steps <schema-jtag>`) by the instruction before it; a data scan through a word's register that is not as long as the word is the ``dr_status`` step. A wait is named for what it follows:
+
+  .. table::
+     :widths: auto
+
+     =============== =====================================================================================
+     Name            The wait
+     =============== =====================================================================================
+     ``end``         directly after a TAP reset
+     ``after_erase`` the same, where the last instruction before the reset is ``ISC_UNKNOWN``
+     ``program``     after ``ISC_PROGRAM_ERASE`` that follows a word shifted in
+     ``erase``       after ``ISC_PROGRAM_ERASE`` otherwise
+     ``read``        after ``ISC_READ`` or ``ISC_READ_UES``
+     ``disable``     after the key that leaves programming mode
+     ``start``       any other: at the beginning of a file, after another wait, after a TAP reset and a move
+     =============== =====================================================================================
+
+  In the first two rows the reset is the step directly before the wait; in the others, moves to Run-Test/Idle between the two are passed over. Every name has to have one time in all files.
+* The steps on words are gathered. Where the steps from one ``ISC_ADDRESS`` to the next are the same for a word and for the word at the next address, they are the ``STEPS`` of an ``each_word``; a range of it ends where other steps follow a word (they are its ``AFTER``) or another address than the next, and its ranges are ``flow['order']``. Any other step on a word is put into a ``word`` step with the steps up to the last one on the same word, and no more. The source is ``"fuses"`` where the values are those of the fuse map in both files, ``"blank"`` where they are all ones (or where the word is only addressed), and otherwise the number that is there.
+* What the security field adds to an operation's steps is its ``if_security`` step.
+* The steps of an operation have to be the same for every part, and the identification scan of a part has to be what ``["dr_idcode", "exact"]`` says for it (:ref:`above <jtagas-variants>`).
+
+Whenever one of these rules does not give exactly one answer, the fuzzer stops; it does not choose.
+
+**What holds it to the vendor software afterwards.** ``tests/atmisp/`` keeps inputs and the digests of the vendor's files for them, ``python3 -m unittest util.test_fuseconv_vendor`` checks that ``fuseconv --flow vendor`` writes those files from the database, and :doc:`python3 -m util.atmispvec <../tools/atmispvec>` runs the vendor software on the inputs again and checks the digests.
+
+**By hand.** To look at any of it, read the files with :doc:`svfinfo <../tools/svfinfo>`: those in ``work/jtag/``, or write them with :doc:`util.atmisp <../tools/atmisp>`, or by hand in the vendor software, for a chain of one device each and with *Write SVF file* selected (the files used were written with ATMISP 7.3, SVF revision D, TCK 1 µs, with the TAP reset option on: ``util.atmisp``'s defaults); a JED file written by the fitter for any design will do where one is needed, as long as it leaves ``read_protection`` off; for a JED file with ``G1``, add the field ``G1*`` after ``QF``. For example:
 
 .. code-block:: console
 
@@ -300,11 +365,9 @@ Then:
                                                                                    (the vendor's first two)
    =================================== =========================================== ===========================================================================================
 
-The last row is what holds the database's steps (``device['jtag']['flow']``, written by ``fuzzers/036-jtag``) to the vendor software: ``tests/atmisp/`` keeps the inputs and the digests of the vendor's files, ``python3 -m unittest util.test_fuseconv_vendor`` checks fuseconv against them, and :doc:`python3 -m util.atmispvec <../tools/atmispvec>` runs the vendor software on the inputs again and checks the digests.
-
 What does not come from the vendor software's files:
 
-* The IDCODEs: the BSDL files and the parts the vendor's readmes say each is for (``bsdl/*_readme.txt``), by ``fuzzers/035-idcode``; for the ATF1502ASVL, which no file is for, fuseconv's own flow takes the ATF1502ASV's, an assumption.
+* The names and codes of ``EXTEST``, ``BYPASS``, ``SAMPLE`` and ``IDCODE``, and the IDCODEs: the BSDL files and the parts the vendor's readmes say each is for (``bsdl/*_readme.txt``), by ``fuzzers/035-idcode``; for the ATF1502ASVL, which no file is for, fuseconv's own flow takes the ATF1502ASV's, an assumption.
 
 * The meaning of the cells: ``read_protection``, ``jtag_pin_func`` and ``arming_switch`` are the database's (fuzzers 030, 033 and 034) for the ATF1502AS, ATF1504AS and ATF1508AS (``util/test_fuseconv_as.py`` checks that fuseconv has them there); the vendor's *secure* step agrees for ``read_protection``.
 * The :ref:`order of programming <flowas-order>` of fuseconv's own flow: it follows the requirements of the :doc:`programming options <../options/program>`, and it was not tested on a device. Neither was the vendor's.
@@ -319,7 +382,7 @@ Running the place & route tool produces a fuse map; a 1d sequence of fuses. Howe
 
 The chip database has the packing as runs of fuses (:ref:`device['jtag']['packing'] <schema-jtag>`). For the fuse ``k`` places after the first of a run, let ``q = k div period`` and ``r = k mod period``. If the run goes along the address, the fuse is in the word at ``address + r``, in bit ``bit - q``; if it goes along the bit, in the word at ``address + q``, in bit ``bit - r``. A cell that no fuse is in is always 1, and the fuses after the last run (reserved, always 0) are in no word.
 
-The runs are those of the maps in ``fusemap/``, which were matched from SVF files that the vendor software wrote for fuse maps with a pattern: ``python3 -m util.patgen`` writes the fuse maps, the vendor software converts them, and ``python3 -m util.patmatch`` finds each fuse in the result (``fusemap/generate.sh`` does all three). ``fuzzers/036-jtag`` turns the maps into runs and checks them against every fuse, and so does ``util/test_fuseconv_vendor.py``. ``python3 -m util.device`` writes the maps back from the runs.
+``fuzzers/036-jtag`` finds the cell of every fuse from SVF files that the vendor software writes for fuse maps with a pattern (:ref:`above <jtagas-determined>`), and folds the result into runs: from the lowest fuse not yet in a run, a run goes along the axis on which the next fuse lies, its period is the number of consecutive fuses that lie on that axis, and it is as long as the fuses that follow are where it puts them. The maps in ``fusemap/`` were made earlier by the same method, with ``python3 -m util.patgen``, the vendor software and ``python3 -m util.patmatch`` (``fusemap/generate.sh``); the fuzzer's map equals them, which ``util/test_fuseconv_vendor.py`` checks for every fuse and cell. ``python3 -m util.device`` writes the maps back from the runs.
 
 ATF1502AS
 ---------

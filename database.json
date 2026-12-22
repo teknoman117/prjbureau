@@ -10693,13 +10693,13 @@
       ],
       "flow": {
         "waits": {
-          "start": 50021,
-          "erase": 210001,
           "after_erase": 50001,
+          "disable": 10001,
+          "end": 50021,
+          "erase": 210001,
           "program": 30001,
           "read": 20001,
-          "disable": 10001,
-          "end": 50021
+          "start": 50021
         },
         "order": [
           [
@@ -10732,8 +10732,8 @@
           ]
         ],
         "status_length": 33,
-        "procedures": {
-          "start": [
+        "operations": {
+          "program": [
             [
               "wait",
               "start"
@@ -10747,9 +10747,7 @@
             [
               "wait",
               "start"
-            ]
-          ],
-          "enable": [
+            ],
             [
               "ir",
               "ISC_CONFIG"
@@ -10760,9 +10758,7 @@
             ],
             [
               "idle"
-            ]
-          ],
-          "identify": [
+            ],
             [
               "ir",
               "IDCODE"
@@ -10773,53 +10769,7 @@
             ],
             [
               "idle"
-            ]
-          ],
-          "disable": [
-            [
-              "ir",
-              "ISC_CONFIG"
             ],
-            [
-              "dr_key",
-              "disable"
-            ],
-            [
-              "idle"
-            ],
-            [
-              "wait",
-              "disable"
-            ]
-          ],
-          "end": [
-            [
-              "reset"
-            ],
-            [
-              "wait",
-              "end"
-            ]
-          ],
-          "restart": [
-            [
-              "call",
-              "disable"
-            ],
-            [
-              "call",
-              "end"
-            ],
-            [
-              "call",
-              "start"
-            ],
-            [
-              "call",
-              "enable"
-            ]
-          ],
-          "erase": [
             [
               "ir",
               "ISC_LATCH_ERASE"
@@ -10851,21 +10801,405 @@
             ],
             [
               "idle"
-            ]
-          ],
-          "program_word": [
+            ],
             [
               "ir",
-              "ISC_ADDRESS"
+              "ISC_CONFIG"
             ],
             [
-              "dr_address"
+              "dr_key",
+              "disable"
             ],
             [
-              "ir_data"
+              "idle"
             ],
             [
-              "dr_word"
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word"
+                ],
+                [
+                  "ir",
+                  "ISC_PROGRAM_ERASE"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "program"
+                ],
+                [
+                  "ir",
+                  "ISC_UNKNOWN"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word_expect",
+                  "mask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "if_security",
+              [
+                [
+                  "word",
+                  512,
+                  7,
+                  [
+                    [
+                      "ir",
+                      "ISC_ADDRESS"
+                    ],
+                    [
+                      "dr_address"
+                    ],
+                    [
+                      "ir_data"
+                    ],
+                    [
+                      "dr_word"
+                    ]
+                  ]
+                ],
+                [
+                  "ir",
+                  "ISC_PROGRAM_ERASE"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "program"
+                ],
+                [
+                  "ir",
+                  "ISC_UNKNOWN"
+                ],
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ]
+          ],
+          "program_secure": [
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_LATCH_ERASE"
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "erase"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "after_erase"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word"
+                ],
+                [
+                  "ir",
+                  "ISC_PROGRAM_ERASE"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "program"
+                ],
+                [
+                  "ir",
+                  "ISC_UNKNOWN"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word_expect",
+                  "mask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "word",
+              512,
+              7,
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word"
+                ]
+              ]
             ],
             [
               "ir",
@@ -10881,56 +11215,175 @@
             [
               "ir",
               "ISC_UNKNOWN"
-            ]
-          ],
-          "read_word": [
-            [
-              "ir",
-              "ISC_ADDRESS"
             ],
             [
-              "dr_address"
+              "idle"
             ],
             [
               "ir",
-              "ISC_READ"
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
             ],
             [
               "idle"
             ],
             [
               "wait",
-              "read"
+              "disable"
             ],
             [
-              "ir_data"
-            ]
-          ],
-          "program": [
+              "reset"
+            ],
             [
-              "each_word",
-              "fuses",
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "word",
+              256,
+              "blank",
               [
                 [
-                  "call",
-                  "program_word"
-                ]
-              ],
-              [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
                 [
                   "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
                 ]
               ]
+            ],
+            [
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
             ]
           ],
           "verify": [
             [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
               "each_word",
               "fuses",
               [
                 [
-                  "call",
-                  "read_word"
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
                 ],
                 [
                   "dr_word_expect",
@@ -10942,16 +11395,170 @@
                   "idle"
                 ]
               ]
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
             ]
           ],
-          "blank_check": [
+          "erase": [
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_LATCH_ERASE"
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "erase"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "after_erase"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
             [
               "each_word",
               "blank",
               [
                 [
-                  "call",
-                  "read_word"
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
                 ],
                 [
                   "dr_word_expect",
@@ -10963,52 +11570,81 @@
                   "idle"
                 ]
               ]
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
             ]
           ],
-          "secure": [
+          "blank_check": [
             [
-              "word",
-              512,
-              7,
-              [
-                [
-                  "call",
-                  "program_word"
-                ],
-                [
-                  "idle"
-                ]
-              ]
-            ]
-          ],
-          "status": [
+              "wait",
+              "start"
+            ],
             [
-              "word",
-              256,
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "each_word",
               "blank",
               [
                 [
-                  "call",
-                  "read_word"
+                  "ir",
+                  "ISC_ADDRESS"
                 ],
                 [
-                  "dr_status"
+                  "dr_address"
                 ],
-                [
-                  "idle"
-                ]
-              ]
-            ]
-          ],
-          "read_ues": [
-            [
-              "word",
-              768,
-              0,
-              [
                 [
                   "ir",
-                  "ISC_READ_UES"
+                  "ISC_READ"
                 ],
                 [
                   "idle"
@@ -11018,351 +11654,762 @@
                   "read"
                 ],
                 [
+                  "ir_data"
+                ],
+                [
                   "dr_word_expect",
                   "nomask"
-                ],
+                ]
+              ],
+              [
                 [
                   "idle"
                 ]
               ]
-            ]
-          ]
-        },
-        "operations": {
-          "program": [
+            ],
             [
-              "call",
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "erase"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "program"
-            ],
-            [
-              "call",
-              "verify"
-            ],
-            [
-              "if_security",
+              "word",
+              256,
+              "blank",
               [
                 [
-                  "call",
-                  "secure"
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
                 ]
               ]
             ],
             [
-              "call",
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
-              "end"
-            ]
-          ],
-          "program_secure": [
-            [
-              "call",
-              "start"
+              "idle"
             ],
             [
-              "call",
-              "enable"
-            ],
-            [
-              "call",
-              "identify"
-            ],
-            [
-              "call",
-              "erase"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "program"
-            ],
-            [
-              "call",
-              "verify"
-            ],
-            [
-              "call",
-              "secure"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "status"
-            ],
-            [
-              "call",
+              "wait",
               "disable"
             ],
             [
-              "call",
-              "end"
-            ]
-          ],
-          "verify": [
-            [
-              "call",
-              "start"
+              "reset"
             ],
             [
-              "call",
-              "enable"
-            ],
-            [
-              "call",
-              "identify"
-            ],
-            [
-              "call",
-              "verify"
-            ],
-            [
-              "call",
-              "disable"
-            ],
-            [
-              "call",
-              "end"
-            ]
-          ],
-          "erase": [
-            [
-              "call",
-              "start"
-            ],
-            [
-              "call",
-              "enable"
-            ],
-            [
-              "call",
-              "identify"
-            ],
-            [
-              "call",
-              "erase"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "blank_check"
-            ],
-            [
-              "call",
-              "disable"
-            ],
-            [
-              "call",
-              "end"
-            ]
-          ],
-          "blank_check": [
-            [
-              "call",
-              "start"
-            ],
-            [
-              "call",
-              "enable"
-            ],
-            [
-              "call",
-              "identify"
-            ],
-            [
-              "call",
-              "blank_check"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "status"
-            ],
-            [
-              "call",
-              "disable"
-            ],
-            [
-              "call",
+              "wait",
               "end"
             ]
           ],
           "secure": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "secure"
+              "ir",
+              "IDCODE"
             ],
             [
-              "call",
-              "restart"
+              "dr_idcode",
+              "exact"
             ],
             [
-              "call",
-              "status"
+              "idle"
             ],
             [
-              "call",
+              "word",
+              512,
+              7,
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word"
+                ]
+              ]
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "program"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "word",
+              256,
+              "blank",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ]
+              ]
+            ],
+            [
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ],
           "verify_secure": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "restart"
+              "ir",
+              "IDCODE"
             ],
             [
-              "call",
-              "status"
+              "dr_idcode",
+              "exact"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "word",
+              256,
+              "blank",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ]
+              ]
+            ],
+            [
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ],
           "read_ues": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "read_ues"
+              "ir",
+              "IDCODE"
             ],
             [
-              "call",
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_READ_UES"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "read"
+            ],
+            [
+              "word",
+              768,
+              0,
+              [
+                [
+                  "dr_word_expect",
+                  "nomask"
+                ]
+              ]
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ],
           "read": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "restart"
+              "ir",
+              "IDCODE"
             ],
             [
-              "call",
-              "status"
+              "dr_idcode",
+              "exact"
             ],
             [
-              "call",
-              "blank_check"
+              "idle"
             ],
             [
-              "call",
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "word",
+              256,
+              "blank",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ]
+              ]
+            ],
+            [
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "each_word",
+              "blank",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word_expect",
+                  "nomask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ],
           "identify": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ]
@@ -44215,13 +45262,13 @@
       ],
       "flow": {
         "waits": {
-          "start": 50021,
-          "erase": 210001,
           "after_erase": 50001,
+          "disable": 10001,
+          "end": 50021,
+          "erase": 210001,
           "program": 30001,
           "read": 20001,
-          "disable": 10001,
-          "end": 50021
+          "start": 50021
         },
         "order": [
           [
@@ -44254,8 +45301,8 @@
           ]
         ],
         "status_length": 33,
-        "procedures": {
-          "start": [
+        "operations": {
+          "program": [
             [
               "wait",
               "start"
@@ -44269,9 +45316,7 @@
             [
               "wait",
               "start"
-            ]
-          ],
-          "enable": [
+            ],
             [
               "ir",
               "ISC_CONFIG"
@@ -44282,9 +45327,7 @@
             ],
             [
               "idle"
-            ]
-          ],
-          "identify": [
+            ],
             [
               "ir",
               "IDCODE"
@@ -44295,53 +45338,7 @@
             ],
             [
               "idle"
-            ]
-          ],
-          "disable": [
-            [
-              "ir",
-              "ISC_CONFIG"
             ],
-            [
-              "dr_key",
-              "disable"
-            ],
-            [
-              "idle"
-            ],
-            [
-              "wait",
-              "disable"
-            ]
-          ],
-          "end": [
-            [
-              "reset"
-            ],
-            [
-              "wait",
-              "end"
-            ]
-          ],
-          "restart": [
-            [
-              "call",
-              "disable"
-            ],
-            [
-              "call",
-              "end"
-            ],
-            [
-              "call",
-              "start"
-            ],
-            [
-              "call",
-              "enable"
-            ]
-          ],
-          "erase": [
             [
               "ir",
               "ISC_LATCH_ERASE"
@@ -44373,21 +45370,405 @@
             ],
             [
               "idle"
-            ]
-          ],
-          "program_word": [
+            ],
             [
               "ir",
-              "ISC_ADDRESS"
+              "ISC_CONFIG"
             ],
             [
-              "dr_address"
+              "dr_key",
+              "disable"
             ],
             [
-              "ir_data"
+              "idle"
             ],
             [
-              "dr_word"
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word"
+                ],
+                [
+                  "ir",
+                  "ISC_PROGRAM_ERASE"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "program"
+                ],
+                [
+                  "ir",
+                  "ISC_UNKNOWN"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word_expect",
+                  "mask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "if_security",
+              [
+                [
+                  "word",
+                  512,
+                  7,
+                  [
+                    [
+                      "ir",
+                      "ISC_ADDRESS"
+                    ],
+                    [
+                      "dr_address"
+                    ],
+                    [
+                      "ir_data"
+                    ],
+                    [
+                      "dr_word"
+                    ]
+                  ]
+                ],
+                [
+                  "ir",
+                  "ISC_PROGRAM_ERASE"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "program"
+                ],
+                [
+                  "ir",
+                  "ISC_UNKNOWN"
+                ],
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ]
+          ],
+          "program_secure": [
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_LATCH_ERASE"
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "erase"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "after_erase"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word"
+                ],
+                [
+                  "ir",
+                  "ISC_PROGRAM_ERASE"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "program"
+                ],
+                [
+                  "ir",
+                  "ISC_UNKNOWN"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word_expect",
+                  "mask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "word",
+              512,
+              7,
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word"
+                ]
+              ]
             ],
             [
               "ir",
@@ -44403,56 +45784,175 @@
             [
               "ir",
               "ISC_UNKNOWN"
-            ]
-          ],
-          "read_word": [
-            [
-              "ir",
-              "ISC_ADDRESS"
             ],
             [
-              "dr_address"
+              "idle"
             ],
             [
               "ir",
-              "ISC_READ"
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
             ],
             [
               "idle"
             ],
             [
               "wait",
-              "read"
+              "disable"
             ],
             [
-              "ir_data"
-            ]
-          ],
-          "program": [
+              "reset"
+            ],
             [
-              "each_word",
-              "fuses",
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "word",
+              256,
+              "blank",
               [
                 [
-                  "call",
-                  "program_word"
-                ]
-              ],
-              [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
                 [
                   "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
                 ]
               ]
+            ],
+            [
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
             ]
           ],
           "verify": [
             [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
               "each_word",
               "fuses",
               [
                 [
-                  "call",
-                  "read_word"
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
                 ],
                 [
                   "dr_word_expect",
@@ -44464,16 +45964,170 @@
                   "idle"
                 ]
               ]
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
             ]
           ],
-          "blank_check": [
+          "erase": [
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_LATCH_ERASE"
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "erase"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "after_erase"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
             [
               "each_word",
               "blank",
               [
                 [
-                  "call",
-                  "read_word"
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
                 ],
                 [
                   "dr_word_expect",
@@ -44485,52 +46139,81 @@
                   "idle"
                 ]
               ]
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
             ]
           ],
-          "secure": [
+          "blank_check": [
             [
-              "word",
-              512,
-              7,
-              [
-                [
-                  "call",
-                  "program_word"
-                ],
-                [
-                  "idle"
-                ]
-              ]
-            ]
-          ],
-          "status": [
+              "wait",
+              "start"
+            ],
             [
-              "word",
-              256,
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "each_word",
               "blank",
               [
                 [
-                  "call",
-                  "read_word"
+                  "ir",
+                  "ISC_ADDRESS"
                 ],
                 [
-                  "dr_status"
+                  "dr_address"
                 ],
-                [
-                  "idle"
-                ]
-              ]
-            ]
-          ],
-          "read_ues": [
-            [
-              "word",
-              768,
-              0,
-              [
                 [
                   "ir",
-                  "ISC_READ_UES"
+                  "ISC_READ"
                 ],
                 [
                   "idle"
@@ -44540,351 +46223,762 @@
                   "read"
                 ],
                 [
+                  "ir_data"
+                ],
+                [
                   "dr_word_expect",
                   "nomask"
-                ],
+                ]
+              ],
+              [
                 [
                   "idle"
                 ]
               ]
-            ]
-          ]
-        },
-        "operations": {
-          "program": [
+            ],
             [
-              "call",
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "erase"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "program"
-            ],
-            [
-              "call",
-              "verify"
-            ],
-            [
-              "if_security",
+              "word",
+              256,
+              "blank",
               [
                 [
-                  "call",
-                  "secure"
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
                 ]
               ]
             ],
             [
-              "call",
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
-              "end"
-            ]
-          ],
-          "program_secure": [
-            [
-              "call",
-              "start"
+              "idle"
             ],
             [
-              "call",
-              "enable"
-            ],
-            [
-              "call",
-              "identify"
-            ],
-            [
-              "call",
-              "erase"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "program"
-            ],
-            [
-              "call",
-              "verify"
-            ],
-            [
-              "call",
-              "secure"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "status"
-            ],
-            [
-              "call",
+              "wait",
               "disable"
             ],
             [
-              "call",
-              "end"
-            ]
-          ],
-          "verify": [
-            [
-              "call",
-              "start"
+              "reset"
             ],
             [
-              "call",
-              "enable"
-            ],
-            [
-              "call",
-              "identify"
-            ],
-            [
-              "call",
-              "verify"
-            ],
-            [
-              "call",
-              "disable"
-            ],
-            [
-              "call",
-              "end"
-            ]
-          ],
-          "erase": [
-            [
-              "call",
-              "start"
-            ],
-            [
-              "call",
-              "enable"
-            ],
-            [
-              "call",
-              "identify"
-            ],
-            [
-              "call",
-              "erase"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "blank_check"
-            ],
-            [
-              "call",
-              "disable"
-            ],
-            [
-              "call",
-              "end"
-            ]
-          ],
-          "blank_check": [
-            [
-              "call",
-              "start"
-            ],
-            [
-              "call",
-              "enable"
-            ],
-            [
-              "call",
-              "identify"
-            ],
-            [
-              "call",
-              "blank_check"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "status"
-            ],
-            [
-              "call",
-              "disable"
-            ],
-            [
-              "call",
+              "wait",
               "end"
             ]
           ],
           "secure": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "secure"
+              "ir",
+              "IDCODE"
             ],
             [
-              "call",
-              "restart"
+              "dr_idcode",
+              "exact"
             ],
             [
-              "call",
-              "status"
+              "idle"
             ],
             [
-              "call",
+              "word",
+              512,
+              7,
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word"
+                ]
+              ]
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "program"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "word",
+              256,
+              "blank",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ]
+              ]
+            ],
+            [
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ],
           "verify_secure": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "restart"
+              "ir",
+              "IDCODE"
             ],
             [
-              "call",
-              "status"
+              "dr_idcode",
+              "exact"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "word",
+              256,
+              "blank",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ]
+              ]
+            ],
+            [
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ],
           "read_ues": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "read_ues"
+              "ir",
+              "IDCODE"
             ],
             [
-              "call",
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_READ_UES"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "read"
+            ],
+            [
+              "word",
+              768,
+              0,
+              [
+                [
+                  "dr_word_expect",
+                  "nomask"
+                ]
+              ]
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ],
           "read": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "restart"
+              "ir",
+              "IDCODE"
             ],
             [
-              "call",
-              "status"
+              "dr_idcode",
+              "exact"
             ],
             [
-              "call",
-              "blank_check"
+              "idle"
             ],
             [
-              "call",
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "word",
+              256,
+              "blank",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ]
+              ]
+            ],
+            [
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "each_word",
+              "blank",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word_expect",
+                  "nomask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ],
           "identify": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ]
@@ -113062,13 +115156,13 @@
       ],
       "flow": {
         "waits": {
-          "start": 50021,
-          "erase": 210001,
           "after_erase": 50001,
+          "disable": 10001,
+          "end": 50021,
+          "erase": 210001,
           "program": 30001,
           "read": 20001,
-          "disable": 10001,
-          "end": 50021
+          "start": 50021
         },
         "order": [
           [
@@ -113101,8 +115195,8 @@
           ]
         ],
         "status_length": 33,
-        "procedures": {
-          "start": [
+        "operations": {
+          "program": [
             [
               "wait",
               "start"
@@ -113116,9 +115210,7 @@
             [
               "wait",
               "start"
-            ]
-          ],
-          "enable": [
+            ],
             [
               "ir",
               "ISC_CONFIG"
@@ -113129,9 +115221,7 @@
             ],
             [
               "idle"
-            ]
-          ],
-          "identify": [
+            ],
             [
               "ir",
               "IDCODE"
@@ -113142,53 +115232,7 @@
             ],
             [
               "idle"
-            ]
-          ],
-          "disable": [
-            [
-              "ir",
-              "ISC_CONFIG"
             ],
-            [
-              "dr_key",
-              "disable"
-            ],
-            [
-              "idle"
-            ],
-            [
-              "wait",
-              "disable"
-            ]
-          ],
-          "end": [
-            [
-              "reset"
-            ],
-            [
-              "wait",
-              "end"
-            ]
-          ],
-          "restart": [
-            [
-              "call",
-              "disable"
-            ],
-            [
-              "call",
-              "end"
-            ],
-            [
-              "call",
-              "start"
-            ],
-            [
-              "call",
-              "enable"
-            ]
-          ],
-          "erase": [
             [
               "ir",
               "ISC_LATCH_ERASE"
@@ -113220,21 +115264,405 @@
             ],
             [
               "idle"
-            ]
-          ],
-          "program_word": [
+            ],
             [
               "ir",
-              "ISC_ADDRESS"
+              "ISC_CONFIG"
             ],
             [
-              "dr_address"
+              "dr_key",
+              "disable"
             ],
             [
-              "ir_data"
+              "idle"
             ],
             [
-              "dr_word"
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word"
+                ],
+                [
+                  "ir",
+                  "ISC_PROGRAM_ERASE"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "program"
+                ],
+                [
+                  "ir",
+                  "ISC_UNKNOWN"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word_expect",
+                  "mask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "if_security",
+              [
+                [
+                  "word",
+                  512,
+                  7,
+                  [
+                    [
+                      "ir",
+                      "ISC_ADDRESS"
+                    ],
+                    [
+                      "dr_address"
+                    ],
+                    [
+                      "ir_data"
+                    ],
+                    [
+                      "dr_word"
+                    ]
+                  ]
+                ],
+                [
+                  "ir",
+                  "ISC_PROGRAM_ERASE"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "program"
+                ],
+                [
+                  "ir",
+                  "ISC_UNKNOWN"
+                ],
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ]
+          ],
+          "program_secure": [
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_LATCH_ERASE"
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "erase"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "after_erase"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word"
+                ],
+                [
+                  "ir",
+                  "ISC_PROGRAM_ERASE"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "program"
+                ],
+                [
+                  "ir",
+                  "ISC_UNKNOWN"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word_expect",
+                  "mask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "word",
+              512,
+              7,
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word"
+                ]
+              ]
             ],
             [
               "ir",
@@ -113250,56 +115678,175 @@
             [
               "ir",
               "ISC_UNKNOWN"
-            ]
-          ],
-          "read_word": [
-            [
-              "ir",
-              "ISC_ADDRESS"
             ],
             [
-              "dr_address"
+              "idle"
             ],
             [
               "ir",
-              "ISC_READ"
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
             ],
             [
               "idle"
             ],
             [
               "wait",
-              "read"
+              "disable"
             ],
             [
-              "ir_data"
-            ]
-          ],
-          "program": [
+              "reset"
+            ],
             [
-              "each_word",
-              "fuses",
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "word",
+              256,
+              "blank",
               [
                 [
-                  "call",
-                  "program_word"
-                ]
-              ],
-              [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
                 [
                   "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
                 ]
               ]
+            ],
+            [
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
             ]
           ],
           "verify": [
             [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
               "each_word",
               "fuses",
               [
                 [
-                  "call",
-                  "read_word"
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
                 ],
                 [
                   "dr_word_expect",
@@ -113311,16 +115858,170 @@
                   "idle"
                 ]
               ]
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
             ]
           ],
-          "blank_check": [
+          "erase": [
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_LATCH_ERASE"
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "erase"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "after_erase"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
             [
               "each_word",
               "blank",
               [
                 [
-                  "call",
-                  "read_word"
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
                 ],
                 [
                   "dr_word_expect",
@@ -113332,52 +116033,81 @@
                   "idle"
                 ]
               ]
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
             ]
           ],
-          "secure": [
+          "blank_check": [
             [
-              "word",
-              512,
-              7,
-              [
-                [
-                  "call",
-                  "program_word"
-                ],
-                [
-                  "idle"
-                ]
-              ]
-            ]
-          ],
-          "status": [
+              "wait",
+              "start"
+            ],
             [
-              "word",
-              256,
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "each_word",
               "blank",
               [
                 [
-                  "call",
-                  "read_word"
+                  "ir",
+                  "ISC_ADDRESS"
                 ],
                 [
-                  "dr_status"
+                  "dr_address"
                 ],
-                [
-                  "idle"
-                ]
-              ]
-            ]
-          ],
-          "read_ues": [
-            [
-              "word",
-              768,
-              0,
-              [
                 [
                   "ir",
-                  "ISC_READ_UES"
+                  "ISC_READ"
                 ],
                 [
                   "idle"
@@ -113387,351 +116117,762 @@
                   "read"
                 ],
                 [
+                  "ir_data"
+                ],
+                [
                   "dr_word_expect",
                   "nomask"
-                ],
+                ]
+              ],
+              [
                 [
                   "idle"
                 ]
               ]
-            ]
-          ]
-        },
-        "operations": {
-          "program": [
+            ],
             [
-              "call",
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "erase"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "program"
-            ],
-            [
-              "call",
-              "verify"
-            ],
-            [
-              "if_security",
+              "word",
+              256,
+              "blank",
               [
                 [
-                  "call",
-                  "secure"
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
                 ]
               ]
             ],
             [
-              "call",
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
-              "end"
-            ]
-          ],
-          "program_secure": [
-            [
-              "call",
-              "start"
+              "idle"
             ],
             [
-              "call",
-              "enable"
-            ],
-            [
-              "call",
-              "identify"
-            ],
-            [
-              "call",
-              "erase"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "program"
-            ],
-            [
-              "call",
-              "verify"
-            ],
-            [
-              "call",
-              "secure"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "status"
-            ],
-            [
-              "call",
+              "wait",
               "disable"
             ],
             [
-              "call",
-              "end"
-            ]
-          ],
-          "verify": [
-            [
-              "call",
-              "start"
+              "reset"
             ],
             [
-              "call",
-              "enable"
-            ],
-            [
-              "call",
-              "identify"
-            ],
-            [
-              "call",
-              "verify"
-            ],
-            [
-              "call",
-              "disable"
-            ],
-            [
-              "call",
-              "end"
-            ]
-          ],
-          "erase": [
-            [
-              "call",
-              "start"
-            ],
-            [
-              "call",
-              "enable"
-            ],
-            [
-              "call",
-              "identify"
-            ],
-            [
-              "call",
-              "erase"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "blank_check"
-            ],
-            [
-              "call",
-              "disable"
-            ],
-            [
-              "call",
-              "end"
-            ]
-          ],
-          "blank_check": [
-            [
-              "call",
-              "start"
-            ],
-            [
-              "call",
-              "enable"
-            ],
-            [
-              "call",
-              "identify"
-            ],
-            [
-              "call",
-              "blank_check"
-            ],
-            [
-              "call",
-              "restart"
-            ],
-            [
-              "call",
-              "status"
-            ],
-            [
-              "call",
-              "disable"
-            ],
-            [
-              "call",
+              "wait",
               "end"
             ]
           ],
           "secure": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "secure"
+              "ir",
+              "IDCODE"
             ],
             [
-              "call",
-              "restart"
+              "dr_idcode",
+              "exact"
             ],
             [
-              "call",
-              "status"
+              "idle"
             ],
             [
-              "call",
+              "word",
+              512,
+              7,
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word"
+                ]
+              ]
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "program"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "word",
+              256,
+              "blank",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ]
+              ]
+            ],
+            [
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ],
           "verify_secure": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "restart"
+              "ir",
+              "IDCODE"
             ],
             [
-              "call",
-              "status"
+              "dr_idcode",
+              "exact"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "word",
+              256,
+              "blank",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ]
+              ]
+            ],
+            [
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ],
           "read_ues": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "read_ues"
+              "ir",
+              "IDCODE"
             ],
             [
-              "call",
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_READ_UES"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "read"
+            ],
+            [
+              "word",
+              768,
+              0,
+              [
+                [
+                  "dr_word_expect",
+                  "nomask"
+                ]
+              ]
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ],
           "read": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
-              "restart"
+              "ir",
+              "IDCODE"
             ],
             [
-              "call",
-              "status"
+              "dr_idcode",
+              "exact"
             ],
             [
-              "call",
-              "blank_check"
+              "idle"
             ],
             [
-              "call",
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "word",
+              256,
+              "blank",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ]
+              ]
+            ],
+            [
+              "dr_status"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "each_word",
+              "blank",
+              [
+                [
+                  "ir",
+                  "ISC_ADDRESS"
+                ],
+                [
+                  "dr_address"
+                ],
+                [
+                  "ir",
+                  "ISC_READ"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "ir_data"
+                ],
+                [
+                  "dr_word_expect",
+                  "nomask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ],
           "identify": [
             [
-              "call",
+              "wait",
               "start"
             ],
             [
-              "call",
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "enable"
             ],
             [
-              "call",
-              "identify"
+              "idle"
             ],
             [
-              "call",
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
               "disable"
             ],
             [
-              "call",
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
               "end"
             ]
           ]

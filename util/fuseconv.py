@@ -174,12 +174,12 @@ def run_flow(out, device, operation, svf_bits, *, security=False):
             elif kind == 'dr_key':
                 out.sdr(jtag['key_length'], jtag[step[1] + '_key'])
             elif kind == 'dr_idcode':
+                assert step[1] == 'exact'
                 if not device.idcode_known:
                     # only the bit that every IDCODE has
                     out.sdr(1, 1, 1, 1)
                 else:
-                    mask = 0xffffffff if step[1] == 'exact' else device.idcode_mask
-                    out.sdr(32, 0xffffffff, device.idcode & device.idcode_mask, mask)
+                    out.sdr(32, 0xffffffff, device.idcode & device.idcode_mask, 0xffffffff)
             elif kind == 'dr_address':
                 out.sdr(jtag['address_length'], address)
             elif kind == 'dr_word':
@@ -195,8 +195,6 @@ def run_flow(out, device, operation, svf_bits, *, security=False):
                 out.state('RESET')
             elif kind == 'wait':
                 out.wait(flow['waits'][step[1]])
-            elif kind == 'call':
-                run(flow['procedures'][step[1]], address, word)
             elif kind == 'each_word':
                 words = svf_bits if step[1] == 'fuses' else blank
                 for first, last in flow['order']:
