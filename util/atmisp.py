@@ -16,11 +16,15 @@ __all__ = ['OPERATIONS', 'convert', 'list_controls']
 # The operations of the vendor programming software that this runs, by its names, and the number
 # of each in its chain files (the instruction of a device).
 OPERATIONS = {
+    'bypass':         0,    # Bypass
     'program':        1,    # Program/Verify
     'erase':          2,    # Erase
     'blank-check':    3,    # Blank Check
     'verify':         4,    # Verify
+    'load':           5,    # Load (it names a JED file to write; none is written with an SVF file)
+    'secure':         6,    # Secure
     'program-secure': 7,    # Program/Verify/Secure
+    'verify-secure':  8,    # Verify Secure
     'read-ues':       9,    # Read UES
 }
 
@@ -58,11 +62,14 @@ def convert(device, operation, jed_path, svf_path, *, revision='D', state_reset=
     when it wrote a file and showed no message box; the transcript is the driver's record of the
     message boxes and the software's log pane."""
     _check_vendor()
+    os.makedirs(runner.wine_dir, exist_ok=True)  # a new checkout has none yet
     with tempfile.TemporaryDirectory(dir=os.path.join(runner.wine_dir, '..')) as job:
         jed = ''
         if jed_path is not None:
             shutil.copy(jed_path, os.path.join(job, 'input.jed'))
             jed = 'W:\\input.jed'
+        elif operation == 'load':
+            jed = 'W:\\load.jed'
         # a chain file as the vendor software saves one: device count, port, calibration, then
         # per device its name, instruction register length, operation and JED file
         with open(os.path.join(job, 'chain.chn'), 'w', newline='') as f:
