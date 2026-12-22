@@ -10540,6 +10540,834 @@
         "value": "0151203f",
         "mask": "ffffefff"
       }
+    },
+    "jtag": {
+      "ir_length": 10,
+      "instructions": {
+        "EXTEST": 0,
+        "SAMPLE": 85,
+        "IDCODE": 89,
+        "ISC_READ_UES": 624,
+        "ISC_CONFIG": 640,
+        "ISC_READ": 652,
+        "ISC_DATA": 656,
+        "ISC_PROGRAM_ERASE": 670,
+        "ISC_ADDRESS": 673,
+        "ISC_LATCH_ERASE": 691,
+        "ISC_UNKNOWN": 703,
+        "BYPASS": 1023
+      },
+      "key_length": 10,
+      "enable_key": 441,
+      "disable_key": 0,
+      "address_length": 11,
+      "parts": [
+        "ATF1502AS",
+        "ATF1502ASL",
+        "ATF1502ASV",
+        "ATF1502ASVL"
+      ],
+      "words": [
+        {
+          "addresses": [
+            0,
+            108
+          ],
+          "width": 86,
+          "instruction": 656
+        },
+        {
+          "addresses": [
+            128,
+            229
+          ],
+          "width": 86,
+          "instruction": 656
+        },
+        {
+          "addresses": [
+            256,
+            257
+          ],
+          "width": 32,
+          "instruction": 657
+        },
+        {
+          "addresses": [
+            512,
+            513
+          ],
+          "width": 4,
+          "instruction": 658
+        },
+        {
+          "addresses": [
+            768,
+            769
+          ],
+          "width": 16,
+          "instruction": 659
+        }
+      ],
+      "packing": [
+        {
+          "fuses": [
+            0,
+            7680
+          ],
+          "address": 12,
+          "bit": 79,
+          "period": 96,
+          "along": "address"
+        },
+        {
+          "fuses": [
+            7680,
+            15360
+          ],
+          "address": 128,
+          "bit": 79,
+          "period": 96,
+          "along": "address"
+        },
+        {
+          "fuses": [
+            15360,
+            16320
+          ],
+          "address": 0,
+          "bit": 79,
+          "period": 80,
+          "along": "bit"
+        },
+        {
+          "fuses": [
+            16320,
+            16720
+          ],
+          "address": 224,
+          "bit": 79,
+          "period": 5,
+          "along": "address"
+        },
+        {
+          "fuses": [
+            16720,
+            16750
+          ],
+          "address": 224,
+          "bit": 85,
+          "period": 5,
+          "along": "address"
+        },
+        {
+          "fuses": [
+            16750,
+            16782
+          ],
+          "address": 256,
+          "bit": 31,
+          "period": 32,
+          "along": "bit"
+        },
+        {
+          "fuses": [
+            16782,
+            16786
+          ],
+          "address": 512,
+          "bit": 3,
+          "period": 4,
+          "along": "bit"
+        },
+        {
+          "fuses": [
+            16786,
+            16802
+          ],
+          "address": 768,
+          "bit": 15,
+          "period": 16,
+          "along": "bit"
+        }
+      ],
+      "flow": {
+        "waits": {
+          "start": 50021,
+          "erase": 210001,
+          "after_erase": 50001,
+          "program": 30001,
+          "read": 20001,
+          "disable": 10001,
+          "end": 50021
+        },
+        "order": [
+          [
+            12,
+            108
+          ],
+          [
+            128,
+            224
+          ],
+          [
+            0,
+            12
+          ],
+          [
+            224,
+            229
+          ],
+          [
+            512,
+            513
+          ],
+          [
+            768,
+            769
+          ],
+          [
+            256,
+            257
+          ]
+        ],
+        "status_length": 33,
+        "procedures": {
+          "start": [
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ]
+          ],
+          "enable": [
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ]
+          ],
+          "identify": [
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ]
+          ],
+          "disable": [
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ]
+          ],
+          "end": [
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ]
+          ],
+          "restart": [
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ],
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ]
+          ],
+          "erase": [
+            [
+              "ir",
+              "ISC_LATCH_ERASE"
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "erase"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "after_erase"
+            ],
+            [
+              "idle"
+            ]
+          ],
+          "program_word": [
+            [
+              "ir",
+              "ISC_ADDRESS"
+            ],
+            [
+              "dr_address"
+            ],
+            [
+              "ir_data"
+            ],
+            [
+              "dr_word"
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "program"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ]
+          ],
+          "read_word": [
+            [
+              "ir",
+              "ISC_ADDRESS"
+            ],
+            [
+              "dr_address"
+            ],
+            [
+              "ir",
+              "ISC_READ"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "read"
+            ],
+            [
+              "ir_data"
+            ]
+          ],
+          "program": [
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "call",
+                  "program_word"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "verify": [
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "call",
+                  "read_word"
+                ],
+                [
+                  "dr_word_expect",
+                  "mask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "blank_check": [
+            [
+              "each_word",
+              "blank",
+              [
+                [
+                  "call",
+                  "read_word"
+                ],
+                [
+                  "dr_word_expect",
+                  "nomask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "secure": [
+            [
+              "word",
+              512,
+              7,
+              [
+                [
+                  "call",
+                  "program_word"
+                ],
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "status": [
+            [
+              "word",
+              256,
+              "blank",
+              [
+                [
+                  "call",
+                  "read_word"
+                ],
+                [
+                  "dr_status"
+                ],
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "read_ues": [
+            [
+              "word",
+              768,
+              0,
+              [
+                [
+                  "ir",
+                  "ISC_READ_UES"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "dr_word_expect",
+                  "nomask"
+                ],
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ]
+        },
+        "operations": {
+          "program": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "erase"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "program"
+            ],
+            [
+              "call",
+              "verify"
+            ],
+            [
+              "if_security",
+              [
+                [
+                  "call",
+                  "secure"
+                ]
+              ]
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "program_secure": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "erase"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "program"
+            ],
+            [
+              "call",
+              "verify"
+            ],
+            [
+              "call",
+              "secure"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "verify": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "verify"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "erase": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "erase"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "blank_check"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "blank_check": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "blank_check"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "secure": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "secure"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "verify_secure": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "read_ues": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "read_ues"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "read": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "blank_check"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "identify": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ]
+        }
+      }
     }
   },
   "ATF1502BE": {
@@ -43243,6 +44071,824 @@
       "ATF1504ASVL": {
         "value": "0151403f",
         "mask": "ffffefff"
+      }
+    },
+    "jtag": {
+      "ir_length": 10,
+      "instructions": {
+        "EXTEST": 0,
+        "SAMPLE": 85,
+        "IDCODE": 89,
+        "ISC_READ_UES": 624,
+        "ISC_CONFIG": 640,
+        "ISC_READ": 652,
+        "ISC_DATA": 656,
+        "ISC_PROGRAM_ERASE": 670,
+        "ISC_ADDRESS": 673,
+        "ISC_LATCH_ERASE": 691,
+        "ISC_UNKNOWN": 703,
+        "BYPASS": 1023
+      },
+      "key_length": 10,
+      "enable_key": 441,
+      "disable_key": 0,
+      "address_length": 11,
+      "parts": [
+        "ATF1504AS",
+        "ATF1504ASL",
+        "ATF1504ASV",
+        "ATF1504ASVL"
+      ],
+      "words": [
+        {
+          "addresses": [
+            0,
+            108
+          ],
+          "width": 166,
+          "instruction": 656
+        },
+        {
+          "addresses": [
+            128,
+            233
+          ],
+          "width": 166,
+          "instruction": 656
+        },
+        {
+          "addresses": [
+            256,
+            257
+          ],
+          "width": 32,
+          "instruction": 657
+        },
+        {
+          "addresses": [
+            512,
+            513
+          ],
+          "width": 4,
+          "instruction": 658
+        },
+        {
+          "addresses": [
+            768,
+            769
+          ],
+          "width": 16,
+          "instruction": 659
+        }
+      ],
+      "packing": [
+        {
+          "fuses": [
+            0,
+            15360
+          ],
+          "address": 12,
+          "bit": 165,
+          "period": 96,
+          "along": "address"
+        },
+        {
+          "fuses": [
+            15360,
+            30720
+          ],
+          "address": 128,
+          "bit": 165,
+          "period": 96,
+          "along": "address"
+        },
+        {
+          "fuses": [
+            30720,
+            32640
+          ],
+          "address": 0,
+          "bit": 165,
+          "period": 160,
+          "along": "bit"
+        },
+        {
+          "fuses": [
+            32640,
+            34134
+          ],
+          "address": 224,
+          "bit": 165,
+          "period": 9,
+          "along": "address"
+        },
+        {
+          "fuses": [
+            34134,
+            34166
+          ],
+          "address": 256,
+          "bit": 31,
+          "period": 32,
+          "along": "bit"
+        },
+        {
+          "fuses": [
+            34166,
+            34170
+          ],
+          "address": 512,
+          "bit": 3,
+          "period": 4,
+          "along": "bit"
+        },
+        {
+          "fuses": [
+            34170,
+            34186
+          ],
+          "address": 768,
+          "bit": 15,
+          "period": 16,
+          "along": "bit"
+        }
+      ],
+      "flow": {
+        "waits": {
+          "start": 50021,
+          "erase": 210001,
+          "after_erase": 50001,
+          "program": 30001,
+          "read": 20001,
+          "disable": 10001,
+          "end": 50021
+        },
+        "order": [
+          [
+            12,
+            108
+          ],
+          [
+            128,
+            224
+          ],
+          [
+            0,
+            12
+          ],
+          [
+            224,
+            233
+          ],
+          [
+            512,
+            513
+          ],
+          [
+            768,
+            769
+          ],
+          [
+            256,
+            257
+          ]
+        ],
+        "status_length": 33,
+        "procedures": {
+          "start": [
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ]
+          ],
+          "enable": [
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ]
+          ],
+          "identify": [
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ]
+          ],
+          "disable": [
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ]
+          ],
+          "end": [
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ]
+          ],
+          "restart": [
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ],
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ]
+          ],
+          "erase": [
+            [
+              "ir",
+              "ISC_LATCH_ERASE"
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "erase"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "after_erase"
+            ],
+            [
+              "idle"
+            ]
+          ],
+          "program_word": [
+            [
+              "ir",
+              "ISC_ADDRESS"
+            ],
+            [
+              "dr_address"
+            ],
+            [
+              "ir_data"
+            ],
+            [
+              "dr_word"
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "program"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ]
+          ],
+          "read_word": [
+            [
+              "ir",
+              "ISC_ADDRESS"
+            ],
+            [
+              "dr_address"
+            ],
+            [
+              "ir",
+              "ISC_READ"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "read"
+            ],
+            [
+              "ir_data"
+            ]
+          ],
+          "program": [
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "call",
+                  "program_word"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "verify": [
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "call",
+                  "read_word"
+                ],
+                [
+                  "dr_word_expect",
+                  "mask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "blank_check": [
+            [
+              "each_word",
+              "blank",
+              [
+                [
+                  "call",
+                  "read_word"
+                ],
+                [
+                  "dr_word_expect",
+                  "nomask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "secure": [
+            [
+              "word",
+              512,
+              7,
+              [
+                [
+                  "call",
+                  "program_word"
+                ],
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "status": [
+            [
+              "word",
+              256,
+              "blank",
+              [
+                [
+                  "call",
+                  "read_word"
+                ],
+                [
+                  "dr_status"
+                ],
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "read_ues": [
+            [
+              "word",
+              768,
+              0,
+              [
+                [
+                  "ir",
+                  "ISC_READ_UES"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "dr_word_expect",
+                  "nomask"
+                ],
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ]
+        },
+        "operations": {
+          "program": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "erase"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "program"
+            ],
+            [
+              "call",
+              "verify"
+            ],
+            [
+              "if_security",
+              [
+                [
+                  "call",
+                  "secure"
+                ]
+              ]
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "program_secure": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "erase"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "program"
+            ],
+            [
+              "call",
+              "verify"
+            ],
+            [
+              "call",
+              "secure"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "verify": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "verify"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "erase": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "erase"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "blank_check"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "blank_check": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "blank_check"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "secure": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "secure"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "verify_secure": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "read_ues": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "read_ues"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "read": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "blank_check"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "identify": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ]
+        }
       }
     }
   },
@@ -111272,6 +112918,824 @@
       "ATF1508ASVL": {
         "value": "0151803f",
         "mask": "ffffefff"
+      }
+    },
+    "jtag": {
+      "ir_length": 10,
+      "instructions": {
+        "EXTEST": 0,
+        "SAMPLE": 85,
+        "IDCODE": 89,
+        "ISC_READ_UES": 624,
+        "ISC_CONFIG": 640,
+        "ISC_READ": 652,
+        "ISC_DATA": 656,
+        "ISC_PROGRAM_ERASE": 670,
+        "ISC_ADDRESS": 673,
+        "ISC_LATCH_ERASE": 691,
+        "ISC_UNKNOWN": 703,
+        "BYPASS": 1023
+      },
+      "key_length": 10,
+      "enable_key": 441,
+      "disable_key": 0,
+      "address_length": 11,
+      "parts": [
+        "ATF1508AS",
+        "ATF1508ASL",
+        "ATF1508ASV",
+        "ATF1508ASVL"
+      ],
+      "words": [
+        {
+          "addresses": [
+            0,
+            108
+          ],
+          "width": 326,
+          "instruction": 656
+        },
+        {
+          "addresses": [
+            128,
+            251
+          ],
+          "width": 326,
+          "instruction": 656
+        },
+        {
+          "addresses": [
+            256,
+            257
+          ],
+          "width": 32,
+          "instruction": 657
+        },
+        {
+          "addresses": [
+            512,
+            513
+          ],
+          "width": 4,
+          "instruction": 658
+        },
+        {
+          "addresses": [
+            768,
+            769
+          ],
+          "width": 16,
+          "instruction": 659
+        }
+      ],
+      "packing": [
+        {
+          "fuses": [
+            0,
+            30720
+          ],
+          "address": 12,
+          "bit": 325,
+          "period": 96,
+          "along": "address"
+        },
+        {
+          "fuses": [
+            30720,
+            61440
+          ],
+          "address": 128,
+          "bit": 325,
+          "period": 96,
+          "along": "address"
+        },
+        {
+          "fuses": [
+            61440,
+            65280
+          ],
+          "address": 0,
+          "bit": 325,
+          "period": 320,
+          "along": "bit"
+        },
+        {
+          "fuses": [
+            65280,
+            74082
+          ],
+          "address": 224,
+          "bit": 325,
+          "period": 27,
+          "along": "address"
+        },
+        {
+          "fuses": [
+            74082,
+            74114
+          ],
+          "address": 256,
+          "bit": 31,
+          "period": 32,
+          "along": "bit"
+        },
+        {
+          "fuses": [
+            74114,
+            74118
+          ],
+          "address": 512,
+          "bit": 3,
+          "period": 4,
+          "along": "bit"
+        },
+        {
+          "fuses": [
+            74118,
+            74134
+          ],
+          "address": 768,
+          "bit": 15,
+          "period": 16,
+          "along": "bit"
+        }
+      ],
+      "flow": {
+        "waits": {
+          "start": 50021,
+          "erase": 210001,
+          "after_erase": 50001,
+          "program": 30001,
+          "read": 20001,
+          "disable": 10001,
+          "end": 50021
+        },
+        "order": [
+          [
+            12,
+            108
+          ],
+          [
+            128,
+            224
+          ],
+          [
+            0,
+            12
+          ],
+          [
+            224,
+            251
+          ],
+          [
+            512,
+            513
+          ],
+          [
+            768,
+            769
+          ],
+          [
+            256,
+            257
+          ]
+        ],
+        "status_length": 33,
+        "procedures": {
+          "start": [
+            [
+              "wait",
+              "start"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "start"
+            ]
+          ],
+          "enable": [
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "enable"
+            ],
+            [
+              "idle"
+            ]
+          ],
+          "identify": [
+            [
+              "ir",
+              "IDCODE"
+            ],
+            [
+              "dr_idcode",
+              "exact"
+            ],
+            [
+              "idle"
+            ]
+          ],
+          "disable": [
+            [
+              "ir",
+              "ISC_CONFIG"
+            ],
+            [
+              "dr_key",
+              "disable"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "disable"
+            ]
+          ],
+          "end": [
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "end"
+            ]
+          ],
+          "restart": [
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ],
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ]
+          ],
+          "erase": [
+            [
+              "ir",
+              "ISC_LATCH_ERASE"
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "erase"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "reset"
+            ],
+            [
+              "wait",
+              "after_erase"
+            ],
+            [
+              "idle"
+            ]
+          ],
+          "program_word": [
+            [
+              "ir",
+              "ISC_ADDRESS"
+            ],
+            [
+              "dr_address"
+            ],
+            [
+              "ir_data"
+            ],
+            [
+              "dr_word"
+            ],
+            [
+              "ir",
+              "ISC_PROGRAM_ERASE"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "program"
+            ],
+            [
+              "ir",
+              "ISC_UNKNOWN"
+            ]
+          ],
+          "read_word": [
+            [
+              "ir",
+              "ISC_ADDRESS"
+            ],
+            [
+              "dr_address"
+            ],
+            [
+              "ir",
+              "ISC_READ"
+            ],
+            [
+              "idle"
+            ],
+            [
+              "wait",
+              "read"
+            ],
+            [
+              "ir_data"
+            ]
+          ],
+          "program": [
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "call",
+                  "program_word"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "verify": [
+            [
+              "each_word",
+              "fuses",
+              [
+                [
+                  "call",
+                  "read_word"
+                ],
+                [
+                  "dr_word_expect",
+                  "mask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "blank_check": [
+            [
+              "each_word",
+              "blank",
+              [
+                [
+                  "call",
+                  "read_word"
+                ],
+                [
+                  "dr_word_expect",
+                  "nomask"
+                ]
+              ],
+              [
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "secure": [
+            [
+              "word",
+              512,
+              7,
+              [
+                [
+                  "call",
+                  "program_word"
+                ],
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "status": [
+            [
+              "word",
+              256,
+              "blank",
+              [
+                [
+                  "call",
+                  "read_word"
+                ],
+                [
+                  "dr_status"
+                ],
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ],
+          "read_ues": [
+            [
+              "word",
+              768,
+              0,
+              [
+                [
+                  "ir",
+                  "ISC_READ_UES"
+                ],
+                [
+                  "idle"
+                ],
+                [
+                  "wait",
+                  "read"
+                ],
+                [
+                  "dr_word_expect",
+                  "nomask"
+                ],
+                [
+                  "idle"
+                ]
+              ]
+            ]
+          ]
+        },
+        "operations": {
+          "program": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "erase"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "program"
+            ],
+            [
+              "call",
+              "verify"
+            ],
+            [
+              "if_security",
+              [
+                [
+                  "call",
+                  "secure"
+                ]
+              ]
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "program_secure": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "erase"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "program"
+            ],
+            [
+              "call",
+              "verify"
+            ],
+            [
+              "call",
+              "secure"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "verify": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "verify"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "erase": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "erase"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "blank_check"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "blank_check": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "blank_check"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "secure": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "secure"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "verify_secure": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "read_ues": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "read_ues"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "read": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "restart"
+            ],
+            [
+              "call",
+              "status"
+            ],
+            [
+              "call",
+              "blank_check"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ],
+          "identify": [
+            [
+              "call",
+              "start"
+            ],
+            [
+              "call",
+              "enable"
+            ],
+            [
+              "call",
+              "identify"
+            ],
+            [
+              "call",
+              "disable"
+            ],
+            [
+              "call",
+              "end"
+            ]
+          ]
+        }
       }
     }
   }
