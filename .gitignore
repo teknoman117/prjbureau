@@ -12,4 +12,5 @@ cache/
 *.bak
 /*.py
 !templates/*.jed
+!tests/atmisp/*.jed
 /dist/
