@@ -122,20 +122,25 @@ class DatabaseTestCase(unittest.TestCase):
             jtag, flow = node['jtag'], node['jtag']['flow']
             addresses = {address for word in jtag['words']
                          for address in range(*word['addresses'])}
-            def walk(steps, has_word):
-                # True if the steps use the fuses of a fuse map
+            def walk(steps, place, last_ir=None):
+                # `place`: 'top' (of the operation), 'word' (the STEPS of an each_word or a word
+                # step: there is a current word) or 'after' (of an each_word); an if_security
+                # stands in the place it is in. True if the steps use the fuses of a fuse map.
                 fuses = False
                 for step in steps:
                     kind = step[0]
+                    if kind in ('ir', 'ir_data'):
+                        last_ir[0] = kind
                     if kind in word_steps:
-                        self.assertTrue(has_word, (name, step))
+                        self.assertEqual(place, 'word', (name, step))
+                    elif kind == 'dr_status':
+                        self.assertEqual(last_ir[0], 'ir_data', (name, step))
                     elif kind == 'if_security':
-                        fuses |= walk(step[1], has_word)
+                        fuses |= walk(step[1], place, last_ir)
                     elif kind in ('each_word', 'word'):
-                        self.assertFalse(has_word, (name, step))
+                        self.assertEqual(place, 'top', (name, step))
                         if kind == 'each_word':
-                            source, inner, after = step[1], step[2], step[3]
-                            walk(after, False)
+                            source, inner = step[1], step[2]
                         else:
                             self.assertIn(step[1], addresses, (name, step))
                             source, inner = step[2], step[3]
@@ -144,10 +149,12 @@ class DatabaseTestCase(unittest.TestCase):
                                              if step[1] in range(*word['addresses']))
                                 self.assertLess(source, 1 << width, (name, step))
                         fuses |= source == 'fuses'
-                        fuses |= walk(inner, True)
+                        fuses |= walk(inner, 'word', last_ir)
+                        if kind == 'each_word':
+                            walk(step[3], 'after', last_ir)
                 return fuses
             with_fuse_map = {operation for operation, steps in flow['operations'].items()
-                             if walk(steps, False)}
+                             if walk(steps, 'top', [None])}
             self.assertEqual(with_fuse_map, {'program', 'program_secure', 'verify'}, name)
 
     def test_node_fits_the_schema(self):

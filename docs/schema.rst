@@ -625,7 +625,10 @@ A step is an array. Its first element says what it does:
    ``["dr_word_expect", "mask"]``             Shift the value of the current word into DR and expect the same value out of it, every bit
                                               compared.
    ``["dr_word_expect", "nomask"]``           The same. (In an SVF file: without a ``MASK``, where the other has one of all ones.)
-   ``["dr_status"]``                          Shift ``flow['status_length']`` zeros into DR; what comes out is not compared.
+   ``["dr_status"]``                          Shift ``flow['status_length']`` zeros into DR; what comes out is not compared. It needs
+                                              no current word: the register is the one that the instruction shifted last selects.
+                                              (Here that is always the ``ir_data`` of the ``word`` step before it, so the data
+                                              register of that word, which is one bit shorter.)
    ``["dr_idcode", "exact"]``                 Shift 32 ones into DR and expect the IDCODE of the part (``device['idcodes'][part]``),
                                               every bit compared, those that its ``mask`` leaves open as 0. For a part without an
                                               IDCODE there: shift a single 1 and expect a 1 (the bit that every IDCODE begins with).
@@ -640,15 +643,19 @@ A step is an array. Its first element says what it does:
                                               integer (the one worth 2\ :sup:`i`), for every bit of the word's ``width``; the integer
                                               is less than 2\ :sup:`width`. E.g. ``7`` for a word of 4 bits: bits 0 to 2 are 1, bit 3
                                               is 0.
-   ``["if_security", STEPS]``                 Do ``STEPS`` if the security field of the fuse map is 1.
+   ``["if_security", STEPS]``                 Do ``STEPS`` if the security field of the fuse map is 1. ``STEPS`` are steps of the
+                                              place where the ``if_security`` stands, with its current word if it has one.
    ========================================== ==========================================================================================
 
 Every shift ends in Run-Test/Idle. An ``idle`` step after one therefore moves nothing; the steps have it where the vendor software's files say so, so that a file written from the steps is the vendor's.
 
 What the steps of an operation may not do:
 
-* The steps ``ir_data``, ``dr_address``, ``dr_word`` and ``dr_word_expect`` need a current word. They occur only in the ``STEPS`` of an ``each_word`` or a ``word`` step (also inside an ``if_security`` there). The ``AFTER`` of an ``each_word`` has no current word, and neither have the steps of an operation outside these two.
-* An ``each_word`` or a ``word`` step does not occur where there is a current word already: the two do not nest.
+An operation's steps stand in one of three places: at the top level of the operation, in the ``STEPS`` of an ``each_word`` or a ``word`` step (there is a current word), or in the ``AFTER`` of an ``each_word``. An ``if_security`` step may stand in any of the three, also inside another, and its ``STEPS`` stand in the same place as it does. So:
+
+* The steps ``ir_data``, ``dr_address``, ``dr_word`` and ``dr_word_expect`` need a current word. They occur only in the ``STEPS`` of an ``each_word`` or a ``word`` step, directly or in an ``if_security`` there. The top level and the ``AFTER`` of an ``each_word`` have no current word. Every other step needs none and may stand in any place; that includes ``dr_status``.
+* An ``each_word`` or a ``word`` step occurs only at the top level, directly or in an ``if_security`` there (as the security step of ``program`` is): the two do not nest, and neither occurs in an ``AFTER``.
+* The last instruction before a ``dr_status`` step, in the order the steps are done, is an ``ir_data``.
 * Every instruction of an ``ir`` and every wait of a ``wait`` exists.
 * The ``ADDRESS`` of a ``word`` step is the address of a word (``jtag['words']``).
 
