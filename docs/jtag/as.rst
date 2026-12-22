@@ -33,6 +33,8 @@ AS-series CPLDs have a 10 bit long instruction register, and support the followi
 
    Update the description and usage for the ``ATF_UNKNOWN`` instruction based on recent discoveries.
 
+The chip database has all of this page that a programmer needs as data, in the node :ref:`device['jtag'] <schema-jtag>`: the instructions (there ``ISC_READ_UES``, ``ISC_CONFIG``, ``ISC_READ``, ``ISC_DATA``, ``ISC_PROGRAM_ERASE``, ``ISC_ADDRESS``, ``ISC_LATCH_ERASE`` and ``ISC_UNKNOWN``), the register lengths and keys, the memory layout, the fuse packing, and the steps of every operation with their waits. :doc:`fuseconv <../tools/fuseconv>` works from that node alone.
+
 .. _jtagas-layout:
 
 Memory layout
@@ -62,7 +64,7 @@ During :ref:`programming <flowas-program>` or :ref:`reading <flowas-read>`, the 
 Programming flows
 =================
 
-In all programming flows below, after shifting into IR or DR, enter Run-Test/Idle.
+In all programming flows below, after shifting into IR or DR, enter Run-Test/Idle. The waits are given as round numbers; the database (``flow['waits']``) and fuseconv have each as the vendor software's files have it, one microsecond longer (and the waits around the first and the last TAP reset of a file another 20 µs).
 
 .. _flowas-read-ues:
 
@@ -168,21 +170,32 @@ The vendor software does this after programming and verifying the device for its
 Order of programming
 --------------------
 
-The :doc:`programming options <../options/program>` require the word with ``arming_switch`` (at ``100``) to be written after every other word except the one with ``jtag_pin_func`` and ``read_protection`` (at ``200``), and that one last. If it disables the JTAG port or enables read protection, it can only be verified while those cells are still 1. :doc:`fuseconv <../tools/fuseconv>` therefore programs the device in this order:
+Three cells decide in which order a device can be programmed: ``arming_switch`` (in the word at ``100``), and ``read_protection`` and ``jtag_pin_func`` (both in the word at ``200``). What is known about them, and how:
+
+* The vendor software programs the word ``200`` with the value the fuse map has for it, after the words of the logic array and before the user signature (``300``) and the word ``100``. It then reads every word back, ``200`` included, and compares every bit. It does this for every fuse map, also for one that sets ``jtag_pin_func`` to ``user`` or ``read_protection`` to ``on``. This is known from the files it writes (:ref:`below <jtagas-determined>`): what it writes, not what a device then does.
+* The :doc:`programming options <../options/program>` say that ``jtag_pin_func`` takes effect immediately once it is programmed, so that it has to be programmed in the very last operation, and the same of ``read_protection``; and that the word with ``arming_switch`` has to be written after every other word but that one. How that was determined is not recorded.
+* The two do not agree. If ``jtag_pin_func`` took effect as soon as it is programmed, the vendor software's own file for such a fuse map could not finish: its programming of ``300`` and ``100`` and its whole verification come later. That suggests that the option takes effect only when the device leaves programming mode (or at power-up), and likewise ``read_protection``, which the vendor software checks for only after leaving and entering programming mode again. It is a suggestion: **neither order has been played into a device with such a fuse map by this project**, and a device whose JTAG port is disabled needs 12 V on :pin:`OE1` to be programmed again.
+
+So there are two flows, and it is open which of the two orders a device needs, or whether it cares:
+
+* The database (``device['jtag']['flow']``) describes the vendor software's operations, with its order, because that is the one sequence there is evidence for: it is what the manufacturer's programmer does to every device it programs. ``fuseconv --flow vendor`` writes it.
+* :doc:`fuseconv <../tools/fuseconv>` by default (``--flow safe``) programs in an order that is right under either reading:
 
   1. Every word except ``100`` and ``200``, then ``100``.
   2. The word ``200`` with ``read_protection`` and ``jtag_pin_func`` both at 1 (off and JTAG).
   3. Every word is verified.
-  4. Only if the configuration asks for read protection or for the JTAG pins as user I/O: ``200`` again with its final value.
+  4. Only if the configuration asks for read protection or for the JTAG pins as user I/O: ``200`` again with its final value. Programming only clears cells, so this leaves the rest of the word as it is.
 
-The vendor software writes the words in another order: after the rows ``200``, then the user signature (``300``), then ``100``. Whether a device that this disables the JTAG port of could be programmed that way depends on when ``jtag_pin_func`` takes effect. That has not been tested. The order above is correct either way.
+  It differs from the vendor's in this order only, and in what the :ref:`vendor's flows <jtagas-vendor>` do around the words.
+
+Read protection asked for by the security field of a JED file (``G1``) or by the operation is not part of this question: both flows, and the vendor software, set it with a :ref:`write of its own <flowas-secure>` after the verification.
 
 .. _jtagas-variants:
 
 Device variants
 ---------------
 
-Every density has standard, low-power (``L``), 3.3 V (``V``) and 3.3 V low-power (``VL``) parts. They share the memory layout and the fuse packing. Their IDCODEs, as the vendor's BSDL files (``bsdl/``) give them (database ``idcodes``, read by ``fuzzers/035-idcode``); bit 12 may read either way (an ``X`` in the BSDL files), so the IDCODE check masks it:
+Every density has standard, low-power (``L``), 3.3 V (``V``) and 3.3 V low-power (``VL``) parts (database: ``device['jtag']['parts']``). They share the memory layout and the fuse packing. Their IDCODEs, as the vendor's BSDL files (``bsdl/``) give them (database: ``device['idcodes']``, read by ``fuzzers/035-idcode``):
 
 .. table::
    :widths: auto
@@ -197,33 +210,63 @@ Every density has standard, low-power (``L``), 3.3 V (``V``) and 3.3 V low-power
    ATF1508AS     ``0150803f``  BSDL
    ATF1508ASV    ``0151803f``  BSDL
    ``…L``        as without L  BSDL of the part without L: the vendor's readmes (``bsdl/*_readme.txt``) give the AS files for the AS and ASL parts, the ASV files for the ASV and ASVL parts; the vendor software expects the same IDCODE
-   ATF1502ASVL   ``0151203f``  assumed, as the ATF1502ASV's: the vendor's readme (``bsdl/1502_readme.txt``) names no BSDL file for it, and the vendor software checks no IDCODE for it
+   ATF1502ASVL   none          the vendor's readme (``bsdl/1502_readme.txt``) names no BSDL file for it, and the vendor software checks no IDCODE for it
    ============= ============= ==============================================================
 
-The vendor software expects these values with every bit compared, and for the ATF1502ASVL it checks no IDCODE.
-The database (``device['idcodes']``) has every value here but the assumed one.
+Bit 12 may read either way according to the BSDL files (an ``X`` there; the ``mask`` of the database has it as 0). The vendor software expects these values with every bit compared, bit 12 as 0; whether any device reports a 1 there is not known. So the database keeps the BSDL files' mask, the vendor's flow compares every bit (the step ``["dr_idcode", "exact"]``), and fuseconv's own flow compares under the mask.
+
+For the ATF1502ASVL the vendor software shifts one bit after the ``IDCODE`` instruction and expects a 1, the bit that every IDCODE begins with; the vendor's flow does the same for a part without an IDCODE in the database. fuseconv's own flow expects the ATF1502ASV's IDCODE of it, as the ASVL parts of the other densities have their ASV part's: an assumption.
 
 .. _jtagas-vendor:
 
 The vendor software's flows
 ---------------------------
 
-The flows above, the order of programming excepted, are those the vendor software (Atmel ATMISP 7.3) writes into the SVF files it produces: for one-device chains of every device name above and each of its operations, every word that :doc:`fuseconv <../tools/fuseconv>` programs and verifies equals the vendor's. The vendor's files also:
+The vendor software (Atmel ATMISP 7.3) has ten operations for a device. The database has what each does to a chain of one device, step by step (``device['jtag']['flow']``: :ref:`the steps <schema-jtag>`), and ``fuseconv --flow vendor`` writes the SVF file of each from those steps:
 
-* enter programming mode (:ref:`enable <flowas-enable>`) before the IDCODE check;
-* between erase and program, reset the TAP, :ref:`disable <flowas-disable>` and enable programming mode again;
-* wait 50 ms around every TAP reset, 10 ms after leaving programming mode and 20 ms after ``ATF_READ_UES``;
-* in *Read UES*, expect every bit of the user signature to be 0, which fails on a device whose signature is programmed;
-* in *Program/Verify/Secure*, after setting read protection, leave and re-enter programming mode and shift 33 zero bits through the 32-bit configuration register after ``ATF_READ``, without comparing them.
+.. table::
+   :widths: auto
 
-It is not known whether a device needs any of this; fuseconv does not do it.
+   ========================= ===================== =========================================================================================
+   Vendor operation          Database operation    What it does, between *begin* and *end*
+   ========================= ===================== =========================================================================================
+   *Program/Verify*          ``program``           erase, restart, program every word, verify every word; with ``G1``, secure
+   *Program/Verify/Secure*   ``program_secure``    erase, restart, program, verify, secure, restart, status
+   *Verify*                  ``verify``            verify every word
+   *Erase*                   ``erase``             erase, restart, blank check
+   *Blank Check*             ``blank_check``       blank check, restart, status
+   *Secure*                  ``secure``            secure, restart, status
+   *Verify Secure*           ``verify_secure``     restart, status
+   *Read UES*                ``read_ues``          ``ATF_READ_UES``, wait 20 ms, expect 16 zeros
+   *Load*                    ``read``              restart, status, read every word (in an SVF file: a blank check)
+   *Bypass*                  ``identify``          nothing
+   ========================= ===================== =========================================================================================
+
+where
+
+* *begin* is: wait 50 ms, reset the TAP, wait 50 ms, :ref:`enable <flowas-enable>`, then the IDCODE check (:ref:`above <jtagas-variants>`); *end* is: :ref:`disable <flowas-disable>`, wait 10 ms, reset the TAP, wait 50 ms;
+* *restart* is *end* and then *begin* without the IDCODE check;
+* *erase* is the :ref:`erase <flowas-erase>` above, then ``ATF_UNKNOWN``, a TAP reset and a wait of 50 ms;
+* *program* and *verify* go through the words in the order ``0c..6c``, ``80..e0``, ``00..0c``, ``e0`` to the last, ``200``, ``300``, ``100`` (``flow['order']``), :ref:`programming <flowas-program>` each (with ``ATF_UNKNOWN`` after the wait) or :ref:`reading <flowas-read>` and comparing each; *blank check* is *verify* against all ones;
+* *secure* is the :ref:`write <flowas-secure>` of ``1110`` to ``200``;
+* *status* reads the word ``100`` and shifts 33 zero bits through its 32-bit register without comparing them. This is what the vendor software does where it would look whether a device is protected; what it looks at is not in a file.
+
+*Read UES* expects every bit of the user signature to be 0, which fails on a device whose signature is programmed.
+
+"Writes the SVF file" is meant exactly: for each of these operations, a file that ``fuseconv --flow vendor`` writes is, byte for byte, the file that the vendor software writes for the same part and fuse map with its default SVF options (revision D, *Use state reset* on), except for the first line, which names the writer, and the second line of the vendor's file, which has the date and which fuseconv's file has not. ``util/test_fuseconv_vendor.py`` checks it against ``tests/atmisp/``: 37 files of the vendor's, kept as the SHA-256 of the file without those two lines, with the fuse maps they were written for (every operation; every part for *Erase*). What is not covered:
+
+* chains of more than one device, and devices that are not AS-series;
+* the vendor software's other SVF options. With revision C its files have the same steps, with the waits as counts of TCK periods that come to a thousandth of the time for the period given; without *Use state reset* they have the same steps without the TAP resets;
+* JED files that the vendor software takes and fuseconv refuses: one with a wrong fuse checksum (the vendor software does not check it), one with lower-case field identifiers, and ones it takes and writes something for that is no conversion of them (fuse states other than 0 and 1, fields of 200 bytes or more, a fuse map of another density). ``tests/atmisp/`` has one of each.
+
+Whether a device needs what the vendor's flows do beyond fuseconv's own flow is not known: enabling before the IDCODE check, the TAP reset and the restart after the erase, the waits around the TAP resets and after leaving programming mode, ``ATF_UNKNOWN`` after the erase, and the :ref:`order <flowas-order>` of the last words.
 
 .. _jtagas-determined:
 
 How the flows were determined
 -----------------------------
 
-Every statement on this page that is about the vendor software comes from the SVF files it writes, read with :doc:`svfinfo <../tools/svfinfo>`. To repeat it, write the SVF files with :doc:`util.atmisp <../tools/atmisp>`, or by hand in the vendor software, for a chain of one device each and with *Write SVF file* selected (the files used were written with ATMISP 7.3, SVF revision D, TCK 1 µs, with the TAP reset option on: ``util.atmisp``'s defaults); a JED file written by the fitter for any design will do where one is needed, as long as it leaves ``read_protection`` off; for a JED file with ``G1``, add the field ``G1*`` after ``QF``. For example:
+Every statement on this page that is about the vendor software comes from the SVF files it writes for inputs made for the purpose, read with :doc:`svfinfo <../tools/svfinfo>`; the software itself was only run. To repeat it, write the SVF files with :doc:`util.atmisp <../tools/atmisp>`, or by hand in the vendor software, for a chain of one device each and with *Write SVF file* selected (the files used were written with ATMISP 7.3, SVF revision D, TCK 1 µs, with the TAP reset option on: ``util.atmisp``'s defaults); a JED file written by the fitter for any design will do where one is needed, as long as it leaves ``read_protection`` off; for a JED file with ``G1``, add the field ``G1*`` after ``QF``. For example:
 
 .. code-block:: console
 
@@ -253,14 +296,18 @@ Then:
    Vendor's order of the last words    *Program/Verify*                            "last writes": ``200 300 100``
    Memory layout                       *Program/Verify*                            "addresses scanned before each data instruction" (``ATF_DATA0`` to ``ATF_DATA3``)
    The vendor's other steps and waits  all of the above, and *Read UES*            ``svfinfo FILE``, the steps
+   The whole of every operation        each operation                              ``cmp`` of the vendor's file and ``fuseconv --flow vendor``'s without their first lines
+                                                                                   (the vendor's first two)
    =================================== =========================================== ===========================================================================================
+
+The last row is what holds the database's steps (``device['jtag']['flow']``, written by ``fuzzers/036-jtag``) to the vendor software: ``tests/atmisp/`` keeps the inputs and the digests of the vendor's files, ``python3 -m unittest util.test_fuseconv_vendor`` checks fuseconv against them, and :doc:`python3 -m util.atmispvec <../tools/atmispvec>` runs the vendor software on the inputs again and checks the digests.
 
 What does not come from the vendor software's files:
 
-* The IDCODEs fuseconv checks: the BSDL files and the parts the vendor's readmes say each is for (``bsdl/*_readme.txt``), by ``fuzzers/035-idcode``; for the ATF1502ASVL, which no file is for, the ATF1502ASV's, an assumption.
+* The IDCODEs: the BSDL files and the parts the vendor's readmes say each is for (``bsdl/*_readme.txt``), by ``fuzzers/035-idcode``; for the ATF1502ASVL, which no file is for, fuseconv's own flow takes the ATF1502ASV's, an assumption.
 
-* The meaning of the cells: ``read_protection``, ``jtag_pin_func`` and ``arming_switch`` are the database's (fuzzers 030, 033 and 034) for the ATF1502AS, ATF1504AS and ATF1508AS, as ``util/device.py`` has them (``util/test_fuseconv_as.py`` checks it); the vendor's *secure* step agrees for ``read_protection``.
-* The :ref:`order of programming <flowas-order>` that fuseconv uses: it follows the requirements of the :doc:`programming options <../options/program>`, and it was not tested on a device.
+* The meaning of the cells: ``read_protection``, ``jtag_pin_func`` and ``arming_switch`` are the database's (fuzzers 030, 033 and 034) for the ATF1502AS, ATF1504AS and ATF1508AS (``util/test_fuseconv_as.py`` checks that fuseconv has them there); the vendor's *secure* step agrees for ``read_protection``.
+* The :ref:`order of programming <flowas-order>` of fuseconv's own flow: it follows the requirements of the :doc:`programming options <../options/program>`, and it was not tested on a device. Neither was the vendor's.
 * That programming a word only clears cells, so that a word written twice holds the AND of both writes: the :doc:`programming options <../options/program>` (the "wired-AND nature" of the Flash memory); the vendor's *secure* step, which writes ones into the cells it leaves alone, agrees with it.
 
 .. _jtagas-fusemap:
@@ -270,34 +317,63 @@ Fuse packing
 
 Running the place & route tool produces a fuse map; a 1d sequence of fuses. However, the device's Flash memory is organized as a series of words; a 2d array of cells. Fuses can be packed into and unpacked from the Flash memory by applying the permutations described below.
 
-In all of the code fragments below, let ``jed_index`` be the index of a fuse, ``svf_row`` be the address of a word, and ``svf_col`` be the bit offset into the word. Then, packing and unpacking are bit copy operations between the two representations.
+The chip database has the packing as runs of fuses (:ref:`device['jtag']['packing'] <schema-jtag>`). For the fuse ``k`` places after the first of a run, let ``q = k div period`` and ``r = k mod period``. If the run goes along the address, the fuse is in the word at ``address + r``, in bit ``bit - q``; if it goes along the bit, in the word at ``address + q``, in bit ``bit - r``. A cell that no fuse is in is always 1, and the fuses after the last run (reserved, always 0) are in no word.
+
+The runs are those of the maps in ``fusemap/``, which were matched from SVF files that the vendor software wrote for fuse maps with a pattern: ``python3 -m util.patgen`` writes the fuse maps, the vendor software converts them, and ``python3 -m util.patmatch`` finds each fuse in the result (``fusemap/generate.sh`` does all three). ``fuzzers/036-jtag`` turns the maps into runs and checks them against every fuse, and so does ``util/test_fuseconv_vendor.py``. ``python3 -m util.device`` writes the maps back from the runs.
 
 ATF1502AS
 ---------
 
-The following snippet implements the packing (``jed_to_svf_coords``) and unpacking (``svf_to_jed_coords``) permutations for ATF1502AS:
+.. table::
+   :widths: auto
 
-.. literalinclude:: ../../util/device.py
-   :linenos:
-   :lines: 85-105,107-134
-   :dedent: 4
+   ================ =========== ======= ========== ===========
+   Fuses            Address     Bit     Period     Along
+   ================ =========== ======= ========== ===========
+   ``0..7680``      ``c``       79      96         ``address``
+   ``7680..15360``  ``80``      79      96         ``address``
+   ``15360..16320`` ``0``       79      80         ``bit``
+   ``16320..16720`` ``e0``      79      5          ``address``
+   ``16720..16750`` ``e0``      85      5          ``address``
+   ``16750..16782`` ``100``     31      32         ``bit``
+   ``16782..16786`` ``200``     3       4          ``bit``
+   ``16786..16802`` ``300``     15      16         ``bit``
+   ================ =========== ======= ========== ===========
 
 ATF1504AS
 ---------
 
-The following snippet implements the packing (``jed_to_svf_coords``) and unpacking (``svf_to_jed_coords``) permutations for ATF1504AS:
+.. table::
+   :widths: auto
 
-.. literalinclude:: ../../util/device.py
-   :linenos:
-   :lines: 150-168,170-197
-   :dedent: 4
+   ================ =========== ======= ========== ===========
+   Fuses            Address     Bit     Period     Along
+   ================ =========== ======= ========== ===========
+   ``0..15360``     ``c``       165     96         ``address``
+   ``15360..30720`` ``80``      165     96         ``address``
+   ``30720..32640`` ``0``       165     160        ``bit``
+   ``32640..34134`` ``e0``      165     9          ``address``
+   ``34134..34166`` ``100``     31      32         ``bit``
+   ``34166..34170`` ``200``     3       4          ``bit``
+   ``34170..34186`` ``300``     15      16         ``bit``
+   ================ =========== ======= ========== ===========
 
 ATF1508AS
 ---------
 
-The following snippet implements the packing (``jed_to_svf_coords``) and unpacking (``svf_to_jed_coords``) permutations for ATF1508AS:
+.. table::
+   :widths: auto
 
-.. literalinclude:: ../../util/device.py
-   :linenos:
-   :lines: 213-231,233-260
-   :dedent: 4
+   ================ =========== ======= ========== ===========
+   Fuses            Address     Bit     Period     Along
+   ================ =========== ======= ========== ===========
+   ``0..30720``     ``c``       325     96         ``address``
+   ``30720..61440`` ``80``      325     96         ``address``
+   ``61440..65280`` ``0``       325     320        ``bit``
+   ``65280..74082`` ``e0``      325     27         ``address``
+   ``74082..74114`` ``100``     31      32         ``bit``
+   ``74114..74118`` ``200``     3       4          ``bit``
+   ``74118..74134`` ``300``     15      16         ``bit``
+   ================ =========== ======= ========== ===========
+
+Addresses are hexadecimal, the rest decimal; a range of fuses excludes its upper bound.

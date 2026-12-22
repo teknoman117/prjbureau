@@ -175,9 +175,7 @@ class JESD3Parser:
         """Pin count (unsupported and ignored)"""
 
     def _on_QV(self, count):
-        """Test vector count (unsupported)"""
-        if int(count, 10) > 0:
-            self._parse_error("test vectors are unsupported")
+        """Test vector count (unsupported and ignored)"""
 
     def _on_F(self, state):
         """Fuse default state"""

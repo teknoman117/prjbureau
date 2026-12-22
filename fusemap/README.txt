@@ -7,6 +7,11 @@ ATMISP v7.2, and then running `python3 -m util.patmatch`.
 the ATF1504AS and ATF1508AS byte for byte, and for the ATF1502AS the same rows,
 those of `atf1502as_jed2svf.csv` for cells that no fuse maps to (JED 32767) in
 another order: patmatch lists them in the order the SVF file programs the rows.
+The chip database has these maps as runs of fuses (`jtag.packing`,
+docs/schema.rst): `fuzzers/036-jtag` makes the runs from the files here and
+checks them against every row, and `python3 -m util.device` writes the files
+back from the runs.
+
 By hand, convert each work/fusemap/DEVICE_N.jed that `util.patgen` writes in
 ATMISP: a chain of one device with the JED file, the operation Program/Verify,
 "Write SVF file" selected with the SVF file DEVICE_N.svf beside it, Run.
