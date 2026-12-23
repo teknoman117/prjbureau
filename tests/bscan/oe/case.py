@@ -8,8 +8,9 @@
 # fitter's default keeps every pad at its last level (bus keepers), so that the inputs stay
 # where they were driven and a pad that is not driven does not change.
 #
-#   pin 41  PT5 = pin 44 in the sum, oe_mux VCC_pt5 (the fitter's combinatorial output has
-#           pt5_mux at as_oe: this is the other value)
+#   pin 41  PT5 = pin 44 in the sum, oe_mux VCC_pt5, pt5_func as (the fitter's combinatorial
+#           output has pt5_mux at as_oe: this is the other value)
+#   pin 33  the same with pt5_func oe, a combination that docs/options/logic.rst does not list
 #   pin 40  the same with PT1: the control
 #   pin 39  output off, its register set by PT5 = pin 49 and reset by PT3 = pin 48;
 #           pin 37 shows the complement of its feedback (fb_mux sync), pin 36 the complement of
@@ -25,6 +26,8 @@ A, R, S = 44, 48, 49
 def design(d):
     d.macrocell(41, pt5_mux='sum', pt5_func='as', oe_mux='VCC_pt5')
     d.term(41, 'PT5', d.net(A))
+    d.macrocell(33, pt5_mux='sum', pt5_func='oe', oe_mux='VCC_pt5')
+    d.term(33, 'PT5', d.net(A))
     d.macrocell(40)
     d.term(40, 'PT1', d.net(A))
 
@@ -43,7 +46,18 @@ def design(d):
 
 
 CASES = [
-    Case('oe_pt5_in_sum', "oe_mux at VCC_pt5 while PT5 is in the sum: is the pin driven?",
+    Case('oe_pt5_in_sum_func_oe', "oe_mux at VCC_pt5 while PT5 is in the sum, with pt5_func at "
+         "oe: is the pin driven?",
+         A="yes, always", B="no",
+         steps=[
+             ('drive', {A: 0, R: 0, S: 0}), ('check', {40: 1}),
+             ('drive', {A: 1}), ('check', {40: 0}),
+             ('release',), ('check', {40: 0}, 'pad'), ('read', {33: {'A': 0, 'B': 'ANY'}}, 'pad'),
+             ('drive', {A: 0}),
+             ('release',), ('check', {40: 1}, 'pad'), ('read', {33: {'A': 1, 'B': 'SAME'}}, 'pad'),
+         ]),
+    Case('oe_pt5_in_sum', "oe_mux at VCC_pt5 while PT5 is in the sum, with pt5_func at as: is "
+         "the pin driven?",
          A="yes, always", B="no",
          steps=[
              ('drive', {A: 0, R: 0, S: 0}), ('check', {41: 1, 40: 1}),     # PT5 is in the sum

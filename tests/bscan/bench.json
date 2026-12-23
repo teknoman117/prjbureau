@@ -3,11 +3,13 @@
   "part": "ATF1508AS",
   "package": "PLCC84",
   "openocd": {"config": ["interface/ftdi/um232h.cfg"], "speed_khz": 400},
+  "board": {
+    "83": "the board's oscillator (66.6 MHz): the first global clock pin is always clocked",
+    "84": "the board's jumper for 12 V on this pin (recovery of a device without JTAG pins): in its normal position",
+    "4": "the board's LED"
+  },
   "do_not_drive": {
-    "4": "wired to the bench's Arduino (D2)",
-    "5": "wired to the bench's Arduino (D3)",
-    "80": "wired to the bench's Arduino (D5, through 1 kOhm)",
-    "81": "wired to the bench's Arduino (D4)"
+    "4": "the board's LED is on it"
   },
   "bridges": [
     {"from": 54, "to": 1, "for": "the global clear pin (GCLR)"},

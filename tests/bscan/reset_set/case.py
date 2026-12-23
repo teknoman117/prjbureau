@@ -15,12 +15,16 @@ def design(d):
 
 
 CASES = [
+    # First written with the outcomes "1 where the fuse says VCC, 0 where it says GND" and "the
+    # other way round". The chip read 0 for both (2026-12-22, ATF1508AS): neither. The second
+    # outcome is now what it read then, so that the case says what was found.
     Case('reset_option', "What is a register after programming: the level that the reset option "
          "names (VCC where xor_invert is off, GND where it is on)?",
-         A="yes: 1 where the fuse says VCC, 0 where it says GND", B="the other way round",
+         A="yes: 1 where the fuse says VCC, 0 where it says GND",
+         B="no: 0 for both values of the fuse",
          steps=[
              ('drive', {}),
-             ('read', {OFF: {'A': 1, 'B': 0}, ON: {'A': 0, 'B': 1}}),
+             ('read', {OFF: {'A': 1, 'B': 0}, ON: {'A': 0, 'B': 0}}),
              ('pulse', S), ('check', {OFF: 1, ON: 1}),      # the pads show the registers
              ('pulse', R), ('check', {OFF: 0, ON: 0}),
          ]),

@@ -1,19 +1,22 @@
 Questions put to a chip over boundary scan (util/bscan.py, util/bscancase.py;
 docs/tools/bscan.rst).
 
-STATE: NOT YET RUN ON A CHIP. Everything here was written and checked without
-one: every design builds from its case.py to the design.jed beside it, keeps
-the JTAG pins, and its cases drive only pins they may (python3 -m
-util.bscancase check); and every case tells its two outcomes apart when a
-stand-in for OpenOCD reads back what each outcome says (python3 -m unittest
-util.test_bscan). No case has an answer yet, and nothing in docs/ rests on one.
-What the boundary cells capture and drive on a chip is not established either:
-the self-test below is the first thing a bench session does.
+Without a chip, two things are checked: every design builds from its case.py to
+the design.jed beside it, keeps the JTAG pins, and its cases drive only pins
+they may (python3 -m util.bscancase check); and every case tells its two
+outcomes apart when a stand-in for OpenOCD reads back what each outcome says
+(python3 -m unittest util.test_bscan util.test_bscancases). Neither says anything
+about a device: that is what a bench session is for.
 
-The bench (bench.json): an ATF1508AS in PLCC84 on a breakout, an FT232H as the
-JTAG adapter (OpenOCD, interface/ftdi/um232h.cfg, 400 kHz). Pins 4, 5, 80 and 81
-are wired to an Arduino and are never driven, by a design or by the boundary
-register; pin 83 has the board's oscillator.
+The bench (bench.json): an ATF1508AS in PLCC84 on a breakout board, and an
+FT232H as the JTAG adapter (OpenOCD, interface/ftdi/um232h.cfg, 400 kHz).
+Nothing else is connected to the board. What the board itself has on the
+chip's pins:
+
+  pin 83  its oscillator (66.6 MHz): the first global clock pin is always clocked
+  pin 84  its jumper for 12 V (to recover a device without JTAG pins), in its
+          normal position
+  pin 4   its LED: no design drives this pin and the boundary register does not
 
 Bridges. The dedicated inputs have no boundary cell that drives them, so three
 wires on the breakout bring a driven I/O pin to each (fitted once, for all
@@ -21,19 +24,20 @@ cases):
 
   from pin  to pin  for                        cases that need it
   54        1       global clear (GCLR)        gclr_off, gclr_on
-  55        2       GCLK2 / OE2                clock_enable, goe_pins
+  55        2       GCLK2 / OE2                clock_enable, goe_pins, gclk_*
   56        84      OE1                        goe_pins
 
   * The I/O end (54, 55, 56) is driven by the boundary register only. No
     design enables the output of its macrocell (MC83, MC85, MC86):
     util.bscan refuses to program a fuse map that does, and a case may drive
     such a pin only if it names the bridge.
-  * Pins 1, 2 and 84 are also wired to the Arduino (D8, D9, A5). With the
-    bridges fitted the Arduino has to be disconnected from them, or powered
-    with its bench firmware idle (every line an input, as after its reset).
-  * `python3 -m util.bscan bridges` drives each I/O end to 0, 1, 0 and reads
-    the dedicated pin's own input cell: a missing or wrong wire is reported as
-    such. Every case without a bridge runs without them (--no-bridges).
+  * While nothing drives an I/O end, its bus keeper holds it and the dedicated
+    pin with it at the last level.
+  * `python3 -m util.bscan bridges` checks one bridge at a time: it drives the
+    I/O end to 0, 1, 0 and reads both ends each time. At the first reading
+    that is not the level driven (a missing or wrong wire, or something else
+    driving the node) it releases the pin and reports the bridge. Every case
+    without a bridge runs without them (--no-bridges).
 
 A directory with a case.py is one design and the questions asked of it; see
 util/bscancase.py for what a case is. base.jed is the fuse map every design
@@ -56,25 +60,24 @@ build`.
   goe_pins      OE1 and OE2 into GOE1 and GOE4 (bridges to pins 84 and 2)
   gclr_off/_on  the global clear, both polarities (bridge to pin 1)
   pterm         a product term with every fuse 0, every fuse 1, pt_power off
+  goe_sel2..5   more values of the global output enable muxes (every one that the
+                database names and the register can drive in this package)
+  gclk_sel1..3  which pin feeds each global clock network (bridge to pin 2)
+  gclk_off/_on  the global clocks' polarity (bridge to pin 2)
   predicted     NOT in the session: three predictions of util.layout (notes/layout.txt)
                 about fuses that the database does not name, run by name:
                 python3 -m util.bscancase run predicted
 
-The bench session, once the adapter is attached (about a quarter of an hour:
-18 programmings of about half a minute each, and the scans):
+The bench session (about six minutes):
 
   1. Before it starts: the chip powered; the adapter on USB; no other OpenOCD
-     running; the three bridges fitted (or use --no-bridges in step 3); the
-     Arduino off pins 1, 2 and 84 or idle; nothing else connected to the
-     breakout's I/O pins.
+     running; the three bridges fitted (or use --no-bridges in step 3); nothing
+     else connected to the breakout's pins.
   2. python3 -m util.bscancase check          # no chip: must print no problem
   3. python3 -m util.bscancase session        # bridges, self-test, every case
-     It stops if a bridge is missing. It prints the self-test's readings (read
-     them first: the cases' readings mean what they say only if a driven pin's
-     level reaches the design while the pins are taken over, and a pin's output
-     cell then reads what the design would drive), then PASS or FAIL for each
-     case with its readings, and a summary. At the end the chip holds base.jed
-     and OpenOCD has ended.
+     It stops if a bridge is missing. It prints the self-test's readings, then
+     PASS or FAIL for each case with its readings, and a summary. At the end
+     the chip holds base.jed and OpenOCD has ended.
   4. To see a case fail: python3 -m util.bscancase run ff --expect ff_edge=B
      (the outcome it does not have).
 
