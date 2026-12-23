@@ -408,8 +408,10 @@ def arg_parser():
 def main():
     args = arg_parser().parse_args()
     bench = bscan.load_bench()
+    # a directory whose case.py says DEFAULT = False is used only when it is named
     chosen = [name for name in directories() if name != 'selftest'
-              if not args.names or name in args.names
+              if (not args.names and getattr(load(name)[0], 'DEFAULT', True))
+              or name in args.names
               or any(case.name in args.names for case in load(name)[1])]
     if args.command == 'list':
         for directory in chosen:

@@ -56,6 +56,9 @@ build`.
   goe_pins      OE1 and OE2 into GOE1 and GOE4 (bridges to pins 84 and 2)
   gclr_off/_on  the global clear, both polarities (bridge to pin 1)
   pterm         a product term with every fuse 0, every fuse 1, pt_power off
+  predicted     NOT in the session: three predictions of util.layout (notes/layout.txt)
+                about fuses that the database does not name, run by name:
+                python3 -m util.bscancase run predicted
 
 The bench session, once the adapter is attached (about a quarter of an hour:
 18 programmings of about half a minute each, and the scans):
