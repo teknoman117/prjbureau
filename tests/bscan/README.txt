@@ -74,6 +74,18 @@ build`.
   cascade_ends  the last macrocell of a block into the first of the next and of
                 its own
   gclk_fourth   the unnamed combination of a global clock mux (bridge to pin 2)
+  fastin_cascade  a macrocell whose register loads its pad, handing its product
+                terms on, at the start and in the middle of a chain, and not
+                handing on; three lenders in a row
+  foldback      the foldback: one level, two levels, of an input register, of a
+                macrocell that hands its sum on
+  tff_all       the register with xor_b_mux ff_qn under all sixteen settings of
+                pt1_mux, pt2_mux, xor_a_mux and xor_invert
+  pt5_oe_goe    pt5_oe for GOE2 to GOE6
+  ground        lines at GND0 (three in every block, all 13 that have one) and at
+                GND1 (one in every block), read while the pads and the feedbacks
+                change; a term with such a line as its only input; a global
+                output enable at GND1; the feedback of an unused macrocell
   predicted     NOT in the session: what util.layout says of places that the fitter
                 never used (notes/layout.txt), run by name:
                 python3 -m util.bscancase run predicted
@@ -81,6 +93,9 @@ build`.
                 database has from the layout rule and not from a fit (its
                 `derived` node), set by name; and two interconnect positions
                 that the database does not name, set by number
+  predicted_uim NOT in the session: MC88_FB at its predicted position in five
+                more blocks, and fourteen more of the unnamed positions, run by
+                name: python3 -m util.bscancase run predicted_uim
 
 The bench session (about eight minutes):
 
