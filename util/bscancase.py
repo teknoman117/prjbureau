@@ -74,6 +74,7 @@ class Design:
         for switch in self.device['switches'].values():
             self._set(switch['mux'], 'GND1')
         self.switches = {}          # block -> {net: switch}
+        self.made = set()           # the macrocells that `macrocell` has made
 
     # names
     def mc(self, pin):
@@ -122,7 +123,27 @@ class Design:
                    f"{name}: {option_name} = {value} is undone by another option asked for"
         for first, last in macrocell['pterm_ranges'].values():
             self.fuses[first:last] = 0
+        self.made.add(name)
         return name
+
+    def fill(self, signal, keep=()):
+        """Give every macrocell that the design has not made the one term `signal`, its output
+        off: its feedback is then the complement of the signal, where the fitter's unused
+        macrocell has a constant. Left as they are: the macrocells of `keep`, those of the
+        JTAG pins, and those of the pins that the bench does not let a case drive or that
+        start a bridge. The names of the macrocells filled."""
+        specials = self.device['specials']
+        left = {self.macrocell_of[specials[name]] for name in ('TDI', 'TMS', 'TCK', 'TDO')}
+        left |= {self.mc(pin) for pin in self.bench['do_not_drive']}
+        left |= {self.mc(bridge['from']) for bridge in self.bench['bridges']}
+        filled = []
+        for name, macrocell in self.device['macrocells'].items():
+            if name in self.made or name in left or name in keep:
+                continue
+            self.macrocell(name, **({'oe_mux': 'GND'} if 'oe_mux' in macrocell else {}))
+            self.term(name, 'PT1', signal)
+            filled.append(name)
+        return filled
 
     def unused(self, pin_or_name):
         """Make a macrocell what the fitter makes of one it does not use."""
@@ -135,10 +156,29 @@ class Design:
             self.fuses[first:last] = 0
         return name
 
+    def line(self, block_name, index, value=None, position=None):
+        """Take line `index` of a block (its switch, in the block's order) out of the lines
+        that `term` routes signals on, and make it select `value` (a name of its mux: 'GND0',
+        'GND1', a signal) or the fuse at `position` of its mux, whether that has a name or not.
+        The name of the switch: `term` takes it as a signal, the line itself."""
+        name = self.device['blocks'][block_name]['switches'][index]
+        mux = self.device['switches'][name]['mux']
+        if value is not None:
+            self._set(mux, value)
+        else:
+            for n, fuse in enumerate(mux['fuses']):
+                self.fuses[fuse] = 0 if n == position else 1
+        routed = self.switches.setdefault(block_name, {})
+        assert name not in routed.values(), f"line {index} of block {block_name} is in use"
+        routed[f"line {index}"] = name
+        return name
+
     def term(self, pin_or_name, pterm, *signals):
         """Make a product term the AND of `signals` ('M65_PAD', '!M65_PAD', 'MC17_FB', ...):
         every fuse of the term is 1 but those of the signals. Without signals this is the
-        erased term, which is not the term that the fitter leaves unused: see `macrocell`."""
+        erased term, which is not the term that the fitter leaves unused: see `macrocell`.
+        'MC17_FLB' is the foldback of a macrocell of the same block, and the name of a switch
+        of the block ('UIM49', from `line`) is that line, whatever it selects."""
         name = pin_or_name if str(pin_or_name).startswith('MC') else self.mc(pin_or_name)
         macrocell = self.device['macrocells'][name]
         block_name = macrocell['block']
@@ -148,6 +188,15 @@ class Design:
         for signal in signals:
             complement, signal = signal.startswith('!'), signal.lstrip('!')
             routed = self.switches.setdefault(block_name, {})
+            if signal.endswith('_FLB'):
+                assert not complement, "a foldback has one crosspoint"
+                self.fuses[first + block['pterm_points'][signal]] = 0
+                continue
+            if signal in block['switches']:
+                assert signal in routed.values(), f"{signal} was not taken with line()"
+                point = f"{signal}_{'N' if complement else 'P'}"
+                self.fuses[first + block['pterm_points'][point]] = 0
+                continue
             if signal not in routed:
                 for switch_name in block['switches']:
                     mux = self.device['switches'][switch_name]['mux']

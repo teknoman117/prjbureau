@@ -24,6 +24,35 @@ class DesignTestCase(unittest.TestCase):
             design.macrocell(40, o_mux='sync', dfast_mux='pt2')
 
 
+    def test_line_and_foldback_as_signals(self):
+        design = bscancase.Design(bench)
+        device = design.device
+        block = device['blocks']['A']
+        name = design.line('A', 2, 'GND0')
+        self.assertEqual(name, block['switches'][2])
+        self.assertEqual(design._get(device['switches'][name]['mux']), 'GND0')
+        design.macrocell('MC3')
+        design.term('MC3', 'PT1', '!' + name, design.net(44))
+        design.term('MC3', 'PT2', name, 'MC5_FLB')
+        # the pad's signal went to another line than the one taken
+        self.assertNotEqual(design.switches['A'][design.net(44)], name)
+        first, last = device['macrocells']['MC3']['pterm_ranges']['PT1']
+        low = {fuse - first for fuse in range(first, last) if design.fuses[fuse] == 0}
+        self.assertEqual(low, {block['pterm_points'][name + '_N'],
+                               block['pterm_points'][design.switches['A'][design.net(44)] + '_P']})
+        first, last = device['macrocells']['MC3']['pterm_ranges']['PT2']
+        low = {fuse - first for fuse in range(first, last) if design.fuses[fuse] == 0}
+        self.assertEqual(low, {block['pterm_points'][name + '_P'],
+                               block['pterm_points']['MC5_FLB']})
+        # a position without a name
+        other = design.line('A', 36, position=7)
+        fuses = device['switches'][other]['mux']['fuses']
+        self.assertEqual([design.fuses[fuse] for fuse in fuses],
+                         [0 if n == 7 else 1 for n in range(len(fuses))])
+        with self.assertRaises(AssertionError):
+            design.line('A', 36, 'GND1')
+
+
 class CasesTestCase(unittest.TestCase):
     def test_every_design(self):
         self.assertGreaterEqual(len(bscancase.directories()), 16)
