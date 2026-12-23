@@ -16,3 +16,5 @@ cache/
 !tests/bscan/*.jed
 !tests/bscan/*/*.jed
 /dist/
+__pycache__/
+*.pyc
