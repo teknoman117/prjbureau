@@ -458,7 +458,7 @@ What a value means is given here in the names of the :doc:`routing tables <optio
      - It is the sum term (which then is not an input of the XOR term: the fuse is ``xor_a_mux``'s).
    * - ``xor_invert``
      - ``off``, ``on``
-     - ``fuzzers/015-o_invert``: ``off`` is what the fitter sets for a sum of products, ``on`` what it sets for the complement of the same sum. Where in the macrocell the inversion is: the routing table, and :ref:`what it leaves open <logic-open>`.
+     - ``fuzzers/015-o_invert``: ``off`` is what the fitter sets for the output ``A + B + C``, ``on`` what it sets for the complement of that. It fits both with the one product term of the three complements (``tests/bscan/base.jed`` is its fit of the first): so the fitter has the output as the complement of the sum term with ``off``, and as the sum term with ``on``. Where in the macrocell the inversion is: the routing table, and :ref:`what it leaves open <logic-open>`.
    * - ``reset``
      - ``GND``, ``VCC``
      - The level of the storage element after power-on reset. It is the fuse of ``xor_invert``: ``GND`` with ``on``, ``VCC`` with ``off`` (``fuzzers/015-o_invert``, which cites the datasheet for it; ``notes/xor.txt`` reports it seen on a device).
