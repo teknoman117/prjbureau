@@ -238,3 +238,78 @@ class VerifyTestCase(unittest.TestCase):
             with self.assertRaises(bscan.VerifyError):
                 goesurvey.unprogrammed(arrangement, asked, bscan.VerifyError("", read, written, mask))
 
+
+class RecordedTestCase(unittest.TestCase):
+    """What tests/bscan/goe_survey/readings.json says, as results.txt and the documentation
+    have it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.readings = goesurvey.load_readings()
+        cls.verdicts = goesurvey.verdicts(cls.readings, bench)
+
+    def test_every_position_twice_and_the_rounds_agree(self):
+        self.assertEqual(len(self.verdicts), 6 * 27)
+        for place, (verdict, times, names) in self.verdicts.items():
+            self.assertGreaterEqual(times, 2, place)
+            self.assertNotEqual(verdict, 'not identified', place)
+            self.assertNotIn('unstable', names, place)
+            self.assertFalse(any(name.startswith('unknown') for name in names), place)
+        # one position's source is an output's own pad in one round: read in the other only
+        self.assertEqual([place for place, (_, _, names) in self.verdicts.items()
+                          if len(set(names)) > 1], [('GOE6', 25)])
+        self.assertEqual(self.verdicts['GOE6', 25][0], 'M99_PAD')
+
+    def test_controls(self):
+        self.assertEqual(goesurvey.control_problems(self.readings, bench), [])
+        self.assertEqual(len(goesurvey.control_problems(
+            self.readings, bench, {('GOE1', 26): 'MC3_FB'})), 5)     # read five times
+
+    def test_counts(self):
+        import collections
+        counts = collections.Counter()
+        for (network, _), (verdict, _, _) in self.verdicts.items():
+            kind = 'feedback' if verdict.endswith('_FB') else 'pad' if '_PAD' in verdict \
+                else verdict
+            counts[network, kind] += 1
+        for network in NETWORKS:
+            # fourteen fuses of a mux are there, thirteen are not
+            self.assertEqual(counts[network, 'does not program'], 13, network)
+        self.assertEqual(sum(count for (_, kind), count in counts.items() if kind == 'feedback'), 44)
+        self.assertEqual(sum(count for (_, kind), count in counts.items() if kind == 'pad'), 25)
+        self.assertEqual(sum(count for (_, kind), count in counts.items() if kind == 'never'), 9)
+        self.assertEqual(sum(count for (_, kind), count in counts.items() if kind == 'always'), 6)
+
+    def test_what_a_database_step_would_add(self):
+        values, measured = goesurvey.database_step(device, self.readings, bench)
+        self.assertEqual({network: len(found) for network, found in values.items()},
+                         {'GOE1': 6, 'GOE2': 8, 'GOE3': 8, 'GOE4': 8, 'GOE5': 8, 'GOE6': 9})
+        for network, found in values.items():
+            mux = device['globals'][network]['mux']
+            self.assertFalse(set(found) & set(mux['values']))
+            self.assertFalse(set(found.values()) & set(mux['values'].values()))
+            self.assertEqual(list(found), measured[network])
+        self.assertEqual(sorted(name for found in values.values() for name in found
+                                if name.endswith('_PAD')),
+                         ['M120_PAD', 'M40_PAD', 'M88_PAD', 'M99_PAD'])
+
+    def test_pattern(self):
+        self.assertEqual(goesurvey.agreement(device, self.verdicts), (61, 13, 74))
+        for network, found in goesurvey.groups(device, self.verdicts).items():
+            for (kind, index), members in found.items():
+                if len(members) > 1:
+                    blocks = ''.join(sorted(block for block, _ in members))
+                    self.assertTrue(all(b in 'ACFH' for b in blocks)
+                                    or all(b in 'BDEG' for b in blocks), (network, kind, index))
+        not_signed = self.readings['rounds']['1']['not_signed']
+        predicted = {(network, position): name for network, position, name, _ in
+                     goesurvey.predictions(device, self.verdicts, not_signed)}
+        self.assertEqual(predicted, {
+            ('GOE1', 0): 'MC112_FB', ('GOE1', 6): 'MC32_FB', ('GOE6', 19): 'MC48_FB',
+            ('GOE6', 24): 'MC96_FB', ('GOE1', 5): 'GND0', ('GOE2', 2): 'GND0',
+            ('GOE3', 1): 'GND0', ('GOE4', 17): 'GND0', ('GOE5', 2): 'GND0', ('GOE6', 3): 'GND0'})
+
+    def test_results_are_the_readings(self):
+        import os
+        with open(os.path.join(goesurvey.survey_dir, 'results.txt')) as f:
+            self.assertEqual(f.read(), goesurvey.results_text(device, self.readings, bench))
