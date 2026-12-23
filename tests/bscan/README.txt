@@ -99,6 +99,9 @@ build`.
   goe_survey    NOT in the session, and not cases: a survey of what every position
                 of the six global output enable muxes selects (its own
                 README.txt, readings and results; python3 -m util.goesurvey)
+  goe_src1..9   the 47 values of those muxes that the survey found and that the
+                database has from it (its `measured` node), set by name, one
+                of each network in a design. NOT YET RUN on a chip.
 
 The bench session (about eight minutes):
 
