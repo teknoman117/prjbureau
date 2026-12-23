@@ -53,6 +53,9 @@ class DeriveTestCase(unittest.TestCase):
             if leaves:
                 device['derived'] = {'macrocells': {name: list(options)
                                                     for name, options in leaves.items()}}
+            if 'measured' in device:
+                # the step after this one (fuzzers/038-goe_survey) puts its node last again
+                device['measured'] = device.pop('measured')
             self.assertEqual(device, self.db[device_name])
             self.assertEqual(json.dumps(device), json.dumps(self.db[device_name]))
 

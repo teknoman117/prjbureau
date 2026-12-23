@@ -259,5 +259,5 @@ prediction, not a reading):
   GOE6 24  always  MC96_FB    (the feedback that its group lacks, at its interconnect position)
   GOE6  3  never   GND0       (the network's one position without a signal)
 
-A step of the database's build would add 47 values from these readings (python3 -m util.goesurvey database);
-nothing has been added.
+From these readings the step of the database's build (fuzzers/038-goe_survey) names 47
+mux values and lists 78 fuses that do not program (python3 -m util.goesurvey database).

@@ -313,3 +313,184 @@ class VerifyTestCase(unittest.TestCase):
                 goesurvey.unprogrammed(arrangement, asked, bscan.VerifyError("", read, written, mask))
 
 
+
+class RecordedTestCase(unittest.TestCase):
+    """What tests/bscan/goe_survey/readings.json says, as results.txt, the documentation and
+    the database have it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.readings = goesurvey.load_readings()
+        cls.verdicts = goesurvey.verdicts(cls.readings, bench)
+
+    def test_every_position_twice_and_the_rounds_agree(self):
+        self.assertEqual(len(self.verdicts), 6 * 27)
+        for place, (verdict, times, names) in self.verdicts.items():
+            self.assertGreaterEqual(times, 2, place)
+            self.assertNotEqual(verdict, 'not identified', place)
+            self.assertNotIn('unstable', names, place)
+            self.assertFalse(any(name.startswith('unknown') for name in names), place)
+
+    def test_controls(self):
+        self.assertEqual(goesurvey.control_problems(self.readings, bench, device=device), [])
+        self.assertTrue(goesurvey.control_problems(
+            self.readings, bench, {('GOE1', 26): 'MC3_FB'}, device=device))
+
+    def test_counts(self):
+        import collections
+        counts = collections.Counter()
+        for (network, _), (verdict, _, _) in self.verdicts.items():
+            kind = 'feedback' if verdict.endswith('_FB') else 'pad' if '_PAD' in verdict \
+                else verdict
+            counts[network, kind] += 1
+        for network in NETWORKS:
+            # fourteen fuses of a mux are there, thirteen are not
+            self.assertEqual(counts[network, 'does not program'], 13, network)
+        total = lambda kind: sum(count for (_, k), count in counts.items() if k == kind)
+        self.assertEqual(total('pad'), 25)
+        self.assertGreaterEqual(total('feedback'), 44)
+        self.assertEqual(total('feedback') + total('always'), 50)
+        self.assertEqual(total('never'), 9)
+
+    def test_the_database_is_the_fitted_database_and_the_step(self):
+        committed = database.load()[bench['device']]
+        again = goesurvey.unmeasured(committed)
+        self.assertNotIn('measured', again)
+        added = goesurvey.database_step(again, self.readings, bench)
+        goesurvey.apply_step(again, added)
+        self.assertEqual(again, committed)
+        import json
+        self.assertEqual(json.dumps(again), json.dumps(committed))
+        # the step on the database that has its entries already gives the same
+        twice = copy.deepcopy(committed)
+        goesurvey.apply_step(twice, goesurvey.database_step(twice, self.readings, bench))
+        self.assertEqual(json.dumps(twice), json.dumps(committed))
+        # only the device that was read has the node
+        self.assertEqual([name for name, entry in database.load().items() if 'measured' in entry],
+                         [bench['device']])
+
+    def test_what_the_step_adds(self):
+        added = goesurvey.database_step(device, self.readings, bench)
+        measured = database.load()[bench['device']]['measured']
+        self.assertEqual({network: list(names) for network, names in added['values'].items()},
+                         {network: list(node['mux']) for network, node
+                          in measured['globals'].items()})
+        self.assertEqual(measured['absent'], {goesurvey.SURVEY: added['absent']})
+        self.assertEqual(len(added['absent']), 78)
+        erased = (1 << 27) - 1
+        for network in NETWORKS:
+            mux = device['globals'][network]['mux']
+            names = added['values'][network]
+            self.assertFalse(set(names) & set(mux['values']))
+            self.assertFalse(set(names.values()) & set(mux['values'].values()))
+            # 13 fuses of every mux are absent, and none of them is the fuse of a value
+            absent = [fuse for fuse in mux['fuses'] if fuse in added['absent']]
+            self.assertEqual(len(absent), 13, network)
+            for value in list(names.values()) + list(mux['values'].values()):
+                if value != erased:
+                    self.assertNotIn(mux['fuses'][(erased ^ value).bit_length() - 1], absent)
+            # nothing predicted: no ground, no feedback of a macrocell of a JTAG pin, until
+            # readings that show them are recorded
+            if not any(r['kind'] in ('jtag', 'ground') for r in self.readings['records']):
+                self.assertNotIn('GND0', names)
+                self.assertFalse({'MC32_FB', 'MC48_FB', 'MC96_FB', 'MC112_FB'} & set(names))
+        if not any(r['kind'] in ('jtag', 'ground', 'extra') for r in self.readings['records']):
+            self.assertEqual(sum(len(names) for names in added['values'].values()), 47)
+
+    def with_records(self, *records):
+        readings = copy.deepcopy(self.readings)
+        for record in records:
+            arrangement = Arrangement(record['round'], bench)
+            readings['rounds'][str(record['round'])] = {
+                'code_pins': arrangement.code_pins, 'probe_pins': arrangement.probes,
+                'codes': arrangement.codes, 'not_signed': arrangement.untouched,
+                'states': arrangement.states()}
+            readings['records'].append(record)
+        return readings
+
+    def made_up(self, number, kind, positions, truth, invert='off'):
+        arrangement = Arrangement(number, bench)
+        patterns = arrangement.candidates()
+        flip = (lambda p: ''.join('1' if b == '0' else '0' for b in p)) if invert == 'on' \
+            else (lambda p: p)
+        passes = {network: flip(patterns[truth[network]]) for network in NETWORKS}
+        record = {'round': number, 'kind': kind, 'label': 'made up', 'positions': positions,
+                  'passes': [passes, passes]}
+        if invert == 'on':
+            record['invert'] = 'on'
+        return record
+
+    def test_the_step_refuses(self):
+        def refused(readings):
+            with self.assertRaises(goesurvey.StepError):
+                goesurvey.database_step(device, readings, bench)
+        # a control that does not hold
+        named = {network: dict(goesurvey.named_positions(device)[network]) for network in NETWORKS}
+        truth = {network: 'MC5_FB' for network in NETWORKS}
+        positions = {'GOE1': 8, 'GOE2': None, 'GOE3': None, 'GOE4': None, 'GOE5': None,
+                     'GOE6': None}
+        refused(self.with_records(self.made_up(5, 'controls', positions, truth)))
+        # two readings of a position that contradict each other
+        positions = {**positions, 'GOE1': 1}
+        refused(self.with_records(self.made_up(5, 'survey', positions, truth)))
+        # a position that one round did not read
+        fewer = copy.deepcopy(self.readings)
+        fewer['records'] = [r for r in fewer['records']
+                            if not (r['round'] == 2 and r['label'] == 'position 7')]
+        refused(fewer)
+
+    def test_what_more_readings_would_add(self):
+        # the feedback of a macrocell of a JTAG pin: when two rounds that give it a code name it
+        positions = {'GOE1': 0, 'GOE2': 4, 'GOE3': 17, 'GOE4': 15, 'GOE5': 3, 'GOE6': 19}
+        truth = {'GOE1': 'MC112_FB', 'GOE2': 'M125_PAD', 'GOE3': 'M11_PAD',
+                 'GOE4': 'M85_PAD or C2_PAD', 'GOE5': 'M128_PAD', 'GOE6': 'MC48_FB'}
+        base = sum(len(names) for names in
+                   goesurvey.database_step(device, self.readings, bench)['values'].values())
+        one = self.with_records(self.made_up(3, 'jtag', positions, truth))
+        added = goesurvey.database_step(device, one, bench)['values']
+        self.assertEqual(sum(len(names) for names in added.values()), base)
+        two = self.with_records(self.made_up(3, 'jtag', positions, truth),
+                                self.made_up(4, 'jtag', positions, truth))
+        added = goesurvey.database_step(device, two, bench)['values']
+        self.assertEqual(added['GOE1']['MC112_FB'], (1 << 27) - 1 ^ 1)
+        self.assertIn('MC48_FB', added['GOE6'])
+        self.assertEqual(sum(len(names) for names in added.values()), base + 2)
+        # the ground: when the polarity option on has been read in two rounds
+        positions = goesurvey.designs('ground', device)[0][1]
+        truth = {network: 'never' for network in NETWORKS}
+        one = self.with_records(self.made_up(1, 'ground', positions, truth, 'on'))
+        self.assertNotIn('GND0', goesurvey.database_step(device, one, bench)['values']['GOE1'])
+        two = self.with_records(self.made_up(1, 'ground', positions, truth, 'on'),
+                                self.made_up(2, 'ground', positions, truth, 'on'))
+        added = goesurvey.database_step(device, two, bench)['values']
+        self.assertEqual([added[network]['GND0'] for network in NETWORKS],
+                         [(1 << 27) - 1 ^ (1 << positions[network]) for network in NETWORKS])
+        # and a position that enables with the polarity on only sometimes is no ground
+        truth = {**truth, 'GOE1': 'MC5_FB'}
+        with self.assertRaises(goesurvey.StepError):
+            goesurvey.database_step(device, self.with_records(
+                self.made_up(1, 'ground', positions, truth, 'on')), bench)
+
+    def test_pattern(self):
+        more = any(r['kind'] in ('jtag', 'ground', 'extra') for r in self.readings['records'])
+        if not more:
+            self.assertEqual(goesurvey.agreement(device, self.verdicts), (61, 13, 74))
+            not_signed = self.readings['rounds']['1']['not_signed']
+            predicted = {(network, position): name for network, position, name, _ in
+                         goesurvey.predictions(device, self.verdicts, not_signed)}
+            self.assertEqual(predicted, {
+                ('GOE1', 0): 'MC112_FB', ('GOE1', 6): 'MC32_FB', ('GOE6', 19): 'MC48_FB',
+                ('GOE6', 24): 'MC96_FB', ('GOE1', 5): 'GND0', ('GOE2', 2): 'GND0',
+                ('GOE3', 1): 'GND0', ('GOE4', 17): 'GND0', ('GOE5', 2): 'GND0',
+                ('GOE6', 3): 'GND0'})
+        for network, found in goesurvey.groups(device, self.verdicts).items():
+            for (kind, index), members in found.items():
+                if len(members) > 1:
+                    blocks = ''.join(sorted(block for block, _ in members))
+                    self.assertTrue(all(b in 'ACFH' for b in blocks)
+                                    or all(b in 'BDEG' for b in blocks), (network, kind, index))
+
+    def test_results_are_the_readings(self):
+        import os
+        with open(os.path.join(goesurvey.survey_dir, 'results.txt')) as f:
+            self.assertEqual(f.read(), goesurvey.results_text(device, self.readings, bench))

@@ -402,6 +402,45 @@
           "required": ["macrocells"],
           "additionalProperties": false
         },
+        "measured": {
+          "type": "object",
+          "properties": {
+            "globals": {
+              "type": "object",
+              "patternProperties": {
+                "^GOE[1-6]$": {
+                  "type": "object",
+                  "properties": {
+                    "mux": {
+                      "type": "object",
+                      "patternProperties": {
+                        "^[A-Z0-9_]+$": {"type": "string", "minLength": 1}
+                      },
+                      "minProperties": 1,
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["mux"],
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "absent": {
+              "type": "object",
+              "patternProperties": {
+                "^.+$": {
+                  "type": "array",
+                  "items": {"$ref": "#/definitions/fuse"},
+                  "uniqueItems": true
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": ["globals", "absent"],
+          "additionalProperties": false
+        },
         "user": {
           "type": "array",
           "items": [
