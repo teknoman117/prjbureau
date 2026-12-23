@@ -1,0 +1,17 @@
+{
+  "device": "ATF1508AS",
+  "part": "ATF1508AS",
+  "package": "PLCC84",
+  "openocd": {"config": ["interface/ftdi/um232h.cfg"], "speed_khz": 400},
+  "do_not_drive": {
+    "4": "wired to the bench's Arduino (D2)",
+    "5": "wired to the bench's Arduino (D3)",
+    "80": "wired to the bench's Arduino (D5, through 1 kOhm)",
+    "81": "wired to the bench's Arduino (D4)"
+  },
+  "bridges": [
+    {"from": 54, "to": 1, "for": "the global clear pin (GCLR)"},
+    {"from": 55, "to": 2, "for": "the second global clock and output enable pin (GCLK2/OE2)"},
+    {"from": 56, "to": 84, "for": "the first output enable pin (OE1)"}
+  ]
+}
