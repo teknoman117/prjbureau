@@ -96,6 +96,9 @@ build`.
   predicted_uim NOT in the session: MC88_FB at its predicted position in five
                 more blocks, and fourteen more of the unnamed positions, run by
                 name: python3 -m util.bscancase run predicted_uim
+  goe_survey    NOT in the session, and not cases: a survey of what every position
+                of the six global output enable muxes selects (its own
+                README.txt, readings and results; python3 -m util.goesurvey)
 
 The bench session (about eight minutes):
 

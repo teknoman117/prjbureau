@@ -37,7 +37,9 @@ cases of fastin_cascade, foldback, tff_all, pt5_oe_goe and ground (the second
 block below) were committed with their outcomes before they were first run
 (python3 -m util.bscancase run fastin_cascade foldback tff_all pt5_oe_goe
 ground: 64 of 64 PASS); each read its outcome A the first time, and the same
-in the session.
+in the session. The session was run once more after the survey of
+tests/bscan/goe_survey (some 120 more programmings of the chip): 172 of 172
+PASS, 8 min 33 s, every reading as listed here.
 
   PASS  A    cascade_neighbour                    30(control):1 28(control):0 30:1 28:1
   PASS  A    cascade_chain                        9(control):01 9:1

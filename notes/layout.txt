@@ -92,10 +92,22 @@ MC88_FB four times.
   fitter uses 13 to park a line. The pads of the 32 macrocells without a pin
   are not among them: four positions each would need 128.
 
-Output enable muxes. No rule was found. Of the 27 named signals of the
-ATF1508AS's six muxes, 22 are at a position number at which some interconnect
-line has the same signal, and 5 are not (ATF1504AS: 36 of 48; ATF1502AS: 19 of
-24).
+Output enable muxes. From the database alone no rule was found: of the 27
+named signals of the ATF1508AS's six muxes, 22 are at a position number at
+which some interconnect line has the same signal, and 5 are not (ATF1504AS: 36
+of 48; ATF1502AS: 19 of 24). The misses are all one position away (but one on
+the ATF1504AS).
+
+  What a chip read (python3 -m util.goesurvey; tests/bscan/goe_survey; an
+  ATF1508AS, 2026-12-23): of the 27 fuses of a mux 13 do not program, and the
+  other 14 are 13 signals and one position that never enables. With the 47
+  feedbacks and pads that the survey found beside the 27 named, the rule
+  holds for all: 61 of 74 at an interconnect position of the same signal, 13
+  next to one. And the sources of a network are in groups of four: two groups
+  of feedbacks and one of pads, each of one place in the logic block and of
+  the blocks A C F H or B D E G (docs/schema.rst has the table). Four
+  positions that always enable are where two groups lack the macrocells of the
+  JTAG pins. Nothing of this is in the database.
 
 The output of `python3 -m util.layout`:
 

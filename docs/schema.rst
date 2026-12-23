@@ -578,7 +578,266 @@ The muxes of the global output enable networks ``GOE1`` to ``GOE6`` are like tho
 
 .. admonition:: Completeness
 
-   On the ATF1502AS and the ATF1504AS every fuse of the ``GOEx`` muxes has a named value. On the ATF1508AS, whose entry was made with a fitter build that only reads TT2 (see :doc:`fitter`), 5 of the 27 fuses of ``GOE1`` to ``GOE5`` and 2 of ``GOE6`` have one, and there is no ``GND0``: with that input the fitter takes a pad as the driver of only one of the muxes it could drive, and a macrocell's feedback hardly ever (``fuzzers/021-goe_mux``).
+   On the ATF1502AS and the ATF1504AS every fuse of the ``GOEx`` muxes has a named value. On the ATF1508AS, whose entry was made with a fitter build that only reads TT2 (see :doc:`fitter`), 5 of the 27 fuses of ``GOE1`` to ``GOE5`` and 2 of ``GOE6`` have one, and there is no ``GND0``: with that input the fitter takes a pad as the driver of only one of the muxes it could drive, and a macrocell's feedback hardly ever (``fuzzers/021-goe_mux``). What the other positions select was read on a chip: :ref:`below <schema-goe-survey>`. None of it is in the database.
+
+.. _schema-goe-survey:
+
+.. rubric:: The ATF1508AS's global output enable muxes, read on a chip
+
+The 135 positions that the database does not name were asked of an ATF1508AS (``python3 -m util.goesurvey``; method, controls and what was expected beforehand in ``tests/bscan/goe_survey/README.txt``; readings in ``readings.json`` there, and ``results.txt`` computed from them; 2026-12-23). A design puts each network at one position and reads the device's own enable of an output on each network from the boundary register, while every macrocell's feedback answers to one 7-bit code on seven pads (but those of the four macrocells of the JTAG pins, which are left as the fitter left them) and every other pad that the bench may drive is moved by itself: 176 states, read twice, in two rounds with different code pads, outputs and codes. A position's source is the one of 124 feedbacks and 53 pads whose pattern over the states is exactly what was read.
+
+The controls came first: of the 27 positions that the database names, the 22 that the bench can move were found as named, in both rounds (19 pads, ``E1_PAD`` and ``C2_PAD`` through wires from two I/O pins, ``MC16_FB``); the five it cannot move (the pads of the JTAG pins and of the board's LED) read constantly 0 or 1; a run with a wrong expectation failed. Then all 162 positions were read in both rounds. No reading was unstable, none fitted no source, and the rounds agree at every position.
+
+.. list-table:: What each position of the ATF1508AS's global output enable muxes selects, as a chip read it (``*``: the database has this name; —: the fuse does not program)
+   :header-rows: 1
+
+   * - Position
+     - ``GOE1``
+     - ``GOE2``
+     - ``GOE3``
+     - ``GOE4``
+     - ``GOE5``
+     - ``GOE6``
+   * - 0
+     - always
+     - ``MC19_FB``
+     - —
+     - —
+     - ``MC19_FB``
+     - —
+   * - 1
+     - ``MC123_FB``
+     - ``MC8_FB``
+     - never
+     - ``MC3_FB``
+     - ``MC5_FB``
+     - —
+   * - 2
+     - —
+     - never
+     - ``MC3_FB``
+     - ``MC21_FB``
+     - never
+     - ``MC128_FB``
+   * - 3
+     - —
+     - ``MC120_FB``
+     - —
+     - —
+     - ``M128_PAD`` *
+     - never
+   * - 4
+     - ``MC11_FB``
+     - ``M125_PAD`` *
+     - —
+     - —
+     - ``MC117_FB``
+     - —
+   * - 5
+     - never
+     - ``MC99_FB``
+     - —
+     - —
+     - ``M16_PAD`` * (never)
+     - —
+   * - 6
+     - always
+     - ``M13_PAD`` *
+     - ``MC35_FB``
+     - ``MC35_FB``
+     - ``MC99_FB``
+     - —
+   * - 7
+     - ``MC43_FB``
+     - ``MC88_FB``
+     - —
+     - —
+     - ``MC85_FB``
+     - —
+   * - 8
+     - ``M24_PAD`` *
+     - ``MC67_FB``
+     - —
+     - —
+     - ``M96_PAD`` * (always)
+     - —
+   * - 9
+     - ``MC64_FB``
+     - ``M93_PAD`` *
+     - —
+     - —
+     - ``MC67_FB``
+     - —
+   * - 10
+     - ``M56_PAD`` *
+     - —
+     - —
+     - —
+     - ``MC51_FB``
+     - —
+   * - 11
+     - ``MC80_FB``
+     - ``MC51_FB``
+     - —
+     - —
+     - ``M59_PAD`` *
+     - —
+   * - 12
+     - ``M72_PAD`` *
+     - ``MC40_FB``
+     - —
+     - —
+     - ``M48_PAD`` * (never)
+     - —
+   * - 13
+     - ``MC91_FB``
+     - ``M45_PAD`` *
+     - —
+     - —
+     - ``MC37_FB``
+     - —
+   * - 14
+     - ``M104_PAD`` *
+     - ``M27_PAD`` *
+     - —
+     - —
+     - —
+     - —
+   * - 15
+     - —
+     - —
+     - ``MC115_FB``
+     - ``C2_PAD`` *
+     - —
+     - ``MC16_FB`` *
+   * - 16
+     - —
+     - —
+     - ``MC104_FB``
+     - ``MC115_FB``
+     - —
+     - ``M8_PAD`` *
+   * - 17
+     - —
+     - —
+     - ``M11_PAD`` *
+     - never
+     - —
+     - ``M120_PAD``
+   * - 18
+     - —
+     - —
+     - ``MC83_FB``
+     - ``MC101_FB``
+     - —
+     - ``MC27_FB``
+   * - 19
+     - —
+     - —
+     - ``M109_PAD`` *
+     - ``M112_PAD`` * (always)
+     - —
+     - always
+   * - 20
+     - —
+     - —
+     - ``MC72_FB``
+     - ``MC83_FB``
+     - —
+     - ``M40_PAD``
+   * - 21
+     - —
+     - —
+     - ``MC56_FB``
+     - ``M80_PAD`` *
+     - —
+     - ``MC59_FB``
+   * - 22
+     - —
+     - —
+     - ``M77_PAD`` *
+     - ``MC69_FB``
+     - —
+     - ``MC75_FB``
+   * - 23
+     - —
+     - —
+     - ``M29_PAD`` *
+     - ``M64_PAD`` *
+     - —
+     - ``M88_PAD``
+   * - 24
+     - —
+     - —
+     - ``M61_PAD`` *
+     - ``MC53_FB``
+     - —
+     - always
+   * - 25
+     - —
+     - —
+     - ``MC24_FB``
+     - ``M32_PAD`` * (never)
+     - —
+     - ``M99_PAD``
+   * - 26
+     - ``E1_PAD`` *
+     - —
+     - —
+     - —
+     - —
+     - ``MC107_FB``
+
+* **78 fuses do not program.** Written 0, they read back 1, in both rounds (the survey then leaves that mux alone). Every mux has 13 of them: of its 27 positions 14 are there. That makes a mux of the ATF1508AS 13 signals and one position without, beside 8 and one on the ATF1504AS and 4 and one on the ATF1502AS.
+* **44 positions are a feedback** (43 of them without a name in the database) and **23 a pad** (4 new: ``M40_PAD``, ``M88_PAD``, ``M99_PAD``, ``M120_PAD``); two are the dedicated pins, where the reading cannot tell the pin from the pad of the I/O pin that the wire starts at (``M86_PAD`` or ``E1_PAD``; ``M85_PAD`` or ``C2_PAD``). Each was read at least twice, with different codes: 2 times if the database has no name for it, 4 or 5 times if it has.
+* **9 never enable**: the three named pads that the bench cannot move and that read 0 (``M16_PAD``, ``M32_PAD``, ``M48_PAD``), and one position of each network (``GOE1`` 5, ``GOE2`` 2, ``GOE3`` 1, ``GOE4`` 17, ``GOE5`` 2, ``GOE6`` 3). **6 always enable**: the two named pads that read 1 (``M112_PAD``, ``M96_PAD``: TDO and TCK), and positions 0 and 6 of ``GOE1`` and 19 and 24 of ``GOE6``. These ten were read in all 176 states of both rounds; what they are was not found, since nothing that the bench can move moves them. What was not tried: a code for the macrocells of the JTAG pins (it would change their product term fuses), and the pads that have no pin in this package.
+
+The pattern is regular. Every network has two groups of four feedbacks and one group of four pads, each group of one place in the logic block (the 3rd, 5th, 8th, 11th, 13th or 16th macrocell) and of the blocks A, C, F, H or B, D, E, G, and with them a fifth pad or a dedicated pin:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Network
+     - Feedbacks
+     - Feedbacks
+     - Pads
+     - And
+   * - ``GOE1``
+     - macrocell 11 of A C F H
+     - macrocell 16 of B D E G (D, E read; two always)
+     - macrocell 8 of B D E G
+     - ``E1_PAD``
+   * - ``GOE2``
+     - macrocell 3 of B D E G
+     - macrocell 8 of A C F H
+     - macrocell 13 of A C F H
+     - ``M27_PAD``
+   * - ``GOE3``
+     - macrocell 3 of A C F H
+     - macrocell 8 of B D E G
+     - macrocell 13 of B D E G
+     - ``M11_PAD``
+   * - ``GOE4``
+     - macrocell 3 of A C F H
+     - macrocell 5 of B D E G
+     - macrocell 16 of B D E G
+     - ``C2_PAD``
+   * - ``GOE5``
+     - macrocell 3 of B D E G
+     - macrocell 5 of A C F H
+     - macrocell 16 of A C F H
+     - ``M59_PAD``
+   * - ``GOE6``
+     - macrocell 11 of B D E G
+     - macrocell 16 of A C F H (A, H read; two always)
+     - macrocell 8 of A C F H
+     - ``M99_PAD``
+
+The smaller devices, whose muxes the database names in full, are built the same way with smaller groups: on the ATF1504AS a group is mostly two macrocells of one place in the block, of the blocks A and D or B and C (a few are alone), on the ATF1502AS it is the two of blocks A and B, and there too two of the muxes have a dedicated pin and every mux one ``GND0``. A feedback or a pad is on more than one network only on the larger two: the eight macrocells that are the third of their block are each on two networks of the ATF1508AS. And all 74 feedbacks and pads of the ATF1508AS's muxes are at a position at which a line of the interconnect has the same signal (61) or next to one (13); for the names of the ATF1504AS that is 36 and 11 of 48, for the ATF1502AS 19 and 5 of 24.
+
+.. admonition:: Predicted, not read
+
+   The two regularities leave one reading for the ten positions that were not identified. The groups of ``GOE1`` and ``GOE6`` that have only two feedbacks lack exactly the macrocells of the JTAG pins (``MC32`` and ``MC112``; ``MC48`` and ``MC96``), whose feedback is constant in the survey's designs, and those networks have two positions each that always enable; the interconnect has ``MC112_FB`` at position 0, ``MC32_FB`` at 6, ``MC48_FB`` at 20 and ``MC96_FB`` at 24 and 25. So ``GOE1`` 0 would be ``MC112_FB``, ``GOE1`` 6 ``MC32_FB``, ``GOE6`` 19 ``MC48_FB`` and ``GOE6`` 24 ``MC96_FB``. And the one position of each network that never enables would be its ``GND0``. No reading shows either.
 
 Option ``switch['invert']``
 ---------------------------
