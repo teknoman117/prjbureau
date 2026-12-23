@@ -540,7 +540,7 @@ That both are low is the statement of ``fuzzers/027-uim_mux`` (and of ``021-goe_
 
 .. admonition:: Completeness
 
-   On the ATF1502AS and the ATF1504AS every fuse of every mux has a named value (five and nine fuses a mux). On the ATF1508AS 280 of the 320 muxes have (27 fuses a mux); the other 40, five in every logic block, have 2, 5 or 6 fuses that no value names (192 in all, with no ``GND0``): the fitter never produced a design that uses them (``fuzzers/027-uim_mux`` gives up after eight rounds without a new choice). Every feedback signal and the input signal of every pad that has a pin is named in 32 or 40 muxes; the pads of the 32 macrocells that have no pin in any package can drive nothing in a design. Whether the unnamed fuses select those pads is not shown.
+   On the ATF1502AS and the ATF1504AS every fuse of every mux has a named value (five and nine fuses a mux). On the ATF1508AS 280 of the 320 muxes have (27 fuses a mux); the other 40, five in every logic block, have 2, 5 or 6 fuses that no value names (192 in all, with no ``GND0``): the fitter never produced a design that uses them (``fuzzers/027-uim_mux`` gives up after eight rounds without a new choice). Every feedback signal and the input signal of every pad that has a pin is named in 32 or 40 muxes. The unnamed fuses are not the pads of the 32 macrocells without a pin (there are too few of them); ``notes/layout.txt`` has where they are, and what that suggests they are: one a feedback that the fitter did not use there, the others without a signal.
 
 Node ``device['globals']``
 ==========================
