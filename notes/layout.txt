@@ -4,9 +4,22 @@ Where the fuses are: regularities in the chip database
 `python3 -m util.layout` looks at database.json and nothing else. It finds that
 the places of the fuses that the fuzzers named follow rules without exception,
 and says what those rules would make of the places that have no name. That is a
-prediction, not a finding of the fuzzers: nothing of it is in the database, and
-tests/bscan/predicted has the cases that would confirm it on a chip (not yet
-run). Its output for the database of this commit is at the end.
+prediction, not a finding of the fuzzers: nothing of it is in the database.
+Three of its predictions were put to a chip (tests/bscan/predicted; an
+ATF1508AS, 2026-12-22; tests/bscan/results.txt), and all three read as
+predicted:
+
+  * the fuses that the rule gives for d_mux and dfast_mux of MC2, a macrocell
+    without a pin, set to `fast` and `pt2`: its register loaded PT2
+    (predicted_d_mux);
+  * the unnamed position 6 of line 24 of block A selected: the line followed
+    the feedback of MC88 (predicted_mc88_fb);
+  * the unnamed position 3 of line 36 of block A selected: the line was low, as
+    the line with the GND0 position 3 of line 2 was (predicted_spare).
+
+That is three of the 256 predicted option fuses and of the 192 unnamed
+positions; the rest is predicted and not read. Its output for the database of
+this commit is at the end.
 
 Macrocell options. The macrocell range is rows of 80 fuses. The first 16
 columns of every row have no named fuse. A macrocell has four columns, which

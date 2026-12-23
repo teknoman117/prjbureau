@@ -25,7 +25,8 @@ cases):
 
   from pin  to pin  for                        cases that need it
   54        1       global clear (GCLR)        gclr_off, gclr_on
-  55        2       GCLK2 / OE2                clock_enable, goe_pins, gclk_*
+  55        2       GCLK2 / OE2                clock_enable, latch_ce, goe_pins,
+                                               gclk_*
   56        84      OE1                        goe_pins
 
   * The I/O end (54, 55, 56) is driven by the boundary register only. No
@@ -65,11 +66,19 @@ build`.
                 database names and the register can drive in this package)
   gclk_sel1..3  which pin feeds each global clock network (bridge to pin 2)
   gclk_off/_on  the global clocks' polarity (bridge to pin 2)
+  pt5_oe        PT5 with pt5_mux as_oe and pt5_func oe where oe_mux is GND or a
+                global output enable
+  fast_pt2_xor  PT2 as the fast input with pt2_mux at xor
+  latch_ce      a latch with its clock enable at 0 (bridge to pin 2)
+  clk_vcc       a flip-flop and a latch whose clock is constantly 1
+  cascade_ends  the last macrocell of a block into the first of the next and of
+                its own
+  gclk_fourth   the unnamed combination of a global clock mux (bridge to pin 2)
   predicted     NOT in the session: three predictions of util.layout (notes/layout.txt)
                 about fuses that the database does not name, run by name:
                 python3 -m util.bscancase run predicted
 
-The bench session (about six minutes):
+The bench session (about eight minutes):
 
   1. Before it starts: the chip powered; the adapter on USB; no other OpenOCD
      running; the three bridges fitted (or use --no-bridges in step 3); nothing

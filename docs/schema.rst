@@ -536,7 +536,11 @@ The mux has one fuse for each network it can select. Every named value has at mo
 * ``GND1`` is the value with every fuse at ``1``, as in an erased device: the switch selects nothing, and its output is low.
 * ``GND0`` is the value with the one fuse at ``0`` that the fitter never uses for any network, in the muxes that have such a fuse. Its output is low as well.
 
-That both are low is the statement of ``fuzzers/027-uim_mux`` (and of ``021-goe_mux`` for the global output enable muxes), which refer to hardware tests that are not recorded here; the fuzzers themselves only find that the fitter leaves a mux at ``GND1`` when it does not use it and never produces ``GND0``. One ``GND0`` position of an interconnect mux was read low on an ATF1508AS (case ``predicted_spare`` of ``tests/bscan/``, 2026-12-22). In the explorer and in ``util.fusecli`` the two are told apart only by their fuses.
+What is shown, and what is assumed:
+
+* The fuzzers show that the fitter leaves a mux at ``GND1`` when it does not use it, and never produces ``GND0``. They do not show a level.
+* One ``GND0`` position was read on a chip: with position 3 of line 2 of block A of an ATF1508AS selected, a product term with that line as its only input was 0, as with an unnamed position beside it (case ``predicted_spare`` of ``tests/bscan/``, 2026-12-22). Lines in ``GND1`` are in every design of those cases, but no case has such a line as the input of a term.
+* That ``GND1`` is low, that every other ``GND0`` position of the interconnect muxes is, and that both are on the global output enable muxes (where an output enabled by such a network would then never be enabled, with the polarity option off) is the statement of ``fuzzers/027-uim_mux`` and ``021-goe_mux``, which refer to hardware tests that are not recorded here. It is assumed, not shown. In the explorer and in ``util.fusecli`` the two are told apart only by their fuses.
 
 .. admonition:: Completeness
 
@@ -557,7 +561,7 @@ Option ``switch['mux']``
 
 This option configures the network selected by the switch.
 
-The muxes of the global output enable networks ``GOE1`` to ``GOE6`` are like those of the interconnect switches: one fuse for each network, and the values ``GND1`` and ``GND0`` as there. The muxes of the global clock networks ``GCLK1`` to ``GCLK3`` have two fuses and three named values (the two dedicated clock pads and the pad with the special function :pin:`CLK3`); their fourth combination is not named.
+The muxes of the global output enable networks ``GOE1`` to ``GOE6`` are like those of the interconnect switches: one fuse for each network, and the values ``GND1`` and ``GND0`` as there. The muxes of the global clock networks ``GCLK1`` to ``GCLK3`` have two fuses and three named values (the two dedicated clock pads and the pad with the special function :pin:`CLK3`); their fourth combination is not named. On an ATF1508AS it made the pad with :pin:`CLK3` the clock of ``GCLK2``, as the value named for that pad does, and neither of the dedicated pins (the cases ``gclk_fourth_*`` of ``tests/bscan/``, 2026-12-23).
 
 .. admonition:: Completeness
 
@@ -567,6 +571,8 @@ Option ``switch['invert']``
 ---------------------------
 
 This option configures the output buffer of the switch as inverting or non-inverting.
+
+``GCLR`` has no mux: it is driven by the pad ``R``, the pin with the special function :pin:`CLR` (``device['specials']``). That is how the vendor's pinout has it, and the cases ``gclr_off`` and ``gclr_on`` of ``tests/bscan/`` reset a storage element by driving that pin (pin 1 of the PLCC84).
 
 With ``off``, an output enabled by a ``GOEx`` network is enabled while the network's source is 1, a storage element on ``GCLR`` is reset while the pin is 1, and a flip-flop on a ``GCLKx`` network loads on the rising edge of the pin; with ``on``, while it is 0 and on the falling edge. Each named value of a ``GCLKx`` mux makes that pin the network's clock, and 19 of the 24 named pad values of the ``GOEx`` muxes of the ATF1508AS (the other five are the JTAG pads and the pad of the bench's LED), the two dedicated pins and ``MC16_FB`` select that signal (the cases ``goe*``, ``gclr_*`` and ``gclk*`` of ``tests/bscan/``, on an ATF1508AS, 2026-12-22).
 

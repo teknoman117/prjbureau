@@ -16,6 +16,8 @@ Rule (2) requires that, when any redundancies happen to arise from the layout of
 
    Both of these rules are violated in exactly one obscure corner case, specific to each rule.
 
+   The corner case of rule (1) is known: with :fuse:`d_mux` at ``fast``, :fuse:`dfast_mux` at ``pt2`` and :fuse:`pt2_mux` at ``xor``, ``PT2`` is the input of the storage element and of the XOR term at once (:ref:`D/Q routing group <d_mux>`). Which corner case of rule (2) was meant is not recorded.
+
 In reality, these "rules" could well have been a natural consequence of conserving NVM cells and/or routability and not something that was followed explicitly. Regardless, the macrocell design is a lot easier to understand from this perspective.
 
 Overview
@@ -32,8 +34,8 @@ Names in capitals are the inputs and outputs of the parts of the macrocell:
    Name                             What it is
    ================================ =======================================================================================
    ``ST.I1`` … ``ST.I5``            The inputs of the sum term, one for each product term. (The sum term also has the
-                                    cascade output of a neighbouring macrocell as an input; which neighbour is not written
-                                    down here.)
+                                    cascade output of the macrocell before it in its logic block as an input: see the
+                                    PT1/PT2 routing group.)
    ``XT.A``, ``XT.B``               The two inputs of the XOR term.
    ``FF.D``, ``FF.CLK``, ``FF.CE``, The data input, the clock, the clock enable, the asynchronous reset and the asynchronous
    ``FF.AR``, ``FF.AS``             set of the storage element.
@@ -72,9 +74,6 @@ What these pages do not establish
 
 Nothing below is stated anywhere in this repository; each needs the experiment named.
 
-* **The latch and the clock enable**: what ``FF.CE`` does to a latch.
-* **``FF.CLK`` = ``VCC``** (``pt4_mux`` at ``sum`` with ``pt4_func`` at ``clk``): the table has it; what a latch with a constant clock does is not said.
-* **The cascade at the ends**: whether the last macrocell of a logic block hands on to the first of another (the eighth does not hand on to the ninth).
 * **The state after a cold power-up**, as distinct from the state after programming: see :ref:`the storage element <storage>`.
 * **Timing and power**: nothing here says what ``low_power``, ``pt_power``, ``slew_rate`` or the feedback choice cost or gain; see :doc:`power` for what the options are.
 
@@ -127,7 +126,7 @@ PT1/PT2 routing group
 
 The column ``xt`` is the combinatorial function, as a pad with :fuse:`o_mux` at ``comb`` shows it. With :fuse:`xor_invert` at ``on`` it is the complement of the exclusive OR of the two inputs: so a macrocell with a plain sum (first row) has ``xt`` = ``st`` with ``on``, and ``xt`` = ¬\ ``st`` with ``off`` (second row, ``y2`` being ``VCC``). This table had no such column before, and read as if ``xt`` were the exclusive OR in every row; ``notes/xor.txt`` had the complement. The cases ``xor_sum`` and ``xor_flb`` of ``tests/bscan/`` read the pad for all 32 combinations of :fuse:`pt1_mux`, :fuse:`pt2_mux` and these four options, for every value of ``pt1``, ``pt2``, a third term of the sum and the register, on an ATF1508AS, 2026-12-22 (``tests/bscan/results.txt``): every one is as the table now has it. With ``ff_qn`` and ``on`` the storage element is a T flip-flop of the sum (case ``tff``).
 
-A macrocell's cascade output goes to the next macrocell of its logic block (``MC38`` to ``MC39``), a macrocell that hands its sum on hands on what it receives with it, and the eighth macrocell of a block does not hand on to the ninth (cases ``cascade_neighbour``, ``cascade_chain``, ``cascade_8_to_9``; on an ATF1508AS, 2026-12-22 (``tests/bscan/results.txt``)).
+A macrocell's cascade output goes to the next macrocell of its logic block (``MC38`` to ``MC39``), a macrocell that hands its sum on hands on what it receives with it, and the eighth macrocell of a block does not hand on to the ninth; the last macrocell of a block hands on neither to the first of the next block nor to the first of its own (``MC16`` to ``MC17`` and to ``MC1``: cases ``cascade_16_to_next_block``, ``cascade_16_to_first``, 2026-12-23). So a logic block has two chains, of its first eight and its last eight macrocells, and the first of each receives nothing (cases ``cascade_neighbour``, ``cascade_chain``, ``cascade_8_to_9``; on an ATF1508AS, 2026-12-22 (``tests/bscan/results.txt``)).
 
 .. [1] Options :fuse:`xor_a_mux` and :fuse:`cas_mux` share a fuse.
 .. [2] Options :fuse:`xor_invert` and :fuse:`reset` share a fuse.
@@ -201,12 +200,15 @@ PT5 routing group
    ``sum``   ``as`` [3]_ ``VCC_pt5``          ``pt5`` ``GND`` ``VCC``
    ``sum``   ``oe`` [5]_ ``VCC_pt5``          ``pt5`` ``GND`` ``GND``
    ``as_oe`` ``oe``      ``VCC_pt5``          ``GND`` ``GND`` ``pt5``
+   ``as_oe`` ``oe`` [6]_ ``GND``              ``GND`` ``GND`` ``GND``
+   ``as_oe`` ``oe`` [6]_ ``GOE1``..\ ``GOE6`` ``GND`` ``GND`` ``GOE1``..\ ``GOE6``
    ``as_oe`` ``as``      ``GND``              ``GND`` ``pt5`` ``GND``
    ``as_oe`` ``as``      ``GOE1``..\ ``GOE6`` ``GND`` ``pt5`` ``GOE1``..\ ``GOE6``
    ``as_oe`` ``as``      ``VCC_pt5``          ``GND`` ``pt5`` ``VCC``
    ========= =========== ==================== ======= ======= ==================
 
 .. [3] Although ``PT5`` is not routed to to either ``FF.AS`` or ``IO.EN`` in this configuration, :fuse:`pt5_func` must be set to ``as``.
+.. [6] ``PT5`` goes nowhere in these two configurations: it does not enable the output, set the storage element, or enter the sum (the cases ``pt5_oe_*``, with ``GOE1`` for the global networks, on an ATF1508AS, 2026-12-23). The fitter leaves a macrocell it does not use for an output in the first of them.
 .. [5] With :fuse:`pt5_func` at ``oe`` the output is never enabled, whatever ``PT5`` is (case ``oe_pt5_in_sum_func_oe``; with ``as`` it always is: case ``oe_pt5_in_sum``; on an ATF1508AS, 2026-12-22 (``tests/bscan/results.txt``)).
 
 .. _d_mux:
@@ -236,7 +238,7 @@ D/Q routing group
 
 .. note::
 
-   With :fuse:`d_mux` at ``fast`` and :fuse:`dfast_mux` at ``pt2`` the storage element is loaded from ``PT2``, and ``PT2`` is then not an input of the sum term, even with :fuse:`pt2_mux` at ``sum`` (case ``fast_pt2_sum``; on an ATF1508AS, 2026-12-22 (``tests/bscan/results.txt``)). This page used to say that the routing of ``PT2`` through :fuse:`dfast_mux` happened regardless of the other fuses that affect ``PT2`` and so violated rule (1).
+   With :fuse:`d_mux` at ``fast`` and :fuse:`dfast_mux` at ``pt2`` the storage element is loaded from ``PT2``. What else ``PT2`` then is depends on :fuse:`pt2_mux`. At ``sum`` it is nothing else: it is not an input of the sum term (``ST.I2`` is ``GND``), and ``y2`` stays ``VCC``, as the first table has it for ``sum``: the pad of the case showed the complement of the sum of the other terms. At ``xor`` it is ``y2`` as well, as the first table has it for ``xor``: the pad showed the sum exclusive-or ``PT2`` while the storage element loaded ``PT2`` (cases ``fast_pt2_xor_term``, ``fast_pt2_xor_register``, on an ATF1508AS, 2026-12-23 (``tests/bscan/results.txt``)). That is the one configuration in which a product term has two destinations (rule (1)). For ``sum``: case ``fast_pt2_sum``; on an ATF1508AS, 2026-12-22 (``tests/bscan/results.txt``)). This page used to say that the routing of ``PT2`` through :fuse:`dfast_mux` happened regardless of the other fuses that affect ``PT2`` and so violated rule (1).
 
 The pad input of a macrocell whose output is not enabled is the level on the pin, not the storage element (case ``disabled_output``). An output with :fuse:`output_driver` at ``open_drain`` drives its pin for a 0 and not for a 1 (case ``open_collector``).
 
@@ -273,7 +275,8 @@ FF/latch configuration
 What the cases of ``tests/bscan/`` read on an ATF1508AS, 2026-12-22 (``tests/bscan/results.txt``):
 
 * A flip-flop loads on the rising edge of its clock, and a latch is transparent while its enable (the clock input) is 1 (cases ``ff_edge``, ``latch_level``).
-* With the clock enable at 0 a flip-flop keeps its state (case ``clock_enable``).
+* With the clock enable at 0 a flip-flop keeps its state (case ``clock_enable``), and so does a latch, which is then closed while its clock is 1 (case ``latch_clock_enable``, 2026-12-23).
+* With a clock that is constantly 1 (:fuse:`pt4_mux` at ``sum`` and :fuse:`pt4_func` at ``clk``, the state of every macrocell that the fitter does not use) a flip-flop never loads its data: it is what the asynchronous reset and set make it. A latch is transparent then: it follows its data (cases ``clk_vcc_ff``, ``clk_vcc_latch``, 2026-12-23).
 * With the asynchronous reset and set both active, the storage element is 0: the reset wins (case ``reset_and_set``).
 * After in-system programming a storage element is 0, for both values of the fuse that :fuse:`reset` shares with :fuse:`xor_invert` (case ``reset_option``): the option does not decide that state.
 
