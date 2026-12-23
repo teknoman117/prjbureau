@@ -1,6 +1,7 @@
-# The Python package `prjbureau`: the chip database (database.json, schema.json) and the utilities
-# of util/, installed as the package `prjbureau`. The database and the vendor's BSDL files are also
-# installed in PREFIX/share/prjbureau, for tools that are not written in Python.
+# The Python package `prjbureau`: the chip database (database.json, schema.json), the timing table
+# (timing.json, timing.schema.json) and the utilities of util/, installed as the package
+# `prjbureau`. The database, the timing table and the vendor's BSDL files are also installed in
+# PREFIX/share/prjbureau, for tools that are not written in Python.
 #
 #   pip install .                (or: python3 -m build, for an sdist and a wheel in dist/)
 #
@@ -33,7 +34,7 @@ prjbureau-svfinfo = "prjbureau.svfinfo:main"
 
 [tool.hatch.build.targets.sdist]
 only-include = ["pyproject.toml", "README.md", "LICENSE.txt", "util", "database.json",
-                "schema.json", "bsdl"]
+                "schema.json", "timing.json", "timing.schema.json", "bsdl"]
 exclude = ["util/test_*.py"]
 
 [tool.hatch.build.targets.wheel]
@@ -44,8 +45,12 @@ exclude = ["util/test_*.py"]
 [tool.hatch.build.targets.wheel.force-include]
 "database.json" = "prjbureau/database.json"
 "schema.json" = "prjbureau/schema.json"
+"timing.json" = "prjbureau/timing.json"
+"timing.schema.json" = "prjbureau/timing.schema.json"
 
 [tool.hatch.build.targets.wheel.shared-data]
 "database.json" = "share/prjbureau/database.json"
 "schema.json" = "share/prjbureau/schema.json"
+"timing.json" = "share/prjbureau/timing.json"
+"timing.schema.json" = "share/prjbureau/timing.schema.json"
 "bsdl" = "share/prjbureau/bsdl"
