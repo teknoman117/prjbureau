@@ -75,7 +75,7 @@ What these pages do not establish
 Nothing below is stated anywhere in this repository; each needs the experiment named.
 
 * **The state after a cold power-up**, as distinct from the state after programming: see :ref:`the storage element <storage>`.
-* **Timing and power**: nothing here says what ``low_power``, ``pt_power``, ``slew_rate`` or the feedback choice cost or gain; see :doc:`power` for what the options are.
+* **Timing and power**: nothing here was measured. What the vendor's datasheets print is in :doc:`../timing`, transcribed, with what they do not print (minimum delays, the cost of ``pt_power`` and of the feedback choice); see :doc:`power` for what the options are.
 
 Everything else that used to be in this list was put to a chip with the cases of ``tests/bscan/`` and is now stated where it belongs on this page.
 
@@ -288,8 +288,17 @@ What the cases of ``tests/bscan/`` read on an ATF1508AS, 2026-12-22 (``tests/bsc
 
 The state of the storage elements when the device starts, and how each part of it is known:
 
-* *External* (the vendor's datasheet): Atmel, "ATF1508AS / ATF1508ASL", Rev. 0784P–PLD–7/05, section "Power-up Reset": "The ATF1508AS is designed with a power-up reset, a feature critical for state machine initialization. At a point delayed slightly from VCC crossing VRST, all registers will be initialized, and the state of each output will depend on the polarity of its buffer." It names no value.
+* *External* (the vendor's datasheets, each in its section "Power-up Reset"). All six documents of the AS series say the same and name no value: "At a point delayed slightly from VCC crossing VRST, all registers will be initialized, and the state of each output will depend on the polarity of its buffer."
+
+  * Atmel, "ATF1502AS and ATF1502ASL", Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014, section 7, page 8
+  * Atmel, "ATF1504AS and ATF1504ASL", Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014, section 7, page 8
+  * Atmel, "ATF1508AS / ATF1508ASL", Rev. 0784P–PLD–7/05, page 8
+  * Atmel, "ATF1502ASV", 1615J–PLD–01/06, section 4, page 7
+  * Atmel, "ATF1504ASV / ATF1504ASVL", Rev. 1409J–PLD–6/05, page 9
+  * Atmel, "ATF1508ASV / ATF1508ASVL", Rev. 1408H–PLD–7/05, page 8
+
+  A value is named in the datasheet of an older part that is not in this database: Atmel, "ATF1500A / ATF1500AL", Rev. 0759F–6/05, page 11, "Power-up Reset": "all registers will be reset to the low state. As a result, the registered output state will always be low on power-up." That is the ATF1500A's sentence, not one about the AS series; the AS series' documents replaced it by the one above.
 * *Silicon* (case ``reset_option`` of ``tests/bscan/``, on an ATF1508AS, 2026-12-22): after in-system programming a storage element is 0, for both values of the fuse.
-* *Open*: the value after a cold power-up. A datasheet of the low-power variant is reported to say that the registers are "reset to the low state" (in a third-party copy; not checked against the manufacturer's), and the owner of this fork reads the datasheet as saying 0. A power cycle with the storage elements observed would settle it; boundary scan alone cannot do that, since the device has to be read after it has been without power.
+* *Open*: the value after a cold power-up. The owner of this fork reads the datasheets as saying 0. A power cycle with the storage elements observed would settle it; boundary scan alone cannot do that, since the device has to be read after it has been without power, and the bench of ``tests/bscan/`` has nothing that switches the chip's supply under a program's control.
 
 What else is not established about the storage element is :ref:`listed above <logic-open>`.

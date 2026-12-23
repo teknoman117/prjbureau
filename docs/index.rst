@@ -11,6 +11,7 @@ Project Bureau
    options/buffer
    options/power
    options/program
+   timing
    schema
    explore
    fitter
