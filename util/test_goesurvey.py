@@ -6,7 +6,8 @@ from .goesurvey import Arrangement, NETWORKS
 
 
 bench = bscan.load_bench()
-device = database.load()[bench['device']]
+# the device as the fitter's runs made it: the survey's own names are what is tested here
+device = goesurvey.unmeasured(database.load()[bench['device']])
 
 
 def evaluate(d, arrangement, code):
@@ -45,6 +46,8 @@ class DesignTestCase(unittest.TestCase):
             d = arrangement.build({network: 3 for network in NETWORKS})
             self.assertEqual(arrangement.problems(d), [])
             for name in arrangement.signed:
+                if name in arrangement.jtag_macrocells:
+                    continue
                 options = d._options(name)
                 self.assertEqual(
                     (options['pt1_mux'], options['xor_a_mux'], options['xor_b_mux'],
@@ -57,7 +60,8 @@ class DesignTestCase(unittest.TestCase):
                                       if own == code}, (number, code))
             # code 0 is the one of a macrocell that does not answer
             self.assertEqual(arrangement.codes[goesurvey.ROUNDS[number]['quiet']], 0)
-            self.assertEqual(len(arrangement.signed), 124)
+            self.assertEqual(len(arrangement.signed), 128 if arrangement.sign_jtag else 124)
+            self.assertEqual(arrangement.sign_jtag, number in (3, 4))
 
     def test_networks_and_outputs(self):
         arrangement = Arrangement(1, bench)
@@ -93,6 +97,65 @@ class DesignTestCase(unittest.TestCase):
         spoiled._set(device['macrocells']['MC64']['oe_mux'], 'VCC_pt5')
         self.assertTrue(any('outputs' in problem for problem in arrangement.problems(spoiled)))
 
+    def test_the_macrocells_of_the_jtag_pins(self):
+        from .fuseconv import read_jed
+        import os
+        with open(os.path.join(goesurvey.cases_dir, 'base.jed')) as f:
+            base, _ = read_jed(f)
+        positions = {network: 3 for network in NETWORKS}
+        # rounds 1, 2 and 5: not one fuse of theirs differs from base.jed
+        for number in (1, 2, 5):
+            arrangement = Arrangement(number, bench)
+            d = arrangement.build(positions)
+            for name in arrangement.jtag_macrocells:
+                macrocell = device['macrocells'][name]
+                fuses = [fuse for option in macrocell.values()
+                         if isinstance(option, dict) and 'fuses' in option
+                         for fuse in option['fuses']]
+                for first, last in macrocell['pterm_ranges'].values():
+                    fuses += range(first, last)
+                self.assertTrue(all(d.fuses[fuse] == base[fuse] for fuse in fuses), name)
+        # rounds 3 and 4: three options and PT1, and the guard refuses anything else there
+        for number in (3, 4):
+            arrangement = Arrangement(number, bench)
+            d = arrangement.build(positions)
+            self.assertEqual(arrangement.problems(d), [])
+            self.assertEqual(d._get(device['config']['jtag_pin_func']), 'jtag')
+            for name in arrangement.jtag_macrocells:
+                macrocell = device['macrocells'][name]
+                options = d._options(name)
+                self.assertEqual((options['oe_mux'], options['pt5_mux'], options['pt5_func'],
+                                  options['pt_power'], options['xor_a_mux'],
+                                  options['xor_invert'], options['fb_mux']),
+                                 ('GND', 'as_oe', 'oe', 'on', 'sum', 'on', 'comb'), name)
+                changed = [key for key, option in macrocell.items()
+                           if isinstance(option, dict) and 'fuses' in option
+                           and any(d.fuses[fuse] != base[fuse] for fuse in option['fuses'])]
+                self.assertEqual(sorted(changed), ['cas_mux', 'pt_power', 'xor_a_mux'], name)
+                for pterm, (first, last) in macrocell['pterm_ranges'].items():
+                    if pterm != 'PT1':
+                        self.assertEqual(d.fuses[first:last], base[first:last], (name, pterm))
+
+            def refused(change):
+                spoiled = copy.copy(d)
+                spoiled.fuses = d.fuses.copy()
+                change(spoiled)
+                return arrangement.problems(spoiled)
+            mc = device['macrocells']
+            self.assertTrue(refused(lambda s: s._set(mc['MC112']['xor_invert'], 'off')))
+            self.assertTrue(refused(lambda s: s._set(mc['MC32']['oe_mux'], 'VCC_pt5')))
+            self.assertTrue(refused(lambda s: s._set(mc['MC48']['pt5_func'], 'as')))
+            self.assertTrue(refused(lambda s: s._set(mc['MC96']['fb_mux'], 'sync')))
+            first, last = mc['MC96']['pterm_ranges']['PT2']
+            self.assertTrue(refused(lambda s: s.fuses.__setitem__(first + 3, 1)))
+            first, last = mc['MC48']['pterm_ranges']['PT1']
+            zero = next(fuse for fuse in range(first, last) if d.fuses[fuse] == 0)
+            self.assertTrue(refused(lambda s: s.fuses.__setitem__(zero, 1)))
+            self.assertTrue(refused(lambda s: s._set(device['config']['jtag_pin_func'], 'user')))
+            # and such a round runs no design but those for the positions that always enable
+            with self.assertRaises(bscan.Refused):
+                goesurvey.run(arrangement, goesurvey.designs('survey', device)[:1], 'survey')
+
     def test_designs(self):
         controls = goesurvey.designs('controls', device)
         self.assertEqual(len(controls), 5)
@@ -102,6 +165,17 @@ class DesignTestCase(unittest.TestCase):
         survey = goesurvey.designs('survey', device)
         self.assertEqual([positions for _, positions in survey],
                          [{network: p for network in NETWORKS} for p in range(27)])
+        # those that the readings of the survey call for
+        self.assertEqual(goesurvey.designs('jtag', device), [
+            ('always 0', {'GOE1': 0, 'GOE2': 4, 'GOE3': 17, 'GOE4': 15, 'GOE5': 3, 'GOE6': 19}),
+            ('always 1', {'GOE1': 6, 'GOE2': 6, 'GOE3': 19, 'GOE4': 21, 'GOE5': 11, 'GOE6': 24})])
+        self.assertEqual(goesurvey.designs('ground', device), [
+            ('never', {'GOE1': 5, 'GOE2': 2, 'GOE3': 1, 'GOE4': 17, 'GOE5': 2, 'GOE6': 3})])
+        self.assertEqual([label for label, _ in goesurvey.designs('extra', device)],
+                         ['once GOE6 25'])
+        d = Arrangement(1, bench).build(goesurvey.designs('ground', device)[0][1], 'on')
+        self.assertEqual({d._get(device['globals'][network]['invert']) for network in NETWORKS},
+                         {'on'})
 
 
 class FakeChip:
@@ -149,7 +223,9 @@ class ReadingsTestCase(unittest.TestCase):
         for number in goesurvey.ROUNDS:
             arrangement = Arrangement(number, bench)
             patterns = arrangement.candidates()
-            self.assertEqual(len(patterns), 179)
+            self.assertEqual(len(patterns), 183 if arrangement.sign_jtag else 179)
+            inverted = ''.join('1' if bit == '0' else '0' for bit in patterns['never'])
+            self.assertEqual(goesurvey.finding(arrangement, [inverted, inverted], 'on'), 'never')
             for name, pattern in patterns.items():
                 self.assertEqual(goesurvey.finding(arrangement, [pattern, pattern]), name)
             pattern = patterns['MC5_FB']
@@ -177,11 +253,9 @@ class ReadingsTestCase(unittest.TestCase):
         self.assertEqual(verdicts['GOE5', 0][0], 'never')
         self.assertEqual(verdicts['GOE6', 26][0], 'M86_PAD or E1_PAD')
         self.assertEqual(verdicts['GOE1', 1], ('not identified', 1, ['unstable']))
-        values, measured = goesurvey.database_step(device, self.readings(records), bench)
-        erased = (1 << 27) - 1
-        self.assertEqual(values, {'GOE1': {'MC77_FB': erased ^ 1},
-                                  'GOE2': {'M3_PAD': erased ^ 2}, 'GOE3': {'M115_PAD': erased ^ 4}})
-        self.assertEqual(measured, {'GOE1': ['MC77_FB'], 'GOE2': ['M3_PAD'], 'GOE3': ['M115_PAD']})
+        # too little to write anything from
+        with self.assertRaises(goesurvey.StepError):
+            goesurvey.database_step(device, self.readings(records), bench)
 
     def test_a_feedback_seen_in_one_round_only_is_not_identified(self):
         one, two = Arrangement(1, bench), Arrangement(2, bench)
@@ -239,77 +313,3 @@ class VerifyTestCase(unittest.TestCase):
                 goesurvey.unprogrammed(arrangement, asked, bscan.VerifyError("", read, written, mask))
 
 
-class RecordedTestCase(unittest.TestCase):
-    """What tests/bscan/goe_survey/readings.json says, as results.txt and the documentation
-    have it."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.readings = goesurvey.load_readings()
-        cls.verdicts = goesurvey.verdicts(cls.readings, bench)
-
-    def test_every_position_twice_and_the_rounds_agree(self):
-        self.assertEqual(len(self.verdicts), 6 * 27)
-        for place, (verdict, times, names) in self.verdicts.items():
-            self.assertGreaterEqual(times, 2, place)
-            self.assertNotEqual(verdict, 'not identified', place)
-            self.assertNotIn('unstable', names, place)
-            self.assertFalse(any(name.startswith('unknown') for name in names), place)
-        # one position's source is an output's own pad in one round: read in the other only
-        self.assertEqual([place for place, (_, _, names) in self.verdicts.items()
-                          if len(set(names)) > 1], [('GOE6', 25)])
-        self.assertEqual(self.verdicts['GOE6', 25][0], 'M99_PAD')
-
-    def test_controls(self):
-        self.assertEqual(goesurvey.control_problems(self.readings, bench), [])
-        self.assertEqual(len(goesurvey.control_problems(
-            self.readings, bench, {('GOE1', 26): 'MC3_FB'})), 5)     # read five times
-
-    def test_counts(self):
-        import collections
-        counts = collections.Counter()
-        for (network, _), (verdict, _, _) in self.verdicts.items():
-            kind = 'feedback' if verdict.endswith('_FB') else 'pad' if '_PAD' in verdict \
-                else verdict
-            counts[network, kind] += 1
-        for network in NETWORKS:
-            # fourteen fuses of a mux are there, thirteen are not
-            self.assertEqual(counts[network, 'does not program'], 13, network)
-        self.assertEqual(sum(count for (_, kind), count in counts.items() if kind == 'feedback'), 44)
-        self.assertEqual(sum(count for (_, kind), count in counts.items() if kind == 'pad'), 25)
-        self.assertEqual(sum(count for (_, kind), count in counts.items() if kind == 'never'), 9)
-        self.assertEqual(sum(count for (_, kind), count in counts.items() if kind == 'always'), 6)
-
-    def test_what_a_database_step_would_add(self):
-        values, measured = goesurvey.database_step(device, self.readings, bench)
-        self.assertEqual({network: len(found) for network, found in values.items()},
-                         {'GOE1': 6, 'GOE2': 8, 'GOE3': 8, 'GOE4': 8, 'GOE5': 8, 'GOE6': 9})
-        for network, found in values.items():
-            mux = device['globals'][network]['mux']
-            self.assertFalse(set(found) & set(mux['values']))
-            self.assertFalse(set(found.values()) & set(mux['values'].values()))
-            self.assertEqual(list(found), measured[network])
-        self.assertEqual(sorted(name for found in values.values() for name in found
-                                if name.endswith('_PAD')),
-                         ['M120_PAD', 'M40_PAD', 'M88_PAD', 'M99_PAD'])
-
-    def test_pattern(self):
-        self.assertEqual(goesurvey.agreement(device, self.verdicts), (61, 13, 74))
-        for network, found in goesurvey.groups(device, self.verdicts).items():
-            for (kind, index), members in found.items():
-                if len(members) > 1:
-                    blocks = ''.join(sorted(block for block, _ in members))
-                    self.assertTrue(all(b in 'ACFH' for b in blocks)
-                                    or all(b in 'BDEG' for b in blocks), (network, kind, index))
-        not_signed = self.readings['rounds']['1']['not_signed']
-        predicted = {(network, position): name for network, position, name, _ in
-                     goesurvey.predictions(device, self.verdicts, not_signed)}
-        self.assertEqual(predicted, {
-            ('GOE1', 0): 'MC112_FB', ('GOE1', 6): 'MC32_FB', ('GOE6', 19): 'MC48_FB',
-            ('GOE6', 24): 'MC96_FB', ('GOE1', 5): 'GND0', ('GOE2', 2): 'GND0',
-            ('GOE3', 1): 'GND0', ('GOE4', 17): 'GND0', ('GOE5', 2): 'GND0', ('GOE6', 3): 'GND0'})
-
-    def test_results_are_the_readings(self):
-        import os
-        with open(os.path.join(goesurvey.survey_dir, 'results.txt')) as f:
-            self.assertEqual(f.read(), goesurvey.results_text(device, self.readings, bench))

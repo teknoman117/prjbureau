@@ -10,8 +10,13 @@ select? (tests/bscan/goe_survey/README.txt has the method, the controls and what
                                                     those of positions P)
     python3 -m util.goesurvey table [--write]       what the recorded readings say, position by
                                                     position (--write: into results.txt)
-    python3 -m util.goesurvey database              what a step of the database's build would add
-                                                    from the recorded readings (it adds nothing)
+    python3 -m util.goesurvey run ROUND --kind K    the designs that the readings of the
+                                                    survey call for: jtag (rounds 3 and 4),
+                                                    ground (with --invert on), extra (round 5)
+    python3 -m util.goesurvey database              what fuzzers/038-goe_survey adds to the
+                                                    database from the recorded readings
+    python3 -m util.goesurvey evidence              ask the vendor's fitter whether it uses the
+                                                    macrocells of the JTAG pins (needs it)
 
 The designs set fuses that the database does not name, so none of this is part of the session of
 util.bscancase. The readings are kept in tests/bscan/goe_survey/readings.json; everything that
@@ -20,6 +25,7 @@ util.bscancase. The readings are kept in tests/bscan/goe_survey/readings.json; e
 
 import os
 import sys
+import copy
 import json
 import argparse
 import collections
@@ -43,7 +49,21 @@ ROUNDS = {
         'quiet': 'MC32', 'reverse': False},
     2: {'code_pins': [44, 45, 46, 49, 50, 58, 61], 'probe_pins': [73, 74, 75, 63, 64, 65],
         'quiet': 'MC48', 'reverse': True},
+    # rounds 1 and 2 again, with a code for the four macrocells of the JTAG pins as well: for
+    # the positions that always enable in rounds 1 and 2 (the designs of kind `jtag` only)
+    3: {'code_pins': [41, 40, 39, 31, 30, 29, 28], 'probe_pins': [12, 11, 10, 22, 21, 20],
+        'quiet': 'MC32', 'reverse': False, 'jtag': True},
+    4: {'code_pins': [44, 45, 46, 49, 50, 58, 61], 'probe_pins': [73, 74, 75, 63, 64, 65],
+        'quiet': 'MC48', 'reverse': True, 'jtag': True},
+    # round 2 with another output where round 2 has pin 64, for a pad that only round 1 drives
+    5: {'code_pins': [44, 45, 46, 49, 50, 58, 61], 'probe_pins': [73, 74, 75, 63, 77, 65],
+        'quiet': 'MC96', 'reverse': False},
 }
+# what a round with a code for the macrocells of the JTAG pins changes in them, and nothing else:
+# their product terms get power, the XOR term takes the sum (as the vendor's fitter has them when
+# it puts logic there with the JTAG pins kept: `python3 -m util.goesurvey evidence`), and PT1 is
+# the code. Their output enable stays off.
+JTAG_OPTIONS = {'pt_power': 'on', 'xor_a_mux': 'sum', 'cas_mux': 'GND'}
 
 
 class Arrangement:
@@ -58,8 +78,12 @@ class Arrangement:
         specials = self.device['specials']
         pad_macrocell = {macrocell['pad']: name
                          for name, macrocell in self.device['macrocells'].items()}
-        # the macrocells of the JTAG pins are left exactly as the fitter left them
-        self.untouched = [pad_macrocell[specials[name]] for name in ('TDI', 'TMS', 'TCK', 'TDO')]
+        self.jtag_macrocells = [pad_macrocell[specials[name]]
+                                for name in ('TDI', 'TMS', 'TCK', 'TDO')]
+        self.sign_jtag = spec.get('jtag', False)
+        # the macrocells of the JTAG pins are left exactly as the fitter left them, but in the
+        # rounds that are there to give them a code
+        self.untouched = [] if self.sign_jtag else self.jtag_macrocells
         names = list(self.device['macrocells'])
         start = names.index(spec['quiet'])
         self.codes = {}
@@ -69,7 +93,7 @@ class Arrangement:
                 code = int(f"{code:0{BITS}b}"[::-1], 2)
             self.codes[name] = code
         assert sorted(self.codes.values()) == list(range(1 << BITS))
-        assert self.codes[spec['quiet']] == 0 and spec['quiet'] in self.untouched
+        assert self.codes[spec['quiet']] == 0 and spec['quiet'] in self.jtag_macrocells
         self.signed = {name: code for name, code in self.codes.items()
                        if name not in self.untouched}
         pinout = self.device['pins'][self.bench['package']]
@@ -123,9 +147,9 @@ class Arrangement:
         return out
 
     # -- the design --
-    def build(self, positions):
+    def build(self, positions, invert='off'):
         """The design that has every network at a position of its mux ({network: position};
-        None: every fuse at 1)."""
+        None: every fuse at 1), with the networks' polarity option at `invert`."""
         d = Design(self.bench)
         device = self.device
         signals = [d.net(pin) for pin in self.code_pins]
@@ -140,10 +164,15 @@ class Arrangement:
         for name, macrocell in device['macrocells'].items():
             if name in self.untouched:
                 continue
-            options = {'xor_invert': 'on'}      # the feedback is the sum, not its complement
-            if 'oe_mux' in macrocell:
-                options['oe_mux'] = probe_of.get(name, 'GND')
-            d.macrocell(name, **options)
+            if name in self.jtag_macrocells:
+                # not the fitter's output macrocell: only what JTAG_OPTIONS says, and the term
+                for option_name, value in JTAG_OPTIONS.items():
+                    d._set(macrocell[option_name], value)
+            else:
+                options = {'xor_invert': 'on'}  # the feedback is the sum, not its complement
+                if 'oe_mux' in macrocell:
+                    options['oe_mux'] = probe_of.get(name, 'GND')
+                d.macrocell(name, **options)
             code = self.codes[name]
             d.term(name, 'PT1', *(('' if (code >> bit) & 1 else '!') + signal
                                   for bit, signal in enumerate(signals)))
@@ -151,7 +180,7 @@ class Arrangement:
             node = device['globals'][network]
             for n, fuse in enumerate(node['mux']['fuses']):
                 d.fuses[fuse] = 0 if n == positions.get(network) else 1
-            d._set(node['invert'], 'off')
+            d._set(node['invert'], invert)
         return d
 
     def problems(self, d):
@@ -162,14 +191,44 @@ class Arrangement:
             base, _ = read_jed(f)
         if d._get(device['config']['jtag_pin_func']) != 'jtag':
             problems.append("jtag_pin_func is not jtag")
-        for name in self.untouched:
+        def options(fuses, macrocell):
+            out = {}
+            for option_name, option in macrocell.items():
+                if isinstance(option, dict) and 'fuses' in option:
+                    number = sum(fuses[fuse] << n for n, fuse in enumerate(option['fuses']))
+                    out[option_name] = next((value_name for value_name, value
+                                             in option['values'].items() if value == number), None)
+            return out
+
+        for name in self.jtag_macrocells:
             macrocell = device['macrocells'][name]
-            fuses = [fuse for option in macrocell.values()
-                     if isinstance(option, dict) and 'fuses' in option for fuse in option['fuses']]
-            for first, last in macrocell['pterm_ranges'].values():
-                fuses += range(first, last)
-            if any(d.fuses[fuse] != base[fuse] for fuse in fuses):
-                problems.append(f"{name}, the macrocell of a JTAG pin, is not as in base.jed")
+            was, now = options(base, macrocell), options(d.fuses, macrocell)
+            terms = {pterm: (list(base[first:last]), list(d.fuses[first:last]))
+                     for pterm, (first, last) in macrocell['pterm_ranges'].items()}
+            if not self.sign_jtag:
+                if now != was or any(a != b for a, b in terms.values()):
+                    problems.append(f"{name}, the macrocell of a JTAG pin, is not as in base.jed")
+                continue
+            # a round that gives these macrocells a code: exactly JTAG_OPTIONS and PT1, no more
+            if now != {**was, **JTAG_OPTIONS}:
+                changed = {key: now[key] for key in now if now[key] != was[key]}
+                problems.append(f"{name}, the macrocell of a JTAG pin: options changed to "
+                                f"{changed}, not to {JTAG_OPTIONS}")
+            if now['oe_mux'] != 'GND' or (now['pt5_mux'], now['pt5_func']) != ('as_oe', 'oe'):
+                problems.append(f"{name}, the macrocell of a JTAG pin, could enable its output")
+            if any(a != b for pterm, (a, b) in terms.items() if pterm != 'PT1'):
+                problems.append(f"{name}, the macrocell of a JTAG pin: a term but PT1 changed")
+            block_name = macrocell['block']
+            block = device['blocks'][block_name]
+            code, expected = self.codes[name], set()
+            for bit, pin in enumerate(self.code_pins):
+                signal = d.net(pin)
+                switch = d.switches[block_name][signal]
+                if d._get(device['switches'][switch]['mux']) != signal:
+                    problems.append(f"block {block_name}: {switch} does not carry {signal}")
+                expected.add(block['pterm_points'][f"{switch}_{'P' if (code >> bit) & 1 else 'N'}"])
+            if {n for n, bit in enumerate(terms['PT1'][1]) if bit == 0} != expected:
+                problems.append(f"{name}, the macrocell of a JTAG pin: PT1 is not its code")
         enabled = {name: d._get(macrocell['oe_mux'])
                    for name, macrocell in device['macrocells'].items()
                    if 'oe_mux' in macrocell and d._get(macrocell['oe_mux']) != 'GND'}
@@ -201,38 +260,89 @@ def matching(choice):
 # ---- the designs ----
 
 def named_positions(device):
-    """{network: [(position, name)]}: what the database names, by position."""
+    """{network: [(position, name)]}: what the fitter's runs name, by position: the values of
+    the database but those that its `measured` node says are from this survey."""
     out = {}
+    measured = device.get('measured', {}).get('globals', {})
     for network in NETWORKS:
         mux = device['globals'][network]['mux']
         erased = (1 << len(mux['fuses'])) - 1
+        ours = measured.get(network, {}).get('mux', {})
         out[network] = sorted(((erased ^ value).bit_length() - 1, name)
-                              for name, value in mux['values'].items() if value != erased)
+                              for name, value in mux['values'].items()
+                              if value != erased and name not in ours)
     return out
 
 
-def designs(kind, device):
-    """[(label, {network: position})]: 'controls', the positions that the database names, five
-    designs (a network that has no k-th name is left with every fuse at 1); 'survey', every
-    position, the same one on all six networks, 27 designs."""
+def designs(kind, device, readings=None):
+    """[(label, {network: position})]:
+
+    'controls'  the positions that the fitter's names are at, five designs (a network that has
+                no k-th name is left with every fuse at 1);
+    'survey'    every position, the same one on all six networks, 27 designs;
+
+    and, computed from the readings of those (`readings`):
+
+    'jtag'      the positions that always enable and have no name, the k-th of each network in
+                design k; a network that has none is at its k-th named position, as a control
+                in the same design. For the rounds that give the macrocells of the JTAG pins a
+                code.
+    'ground'    one design: every network at its one position that never enables and has no
+                name. To be read with the polarity option on as well.
+    'extra'     the positions whose source only one round could move, one design each, the
+                other networks at a named position."""
+    named = named_positions(device)
     if kind == 'controls':
-        named = named_positions(device)
         return [(f"named {k}", {network: named[network][k][0] if k < len(named[network]) else None
                                for network in NETWORKS})
                 for k in range(max(len(found) for found in named.values()))]
-    width = len(device['globals']['GOE1']['mux']['fuses'])
-    return [(f"position {p}", {network: p for network in NETWORKS}) for p in range(width)]
+    if kind == 'survey':
+        width = len(device['globals']['GOE1']['mux']['fuses'])
+        return [(f"position {p}", {network: p for network in NETWORKS}) for p in range(width)]
+    found = verdicts(readings if readings is not None else load_readings(), surveys_only=True)
+    # a control in such a design: a named position whose source the bench can move
+    fixed = {f"{device['specials'][name]}_PAD" for name in ('TDI', 'TMS', 'TCK', 'TDO')}
+    bench = bscan.load_bench()
+    fixed |= {f"{pad}_PAD" for pad, pin in device['pins'][bench['package']].items()
+              if pin in bench['do_not_drive']}
+    movable = {network: [position for position, name in named[network] if name not in fixed]
+               for network in NETWORKS}
+    control = lambda network, k: movable[network][k % len(movable[network])]
+    if kind == 'jtag':
+        always = {network: [position for (net, position), (verdict, _, _) in found.items()
+                            if net == network and verdict == 'always'
+                            and position not in dict(named[network])]
+                  for network in NETWORKS}
+        return [(f"always {k}", {network: always[network][k] if k < len(always[network])
+                                else control(network, k) for network in NETWORKS})
+                for k in range(max(len(places) for places in always.values()))]
+    if kind == 'ground':
+        never = {network: [position for (net, position), (verdict, _, _) in found.items()
+                           if net == network and verdict == 'never'
+                           and position not in dict(named[network])]
+                 for network in NETWORKS}
+        assert all(len(places) == 1 for places in never.values()), never
+        return [("never", {network: never[network][0] for network in NETWORKS})]
+    if kind == 'extra':
+        once = [(network, position) for (network, position), (verdict, _, names) in found.items()
+                if '_PAD' in verdict and ' or ' not in verdict
+                and sum(name == verdict for name in names) == 1]
+        return [(f"once {network} {position}",
+                 {net: position if net == network else control(net, 2) for net in NETWORKS})
+                for network, position in once]
+    raise ValueError(kind)
 
 
-def save(arrangement, label, positions):
+def save(arrangement, label, positions, invert='off'):
     """Build a design and write it where util.bscan's guard lets a fuse map be programmed from;
     its path. Refuses a design that is not what the method says."""
-    d = arrangement.build(positions)
+    d = arrangement.build(positions, invert)
     problems = arrangement.problems(d)
     if problems:
         raise bscan.Refused(f"round {arrangement.number}, {label}: {'; '.join(problems)}")
     os.makedirs(work_dir, exist_ok=True)
-    path = os.path.join(work_dir, f"round{arrangement.number}-{label.replace(' ', '')}.jed")
+    path = os.path.join(work_dir, f"round{arrangement.number}-{label.replace(' ', '')}"
+                                  f"{'-inverted' if invert == 'on' else ''}.jed")
     d.save(path)
     bscan.checked_fuse_map(path, arrangement.bench)
     return path
@@ -247,11 +357,16 @@ def measure(chip, arrangement):
             for network, pin in arrangement.probes.items()}
 
 
-def run(arrangement, chosen, kind, out=print):
+def run(arrangement, chosen, kind, invert='off', out=print):
     """Program each design and read it twice; the records, which are also added to the file of
-    readings. At the end the chip holds tests/bscan/base.jed."""
+    readings. At the end the chip holds tests/bscan/base.jed. A programming that does not
+    verify is gone on from only if the fuses that differ are mux fuses of the survey that read
+    back 1, and never in a round that changes the macrocells of the JTAG pins: there it ends
+    the run."""
+    if arrangement.sign_jtag and kind != 'jtag':
+        raise bscan.Refused(f"round {arrangement.number} is for the designs of kind jtag only")
     records = []
-    paths = [(label, positions, save(arrangement, label, positions))
+    paths = [(label, positions, save(arrangement, label, positions, invert))
              for label, positions in chosen]
     openocd, chip = bscan.connect(arrangement.bench)
     try:
@@ -261,7 +376,9 @@ def run(arrangement, chosen, kind, out=print):
             option = arrangement.device['config']['jtag_pin_func']
             value = sum(fuses[fuse] << n for n, fuse in enumerate(option['fuses']))
             name = next(n for n, v in option['values'].items() if v == value)
-            out(f"round {arrangement.number}, {label}: jtag_pin_func = {name}", flush=True)
+            out(f"round {arrangement.number}, {label}"
+                f"{', polarity on' if invert == 'on' else ''}: jtag_pin_func = {name}",
+                flush=True)
             if name != 'jtag':
                 raise bscan.Refused(path)
             chip.release()
@@ -269,6 +386,8 @@ def run(arrangement, chosen, kind, out=print):
             try:
                 bscan.program(openocd, path, arrangement.bench)
             except bscan.VerifyError as error:
+                if arrangement.sign_jtag:
+                    raise
                 # fuses that read back 1 where 0 was written: leave those networks' mux alone
                 # (every fuse at 1) and go on with the others
                 refused = unprogrammed(arrangement, positions, error)
@@ -276,7 +395,7 @@ def run(arrangement, chosen, kind, out=print):
                     f"{error.want & 0x3f:06b}): {', '.join(refused)}", flush=True)
                 positions = {network: None if network in refused else position
                              for network, position in positions.items()}
-                path = save(arrangement, label + ' again', positions)
+                path = save(arrangement, label + ' again', positions, invert)
                 bscan.checked_fuse_map(path, arrangement.bench)
                 bscan.program(openocd, path, arrangement.bench)
             passes = [measure(chip, arrangement) for _ in range(2)]
@@ -285,11 +404,13 @@ def run(arrangement, chosen, kind, out=print):
                       'positions': positions, 'passes': passes}
             if refused:
                 record['does_not_program'] = refused
+            if invert != 'off':
+                record['invert'] = invert
             records.append(record)
             append(arrangement, record)
             for network in NETWORKS:
                 out(f"    {network} position {positions[network]}: "
-                    f"{finding(arrangement, [p[network] for p in passes])}", flush=True)
+                    f"{finding(arrangement, [p[network] for p in passes], invert)}", flush=True)
     finally:
         try:
             chip.release()
@@ -348,14 +469,19 @@ def append(arrangement, record):
     os.rename(readings_path + '.new', readings_path)
 
 
-def finding(arrangement, passes):
+def finding(arrangement, passes, invert='off'):
     """What a position selects, from the enable in every state, read twice: the name of the one
     source that would read so ('MC5_FB', 'M24_PAD', 'M83_PAD or R_PAD', 'never', 'always');
     'unstable' if the two readings differ; 'unknown' if nothing that the stimulus moves reads
-    so."""
+    so. With the polarity option on the enable is the complement of the source: 'never' is
+    then a source that is constantly 0, with which the output is always enabled."""
     if len(set(passes)) != 1:
         return 'unstable'
-    matches = [name for name, pattern in arrangement.candidates().items() if pattern == passes[0]]
+    pattern_read = passes[0]
+    if invert == 'on':
+        pattern_read = ''.join('1' if bit == '0' else '0' for bit in pattern_read)
+    matches = [name for name, pattern in arrangement.candidates().items()
+               if pattern == pattern_read]
     assert len(matches) <= 1
     return matches[0] if matches else 'unknown'
 
@@ -367,52 +493,68 @@ def describe(arrangement, pattern):
     return f"1 in {len(on)} of {len(labels)} states" + (f": {', '.join(on)}" if len(on) <= 12 else "")
 
 
-def findings(readings, bench=None):
-    """{(network, position): [(round, kind, label, finding)]} from the recorded readings."""
-    arrangements = {}
+_arrangements = {}
+
+
+def arrangement_of(readings, number, bench=None):
+    """The Arrangement of a round of the readings, which has to be the one they were read with."""
+    key = (number, id(bench))
+    if key not in _arrangements:
+        _arrangements[key] = Arrangement(number, bench)
+    arrangement = _arrangements[key]
+    kept = readings['rounds'][str(number)]
+    assert (kept['states'], kept['codes'], kept['code_pins'], kept['probe_pins'],
+            kept['not_signed']) == (arrangement.states(), arrangement.codes,
+                                    arrangement.code_pins, arrangement.probes,
+                                    arrangement.untouched), \
+           f"round {number} was read with another stimulus"
+    return arrangement
+
+
+def findings(readings, bench=None, surveys_only=False):
+    """{(network, position): [(round, kind, label, finding)]} from the recorded readings
+    (`surveys_only`: of the designs of kind controls and survey, rounds 1 and 2)."""
     out = collections.defaultdict(list)
     for record in readings['records']:
         number = record['round']
-        if number not in arrangements:
-            arrangements[number] = arrangement = Arrangement(number, bench)
-            kept = readings['rounds'][str(number)]
-            # the readings are of the stimulus that this module has now
-            assert (kept['states'], kept['codes'], kept['code_pins'], kept['probe_pins']) == \
-                   (arrangement.states(), arrangement.codes, arrangement.code_pins,
-                    arrangement.probes), f"round {number} was read with another stimulus"
-        arrangement = arrangements[number]
+        if surveys_only and record['kind'] not in ('controls', 'survey'):
+            continue
+        arrangement = arrangement_of(readings, number, bench)
+        invert = record.get('invert', 'off')
+        label = record['label'] + (', polarity on' if invert == 'on' else '')
         for network, position in record.get('does_not_program', {}).items():
-            out[network, position].append((number, record['kind'], record['label'],
-                                           'does not program'))
+            out[network, position].append((number, record['kind'], label, 'does not program'))
         for network, position in record['positions'].items():
             if position is None:
                 continue
             passes = [p[network] for p in record['passes']]
-            found = finding(arrangement, passes)
+            found = finding(arrangement, passes, invert)
             if found == 'unknown':
                 found += f" ({describe(arrangement, passes[0])})"
-            out[network, position].append((number, record['kind'], record['label'], found))
+            out[network, position].append((number, record['kind'], label, found))
     return out
 
 
-def verdicts(readings, bench=None):
+def verdicts(readings, bench=None, surveys_only=False):
     """{(network, position): (verdict, times read, [findings])}. The verdict is a source's name
-    if at least one reading names it and every other reading of the position is one that could
-    not have seen it (the source is a pad that the round did not drive: 'never', 'always' or
-    'unknown' there); 'never', 'always' or 'does not program' (the fuse read back 1 where 0 was
-    written) if every reading says so; else 'not identified'."""
+    if at least one reading names it and every reading of the position is what that source
+    gives in its round: its name where the round moves it, and 'never', 'always' or 'unknown'
+    where the round cannot (a pad that the round does not drive, the feedback of a macrocell
+    that the round gives no code). 'never', 'always' or 'does not program' (the fuse read back
+    1 where 0 was written) if every reading says so; else 'not identified'."""
     out = {}
-    for key, found in sorted(findings(readings, bench).items(),
+    for key, found in sorted(findings(readings, bench, surveys_only).items(),
                              key=lambda item: (item[0][0], item[0][1])):
         names = [f for _, _, _, f in found]
         sources = {f for f in names if f.endswith('_FB') or '_PAD' in f}
-        blind = [f for f in names if f not in sources]
         if len(sources) == 1:
             source = next(iter(sources))
-            seen_everywhere = not blind
-            pad_blind = '_PAD' in source and all(
-                f in ('never', 'always') or f.startswith('unknown') for f in blind)
-            verdict = source if seen_everywhere or pad_blind else 'not identified'
+            verdict = source
+            for number, _, _, got in found:
+                moved = source in arrangement_of(readings, number, bench).candidates()
+                if got != source and (moved or not (got in ('never', 'always')
+                                                    or got.startswith('unknown'))):
+                    verdict = 'not identified'
         elif not sources and len(set(names)) == 1 and names[0] in ('never', 'always',
                                                                    'does not program'):
             verdict = names[0]
@@ -422,18 +564,18 @@ def verdicts(readings, bench=None):
     return out
 
 
-def control_problems(readings, bench=None, expect=None):
+def control_problems(readings, bench=None, expect=None, device=None):
     """What the readings of the named positions have that the database does not: a list, empty
     if every name that the bench can move was found, and no other."""
     bench = bench or bscan.load_bench()
-    device = database.load()[bench['device']]
+    device = device or database.load()[bench['device']]
     problems = []
     found = findings(readings, bench)
     for network, named in named_positions(device).items():
         for position, name in named:
             expected = (expect or {}).get((network, position), name)
             for number, kind, label, got in found.get((network, position), []):
-                arrangement = Arrangement(number, bench)
+                arrangement = arrangement_of(readings, number, bench)
                 movable = expected in arrangement.candidates() or any(
                     expected in candidate.split(' or ') for candidate in arrangement.candidates())
                 if movable and expected not in got.split(' or '):
@@ -447,25 +589,160 @@ def control_problems(readings, bench=None, expect=None):
     return problems
 
 
+# ---- the step of the database's build (fuzzers/038-goe_survey) ----
+
+SURVEY = 'tests/bscan/goe_survey'
+
+
+class StepError(Exception):
+    """The readings are not fit to be written into the database."""
+
+
+def unmeasured(device):
+    """A copy of a device without what `database_step` adds: the database as the fitter's runs
+    (and the layout rule) made it."""
+    device = copy.deepcopy(device)
+    measured = device.pop('measured', {})
+    for network, node in measured.get('globals', {}).items():
+        for name in node['mux']:
+            del device['globals'][network]['mux']['values'][name]
+    return device
+
+
 def database_step(device, readings, bench=None):
-    """What a step of the database's build would add from the readings: ({network: {name:
-    value}}, the names by network for a node that says they were measured on a chip). Only a
-    position whose verdict is one feedback or one pad, and that has no name yet, gets one; a
-    name that a mux has already is refused."""
-    values, measured = {}, {}
-    for (network, position), (verdict, times, _) in verdicts(readings, bench).items():
+    """What the readings add to a device: {'values': {network: {name: value}}, the mux values
+    that the chip showed and the fitter's runs did not; 'absent': the fuses that do not
+    program}. Computed from the readings alone; StepError unless
+
+      * the controls hold: every position that the fitter's runs name and that the bench can
+        move was found as named, in every reading of it;
+      * every position of every mux was read in rounds 1 and 2, and no position's readings
+        contradict each other;
+      * a feedback that is added was named by two rounds or more, with different codes; a pad
+        by one round at least, every other reading of it being of a round that cannot move
+        that pad;
+      * no name is added to a mux that has it, or added twice, and no position gets a second
+        name;
+      * a fuse that is listed as absent read back 1 where 0 was written in every reading of it,
+        two at least.
+
+    What is not added: a position that only never or always enables. `GND0` is added for a
+    network's one such position that never enables only when readings with the polarity
+    option on (the output then always enabled) are there from two rounds; a feedback of a
+    macrocell of a JTAG pin only when the rounds that give those macrocells a code have named
+    it. Neither is predicted into the database."""
+    device = unmeasured(device)
+
+    def require(condition, message):
+        if not condition:
+            raise StepError(message)
+
+    problems = control_problems(readings, bench, device=device)
+    require(not problems, f"the controls do not hold: {problems[:3]}")
+    found = findings(readings, bench)
+    verdicts_ = verdicts(readings, bench)
+    named = named_positions(device)
+    values, absent = {}, []
+    for network in NETWORKS:
         mux = device['globals'][network]['mux']
         erased = (1 << len(mux['fuses'])) - 1
-        value = erased ^ (1 << position)
-        if value in mux['values'].values():
-            continue
-        if not (verdict.endswith('_FB') or verdict.endswith('_PAD')) or ' or ' in verdict:
-            continue
-        assert verdict not in mux['values'], f"{network} has {verdict} at another position"
-        assert verdict not in values.get(network, {}), f"{network}: {verdict} twice"
-        values.setdefault(network, {})[verdict] = value
-        measured.setdefault(network, []).append(verdict)
-    return values, measured
+        added = {}
+        for position in range(len(mux['fuses'])):
+            require((network, position) in verdicts_, f"{network} {position} was not read")
+            verdict, times, names = verdicts_[network, position]
+            rounds = {number: got for number, kind, _, got in found[network, position]}
+            require({1, 2} <= set(rounds), f"{network} {position} was not read in rounds 1 and 2")
+            require(verdict != 'not identified',
+                    f"{network} {position}: its readings contradict each other: {names}")
+            name = None
+            if verdict == 'does not program':
+                require(position not in dict(named[network]),
+                        f"{network} {position} is named and does not program")
+                absent.append(mux['fuses'][position])
+            elif position in dict(named[network]):
+                continue
+            elif verdict.endswith('_FB') or (verdict.endswith('_PAD') and ' or ' not in verdict):
+                naming = {number for number, _, _, got in found[network, position]
+                          if got == verdict}
+                if verdict.endswith('_FB') and len(naming) < 2:
+                    continue
+                name = verdict
+            elif verdict == 'never':
+                inverted = {number for number, _, label, got in found[network, position]
+                            if label.endswith('polarity on') and got == 'never'}
+                alone = [p for p in range(len(mux['fuses']))
+                         if verdicts_[network, p][0] == 'never' and p not in dict(named[network])]
+                if len(inverted) >= 2 and alone == [position]:
+                    name = 'GND0'
+            if name is not None:
+                require(name not in mux['values'] and name not in added,
+                        f"{network} would have {name} twice")
+                value = erased ^ (1 << position)
+                require(value not in mux['values'].values(),
+                        f"{network} {position} has a name already")
+                added[name] = value
+        if added:
+            values[network] = added
+    return {'values': values, 'absent': sorted(absent)}
+
+
+def apply_step(device, added):
+    """Write what `database_step` returned into a device, with the node that marks it."""
+    for network, names in added['values'].items():
+        device['globals'][network]['mux']['values'].update(names)
+    device.pop('measured', None)
+    device['measured'] = {
+        'globals': {network: {'mux': {name: SURVEY for name in names}}
+                    for network, names in added['values'].items()},
+        'absent': {SURVEY: added['absent']},
+    }
+
+
+def fitter_evidence(out=print):
+    """Ask the vendor's fitter (it has to be there: docs/fitter.rst) whether it puts logic into
+    the macrocell of a JTAG pin while the JTAG pins are kept: a flip-flop placed there by its
+    node number, for each of the four; and 126 buried flip-flops that it places itself, two
+    more than there are other macrocells. Prints what it made of those macrocells."""
+    import subprocess
+    from . import toolchain
+    bench = bscan.load_bench()
+    device = database.load()[bench['device']]
+    target = f"{bench['device']}-{bench['package']}"
+    pinout = device['pins'][bench['package']]
+    names = list(device['macrocells'])
+    arrangement = Arrangement(1, bench)
+
+    def value(fuses, option):
+        number = sum(fuses[fuse] << n for n, fuse in enumerate(option['fuses']))
+        return next((name for name, v in option['values'].items() if v == number), None)
+
+    def look(fuses, what):
+        out(f"{what}: jtag_pin_func = {value(fuses, device['config']['jtag_pin_func'])}")
+        for name in arrangement.jtag_macrocells:
+            macrocell = device['macrocells'][name]
+            terms = [pterm for pterm, (first, last) in macrocell['pterm_ranges'].items()
+                     if fuses[first:last].any()]
+            options = {key: value(fuses, macrocell[key]) for key in
+                       ('pt_power', 'xor_a_mux', 'xor_invert', 'oe_mux', 'pt5_mux', 'pt5_func',
+                        'fb_mux')}
+            out(f"    {name}: terms in use {terms}; {options}")
+
+    def fit(nodes, label):
+        outputs = ' '.join(f"{node.split('+')[0]}.REG {node.split('+')[0]}.C" for node in nodes)
+        text = (f"#$ PINS 2 CLK1+:{pinout['C1']} A+:{arrangement.code_pins[0]}\n"
+                f"#$ NODES {len(nodes)} {' '.join(nodes)}\n"
+                f".i 2\n.o {2 * len(nodes)}\n.type f\n.ilb CLK1 A\n.ob {outputs}\n"
+                f".phase {'1' * 2 * len(nodes)}\n.p 2\n"
+                f"-1 {'10' * len(nodes)}\n1- {'01' * len(nodes)}\n.e\n")
+        try:
+            look(toolchain.run(text, None, target, strategy={'JTAG': 'on'}, format='tt'), label)
+        except (toolchain.FitterError, subprocess.CalledProcessError) as error:
+            out(f"{label}: the fitter refused ({error!r})")
+
+    for name in arrangement.jtag_macrocells:
+        node = 601 + names.index(name)
+        fit([f"ff+:{node}"], f"a flip-flop at node {node} ({name}), JTAG kept")
+    fit([f"n{index}+" for index in range(126)], "126 buried flip-flops, JTAG kept")
 
 
 # ---- what the survey found, as a whole ----
@@ -675,10 +952,11 @@ def results_text(device, readings, bench=None):
     for network, position, name, why in predictions(device, verdicts_, not_signed):
         out(f"  {network} {position:2d}  {verdicts_[network, position][0]:7s} {name:10s} ({why})")
     out("")
-    values, _ = database_step(device, readings, bench)
-    out(f"A step of the database's build would add {sum(len(v) for v in values.values())} "
-        f"values from these readings (python3 -m util.goesurvey database);")
-    out("nothing has been added.")
+    added = database_step(device, readings, bench)
+    out(f"From these readings the step of the database's build (fuzzers/038-goe_survey) names "
+        f"{sum(len(v) for v in added['values'].values())}")
+    out(f"mux values and lists {len(added['absent'])} fuses that do not program "
+        f"(python3 -m util.goesurvey database).")
     return "\n".join(lines) + "\n"
 
 
@@ -711,9 +989,14 @@ def rst_table(device, readings, bench=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=('check', 'controls', 'run', 'table', 'database'))
+    parser.add_argument('command', choices=('check', 'controls', 'run', 'table', 'database',
+                                            'evidence'))
     parser.add_argument('arguments', nargs='*')
     parser.add_argument('--round', type=int, default=1, help="the round of `controls`")
+    parser.add_argument('--kind', default='survey', choices=('survey', 'jtag', 'ground', 'extra'),
+                        help="for `run`: which designs (default: the 27 of the survey)")
+    parser.add_argument('--invert', default='off', choices=('off', 'on'),
+                        help="for `run`: the networks' polarity option")
     parser.add_argument('--expect', action='append', default=[], metavar='NETWORK:POSITION=NAME',
                         help="for `controls`: expect this instead of the database's name (to see "
                              "the controls FAIL)")
@@ -723,18 +1006,25 @@ def main():
                         help="for `table`: the table of the documentation instead")
     args = parser.parse_args()
     bench = bscan.load_bench()
-    device = database.load()[bench['device']]
+    # the survey's own names out of the way: the fitter's names are the controls
+    device = unmeasured(database.load()[bench['device']])
 
     if args.command == 'check':
         for number in ROUNDS:
             arrangement = Arrangement(number, bench)
-            for kind in ('controls', 'survey'):
+            kinds = ('jtag',) if arrangement.sign_jtag else ('controls', 'survey', 'ground',
+                                                             'extra')
+            count = 0
+            for kind in kinds:
                 for label, positions in designs(kind, device):
-                    save(arrangement, label, positions)
-            print(f"round {number}: {len(designs('controls', device))} + "
-                  f"{len(designs('survey', device))} designs build and may be programmed; "
-                  f"{len(arrangement.states())} states, {len(arrangement.candidates())} sources "
-                  f"told apart")
+                    for invert in ('off', 'on') if kind == 'ground' else ('off',):
+                        save(arrangement, label, positions, invert)
+                        count += 1
+            print(f"round {number}: {count} designs ({', '.join(kinds)}) build and may be "
+                  f"programmed; {len(arrangement.states())} states, "
+                  f"{len(arrangement.candidates())} sources told apart")
+    elif args.command == 'evidence':
+        fitter_evidence()
     elif args.command == 'controls':
         arrangement = Arrangement(args.round, bench)
         chosen = designs('controls', device)
@@ -758,10 +1048,10 @@ def main():
         raise SystemExit(1 if problems else 0)
     elif args.command == 'run':
         arrangement = Arrangement(int(args.arguments[0]), bench)
-        chosen = designs('survey', device)
+        chosen = designs(args.kind, device)
         if args.arguments[1:]:
             chosen = [chosen[int(p)] for p in args.arguments[1:]]
-        run(arrangement, chosen, 'survey')
+        run(arrangement, chosen, args.kind, args.invert)
     elif args.command == 'table':
         text = rst_table(device, load_readings(), bench) if args.rst else \
             results_text(device, load_readings(), bench)
@@ -771,12 +1061,13 @@ def main():
         else:
             sys.stdout.write(text)
     elif args.command == 'database':
-        values, measured = database_step(device, load_readings(), bench)
+        added = database_step(device, load_readings(), bench)
         for network in NETWORKS:
-            print(f"{network}: {len(values.get(network, {}))} values: "
-                  f"{', '.join(values.get(network, {}))}")
-        print(f"{sum(len(found) for found in values.values())} values in all; nothing was written")
-
+            names = added['values'].get(network, {})
+            print(f"{network}: {len(names)} values: {', '.join(names)}")
+        print(f"{sum(len(names) for names in added['values'].values())} values and "
+              f"{len(added['absent'])} fuses that do not program; fuzzers/038-goe_survey writes "
+              f"them")
 
 if __name__ == '__main__':
     main()

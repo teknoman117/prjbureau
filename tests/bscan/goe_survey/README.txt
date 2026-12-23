@@ -125,3 +125,70 @@ Not much can be predicted, and nothing position by position.
 What the chip read is in results.txt, written after the runs; the readings
 themselves are in readings.json, and python3 -m util.goesurvey table computes
 the table from them.
+
+
+After the survey: three kinds of design that its readings call for
+-------------------------------------------------------------------
+
+Added on 2026-12-23, after rounds 1 and 2 had been read. The designs are
+computed from the readings of those rounds (python3 -m util.goesurvey check
+builds them). NONE OF THEM HAS BEEN RUN: the bench was taken down before.
+
+jtag (rounds 3 and 4). Two positions of GOE1 and two of GOE6 always enable.
+The pattern of the other sources says that they are the feedbacks of the four
+macrocells of the JTAG pins, which rounds 1 and 2 leave untouched. Rounds 3
+and 4 are rounds 1 and 2 with a code for those four macrocells as well, for
+two designs each: the k-th such position of GOE1 and of GOE6, the other four
+networks at a position that the database names, as a control inside the
+design. What changes in a macrocell of a JTAG pin, and nothing else:
+
+    pt_power    off -> on            its product terms get power
+    xor_a_mux   VCC_pt2 -> sum       (the fuse of cas_mux: sum -> GND)
+    PT1                              the macrocell's code
+
+Its output enable stays off (oe_mux GND, and PT5 as the fitter leaves it for a
+macrocell that is no output: it goes nowhere), xor_invert is on already, and
+jtag_pin_func is not touched. The survey's guard refuses a design of these
+rounds in which those macrocells differ from ../base.jed in anything else, and
+such a round runs no other kind of design; a programming that does not verify
+ends the run there (no second try).
+
+  Why this is taken to be safe: the vendor's fitter does it. Asked on
+  2026-12-23 with the JTAG pins kept (python3 -m util.goesurvey evidence, which
+  needs the fitter): it places a flip-flop in the macrocell of TDI, of TMS, of
+  TCK and of TDO when given the node number, and it uses all four by itself
+  for 126 buried flip-flops (there are 124 other macrocells). In every one of
+  those fits jtag_pin_func stays jtag, the macrocell's oe_mux is GND with PT5
+  as above, and it has pt_power on, xor_a_mux sum and xor_invert on: the
+  options of rounds 3 and 4. The fits that prjbureau had kept before say
+  nothing either way: of some 339,000, 26 keep the JTAG pins, and none of
+  those has logic in such a macrocell.
+
+ground (rounds 1 and 2, polarity option on). One position of each network
+never enables. One design has every network at that position; with the
+polarity option on an output that such a network enables has to be enabled
+always, if the source is constantly 0 as that of a position without a signal
+is. Read with the option off already (the survey itself).
+
+extra (round 5). The source of GOE6 position 25, M99_PAD, is the pad of an
+output in round 2, so only round 1 named it. Round 5 is round 2 with that
+output elsewhere; one design.
+
+The bench session that remains, in this order (about 20 minutes):
+
+  1. python3 -m util.bscan sample ; python3 -m util.bscan bridges
+     (read-only: the adapter, the chain, the three bridges)
+  2. python3 -m util.goesurvey run 3 --kind jtag 0
+     one design that changes the macrocells of the JTAG pins; it ends with
+     base.jed programmed and verified. Then python3 -m util.bscan sample: the
+     chain has to answer with its IDCODE. Only then:
+  3. python3 -m util.goesurvey run 3 --kind jtag 1
+     python3 -m util.goesurvey run 4 --kind jtag
+  4. python3 -m util.goesurvey run 1 --kind ground --invert on
+     python3 -m util.goesurvey run 2 --kind ground --invert on
+  5. python3 -m util.goesurvey run 5 --kind extra
+  6. python3 -m util.goesurvey table --write
+     python3 -m util.fuzz --from 038-goe_survey     (no chip: the database gets
+     what the new readings show, and nothing that they do not)
+  7. python3 -m util.bscancase session               (about 11 minutes with the
+     cases of ../goe_src1 to goe_src9, which have not run either)
