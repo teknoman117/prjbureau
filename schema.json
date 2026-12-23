@@ -383,6 +383,25 @@
           ],
           "additionalProperties": false
         },
+        "derived": {
+          "type": "object",
+          "properties": {
+            "macrocells": {
+              "type": "object",
+              "patternProperties": {
+                "^MC[0-9]+$": {
+                  "type": "array",
+                  "items": {"enum": ["d_mux", "dfast_mux", "low_power"]},
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": ["macrocells"],
+          "additionalProperties": false
+        },
         "user": {
           "type": "array",
           "items": [

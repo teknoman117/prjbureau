@@ -71684,6 +71684,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            62738
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62796
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62156
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC3": {
@@ -72873,6 +72900,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            62749
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62787
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62147
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC8": {
@@ -73557,6 +73611,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62754
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62780
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62140
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -74747,6 +74828,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            62765
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62771
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62131
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC16": {
@@ -75431,6 +75539,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62818
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62876
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62236
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -76621,6 +76756,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            62829
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62867
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62227
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC24": {
@@ -77305,6 +77467,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62834
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62860
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62220
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -78495,6 +78684,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            62845
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62851
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62211
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC32": {
@@ -79179,6 +79395,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62898
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62956
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62316
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -80369,6 +80612,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            62909
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62947
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62307
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC40": {
@@ -81053,6 +81323,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62914
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62940
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62300
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -82243,6 +82540,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            62925
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62931
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62291
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC48": {
@@ -82927,6 +83251,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62978
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63036
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62396
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -84117,6 +84468,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            62989
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63027
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62387
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC56": {
@@ -84801,6 +85179,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62994
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63020
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62380
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -85991,6 +86396,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            63005
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63011
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            62371
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC64": {
@@ -86675,6 +87107,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64898
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64956
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64316
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -87865,6 +88324,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            64909
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64947
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64307
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC72": {
@@ -88549,6 +89035,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64914
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64940
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64300
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -89739,6 +90252,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            64925
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64931
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64291
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC80": {
@@ -90423,6 +90963,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64818
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64876
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64236
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -91613,6 +92180,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            64829
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64867
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64227
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC88": {
@@ -92297,6 +92891,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64834
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64860
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64220
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -93487,6 +94108,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            64845
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64851
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64211
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC96": {
@@ -94171,6 +94819,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64738
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64796
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64156
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -95361,6 +96036,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            64749
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64787
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64147
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC104": {
@@ -96045,6 +96747,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64754
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64780
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64140
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -97235,6 +97964,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            64765
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64771
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64131
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC112": {
@@ -97919,6 +98675,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64658
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64716
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64076
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -99109,6 +99892,33 @@
             "GND": 0,
             "VCC": 1
           }
+        },
+        "d_mux": {
+          "fuses": [
+            64669
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64707
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64067
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
+          }
         }
       },
       "MC120": {
@@ -99793,6 +100603,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64674
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64700
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64060
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -100982,6 +101819,33 @@
           "values": {
             "GND": 0,
             "VCC": 1
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64685
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64691
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
+        },
+        "low_power": {
+          "fuses": [
+            64051
+          ],
+          "values": {
+            "off": 0,
+            "on": 1
           }
         }
       },
@@ -124313,6 +125177,170 @@
             ]
           ]
         }
+      }
+    },
+    "derived": {
+      "macrocells": {
+        "MC2": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC7": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC10": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC15": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC18": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC23": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC26": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC31": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC34": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC39": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC42": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC47": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC50": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC55": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC58": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC63": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC66": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC71": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC74": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC79": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC82": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC87": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC90": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC95": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC98": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC103": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC106": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC111": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC114": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC119": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC122": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ],
+        "MC127": [
+          "d_mux",
+          "dfast_mux",
+          "low_power"
+        ]
       }
     }
   }
