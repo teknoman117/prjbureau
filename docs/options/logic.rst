@@ -21,7 +21,64 @@ In reality, these "rules" could well have been a natural consequence of conservi
 Overview
 --------
 
-.. todo:: write this
+A macrocell has five product terms, a sum term, an XOR term, a storage element and, if its pad is bonded out, an output buffer. The tables below say, for every group of options, what each of these is connected to. Their columns use two kinds of names.
+
+Names in capitals are the inputs and outputs of the parts of the macrocell:
+
+.. table::
+   :widths: auto
+
+   ================================ =======================================================================================
+   Name                             What it is
+   ================================ =======================================================================================
+   ``ST.I1`` … ``ST.I5``            The inputs of the sum term, one for each product term. (The sum term also has the
+                                    cascade output of a neighbouring macrocell as an input; which neighbour is not written
+                                    down here.)
+   ``XT.A``, ``XT.B``               The two inputs of the XOR term.
+   ``FF.D``, ``FF.CLK``, ``FF.CE``, The data input, the clock, the clock enable, the asynchronous reset and the asynchronous
+   ``FF.AR``, ``FF.AS``             set of the storage element.
+   ``IO.A``, ``IO.EN``              The data input and the enable of the output buffer of the pad.
+   ``MC.CASOUT``                    The cascade output of the macrocell.
+   ``MC.FLB``                       Its :ref:`foldback signal <n-flb>` ``MCx_FLB``.
+   ``MC.FB``                        Its :ref:`feedback signal <n-fb>` ``MCx_FB``.
+   ================================ =======================================================================================
+
+Names in small letters are signals inside the macrocell:
+
+.. table::
+   :widths: auto
+
+   ====================== =================================================================================================
+   Name                   What it is
+   ====================== =================================================================================================
+   ``pt1`` … ``pt5``      The product terms ``PT1`` to ``PT5``.
+   ``y1``, ``y2``, ``yf`` What ``PT1`` and ``PT2`` are for the XOR term and the foldback: defined by the first table of the
+                          :ref:`PT1/PT2 routing group <pt1_mux>`.
+   ``st``                 The output of the sum term.
+   ``xt``                 The output of the XOR term: the combinatorial function of the macrocell.
+   ``ffq``, ``ffqn``      The output of the storage element, and its complement.
+   ``ioq``                The signal on the pad.
+   ``GND``, ``VCC``       Constantly low, constantly high.
+   ====================== =================================================================================================
+
+``¬`` is the complement, ``∨`` the OR. ``GCLR``, ``GCLKx`` and ``GOEx`` are the :ref:`global networks <n-gnet>`.
+
+Where this comes from: the tables were written by the author of the fuzzers, from the fuzzers' results (each fuzzer's comments say what its designs show), from the macrocell diagram of the vendor's datasheet (redrawn in ``schem/Atmel_Macrocell.sch``, which has ``ST`` and ``XT`` for the two terms), and from tests on devices that the comments refer to. One of those tests is recorded: ``notes/xor.txt`` has the function of the output, the cascade output and the foldback of a macrocell, read back from an ATF1502AS for all 32 combinations of the fuses of the PT1/PT2 routing group (under the option names of the time: ``xor_a_input`` for today's ``xor_a_mux`` and ``xor_b_mux``, ``o_inv`` for ``xor_invert``).
+
+.. _logic-open:
+
+What these pages do not establish
+---------------------------------
+
+Nothing below is stated anywhere in this repository; each needs the experiment named.
+
+* **The XOR term and ``xor_invert``.** That the XOR term is the exclusive OR of ``XT.A`` and ``XT.B`` is in its name and in ``notes/xor.txt``, whose factored table has ``out = (a ^ b)`` or its complement for every combination. The table of the PT1/PT2 routing group shows ``xor_invert`` only as a change of ``XT.B``, which is no change in the rows where ``XT.B`` is ``ffqn``, while ``notes/xor.txt`` has the output inverted there too. The function of ``xt`` in today's option names, for all sixteen rows, has to be written down from ``notes/xor.txt`` and checked against it (no device is needed for that), or measured again.
+* **The latch.** ``storage`` is ``latch`` for a design with the vendor's ``LATCH`` cell (``fuzzers/003-ff_type``). Which level of ``FF.CLK`` makes it transparent, and what ``FF.CE`` does to it, is not stated; ``util/tt2.py`` only records that the fitter treats the enable of the EDIF cell and the TT2 ``.LE`` function with opposite polarities. A device test, or a comparison with the vendor's simulation model.
+* **``FF.CLK`` = ``VCC``** (``pt4_mux`` at ``sum`` with ``pt4_func`` at ``clk``): the table has it; what a storage element with a constant clock does (in particular as a latch) is not said.
+* **The cascade.** Which macrocell's ``MC.CASOUT`` is an input of which macrocell's sum term, and what happens at the ends of a logic block. ``fuzzers/008-xor_a_cas_muxes`` only finds the fuse.
+* **The clock enable, the reset and the set**: their active levels (high, as the vendor's cells have them, is assumed throughout), and which wins when reset and set are both active. ``notes/xor.txt`` only says that strobing one sets the storage element to 0 and the other to 1 whatever ``xor_invert`` is.
+* **Timing and power**: nothing here says what ``low_power``, ``pt_power``, ``slew_rate`` or the feedback choice cost or gain; see :doc:`power` for what the options are.
+* **A product term** with every fuse at ``1``, or with a signal and its complement both in it (:doc:`../schema`, ``pterm_points``).
 
 
 .. _pt1_mux:
@@ -201,4 +258,8 @@ FB routing group
 FF/latch configuration
 ----------------------
 
-.. todo:: write this
+:fuse:`storage` makes the storage element a D flip-flop (``dff``) or a D latch (``latch``); ``fuzzers/003-ff_type`` finds the fuse with the vendor's ``DFF`` and ``LATCH`` cells. Its data input is chosen by the :ref:`D/Q routing group <d_mux>`, its clock and clock enable by the :ref:`PT4 routing group <pt4_mux>`, its asynchronous reset by the :ref:`PT3 routing group <pt3_mux>` and its asynchronous set by the :ref:`PT5 routing group <pt5_mux>`.
+
+:fuse:`reset` is the level of the storage element after power-on reset. It is not an option of its own: it is the fuse of :fuse:`xor_invert`, ``VCC`` where that is ``off`` and ``GND`` where it is ``on``. ``fuzzers/015-o_invert`` has this from the vendor's datasheet ("the state of each output will depend on the polarity of its buffer"), and ``notes/xor.txt`` reports the same seen on a device; the asynchronous reset and set are not affected by it (they make the storage element 0 and 1).
+
+What is not established about the storage element is :ref:`listed above <logic-open>`.

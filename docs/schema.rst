@@ -104,12 +104,18 @@ Xpoints ``block['pterm_points']``
 
 This leaf relates block-local networks to product term fuse offsets. All macrocells in this block share an identical layout of product term fuses. To find a fuse that would include a specific network in a product term, add the index of the first fuse in the product term to the offset corresponding to the network in this leaf.
 
+The networks are ``UIMn_P`` and ``UIMn_N``, the signal that the interconnect switch ``UIMn`` of the block selects and its complement, and ``MCn_FLB``, the :ref:`foldback signal <n-flb>` of a macrocell of the block. A fuse at ``0`` puts its network into the product term; a fuse at ``1`` leaves it out.
+
+How this is known: ``fuzzers/025-uim_mux`` fits a flip-flop whose input is one signal and requires that exactly one fuse of ``PT1`` and exactly one fuse of the interconnect muxes are ``0``; it calls the crosspoint it finds ``_P`` when the input is the signal and ``_N`` when it is its complement (through an inverter). ``fuzzers/016-pt1`` to ``020-pt5`` find the range of a product term as the fuses that are ``1`` when the term has one input in one design and another in a second. ``fuzzers/024-foldback`` finds the ``MCn_FLB`` crosspoints. What a product term is with every fuse at ``1``, or with both crosspoints of one signal at ``0``, no fuzzer shows.
+
 Node ``device['macrocells']``
 =============================
 
 This node is a map from macrocell names (e.g. ``MC1``) to macrocell specifications.
 
 For ``macrocell_name, macrocell`` in ``device['macrocells']``:
+
+The options below are found by fitting designs that use the macrocell, most of them through its pad. A macrocell whose pad has a pin in no package (32 of the 128 of the ATF1508AS) has only the options that can be found with a flip-flop node placed in it; it has none of ``oe_mux``, ``o_mux``, ``d_mux``, ``dfast_mux``, ``output_driver``, ``slew_rate`` and ``low_power``. The first six are about the pad or need it; the fitter takes the request for low power only for a signal on a pin. What each value of an option means is in :ref:`the table at the end of this section <schema-mc-values>`.
 
 Reference ``macrocell['block']``
 --------------------------------
@@ -212,7 +218,7 @@ This option :ref:`configures <xor_a_mux>` whether the 1st input of the XOR term 
 Option ``macrocell['xor_b_mux']``
 ---------------------------------
 
-This option :ref:`configures <xor_b_mux>` whether the 2nd input of the XOR term is driven by the output of the storage element, the inverse of the ``PT1`` product term, the inverse of the ``PT2`` product term, or a constant low.
+This option :ref:`configures <xor_b_mux>` the 2nd input of the XOR term. It has two values. With ``ff_qn`` that input is the complement of the output of the storage element. With ``VCC_pt12`` it is a constant, or one of the ``PT1`` and ``PT2`` product terms: which of the three depends on :fuse:`xor_invert`, :fuse:`xor_a_mux`, :fuse:`pt1_mux` and :fuse:`pt2_mux`, as the :ref:`routing table <xor_b_mux>` has it.
 
 .. fuse:: cas_mux
 
@@ -367,6 +373,147 @@ Option ``macrocell['io_standard']``
 
 This option :ref:`configures <io_standard>` whether the input buffer of the macrocell follows the LVCMOS or SSTL signaling standard.
 
+.. _schema-mc-values:
+
+Values of the macrocell options
+-------------------------------
+
+What a value means is given here in the names of the :doc:`routing tables <options/logic>`, where the signals are defined. The source of every row is the routing table of its option, unless another is given.
+
+.. list-table::
+   :header-rows: 1
+   :widths: auto
+
+   * - Option
+     - Value
+     - Meaning
+   * - ``pt1_mux``
+     - ``sum``
+     - ``PT1`` is an input of the sum term.
+   * - 
+     - ``flb``
+     - ``PT1`` is not; it is the signal that the foldback (and in one case the XOR term) is made of.
+   * - ``pt2_mux``
+     - ``sum``
+     - ``PT2`` is an input of the sum term.
+   * - 
+     - ``xor``
+     - ``PT2`` is not; it is available to the XOR term.
+   * - ``pt3_mux``
+     - ``sum``
+     - ``PT3`` is an input of the sum term.
+   * - 
+     - ``ar``
+     - ``PT3`` is the asynchronous reset of the storage element.
+   * - ``gclr_mux``
+     - ``GCLR``
+     - The ``GCLR`` network resets the storage element (as well as ``PT3``, if that does).
+   * - 
+     - ``GND``
+     - It does not.
+   * - ``pt4_mux``
+     - ``sum``
+     - ``PT4`` is an input of the sum term.
+   * - 
+     - ``clk_ce``
+     - ``PT4`` is the clock or the clock enable of the storage element, as ``pt4_func`` says.
+   * - ``pt4_func``
+     - ``clk``
+     - ``PT4`` is the clock; the clock enable is constantly high.
+   * - 
+     - ``ce``
+     - ``PT4`` is the clock enable; the clock is the global clock network that ``gclk_mux`` names.
+   * - ``gclk_mux``
+     - ``GCLK1``, ``GCLK2``, ``GCLK3``
+     - That global clock network.
+   * - ``pt5_mux``
+     - ``sum``
+     - ``PT5`` is an input of the sum term.
+   * - 
+     - ``as_oe``
+     - ``PT5`` is the asynchronous set or the output enable, as ``pt5_func`` says.
+   * - ``pt5_func``
+     - ``as``
+     - ``PT5`` is the asynchronous set of the storage element.
+   * - 
+     - ``oe``
+     - ``PT5`` is the output enable (with ``oe_mux`` at ``VCC_pt5``).
+   * - ``xor_a_mux``
+     - ``sum``
+     - The 1st input of the XOR term is the sum term.
+   * - 
+     - ``VCC_pt2``
+     - It is ``PT2`` if ``pt2_mux`` is ``xor``, and constantly high otherwise.
+   * - ``xor_b_mux``
+     - ``ff_qn``
+     - The 2nd input of the XOR term is the complement of the output of the storage element.
+   * - 
+     - ``VCC_pt12``
+     - It is constantly high, or ``PT2``, or ``PT1``: see the routing table.
+   * - ``cas_mux``
+     - ``GND``
+     - The cascade output of the macrocell is low.
+   * - 
+     - ``sum``
+     - It is the sum term (which then is not an input of the XOR term: the fuse is ``xor_a_mux``'s).
+   * - ``xor_invert``
+     - ``off``, ``on``
+     - ``fuzzers/015-o_invert``: ``off`` is what the fitter sets for a sum of products, ``on`` what it sets for the complement of the same sum. Where in the macrocell the inversion is: the routing table, and :ref:`what it leaves open <logic-open>`.
+   * - ``reset``
+     - ``GND``, ``VCC``
+     - The level of the storage element after power-on reset. It is the fuse of ``xor_invert``: ``GND`` with ``on``, ``VCC`` with ``off`` (``fuzzers/015-o_invert``, which cites the datasheet for it; ``notes/xor.txt`` reports it seen on a device).
+   * - ``d_mux``
+     - ``comb``
+     - The storage element samples the XOR term.
+   * - 
+     - ``fast``
+     - It samples the fast input that ``dfast_mux`` selects.
+   * - ``dfast_mux``
+     - ``pad``
+     - The fast input is the signal on the pad.
+   * - 
+     - ``pt2``
+     - It is ``PT2``.
+   * - ``o_mux``
+     - ``comb``
+     - The output buffer is driven by the XOR term.
+   * - 
+     - ``sync``
+     - It is driven by the storage element. (The fuse is ``dfast_mux``'s: ``comb`` with ``pt2``, ``sync`` with ``pad``.)
+   * - ``fb_mux``
+     - ``comb``
+     - The feedback signal ``MCx_FB`` is the XOR term.
+   * - 
+     - ``sync``
+     - It is the output of the storage element.
+   * - ``oe_mux``
+     - ``GND``
+     - The output buffer is never enabled (``fuzzers/022-oe_mux``: the state of a pad that is only an input).
+   * - 
+     - ``GOE1`` … ``GOE6``
+     - It is enabled by that global output enable network.
+   * - 
+     - ``VCC_pt5``
+     - It is enabled by ``PT5`` if ``pt5_mux`` is ``as_oe`` and ``pt5_func`` is ``oe``, and always otherwise.
+   * - ``storage``
+     - ``dff``
+     - The storage element is a D flip-flop.
+   * - 
+     - ``latch``
+     - It is a D latch (``fuzzers/003-ff_type``).
+   * - ``slew_rate``
+     - ``fast``, ``slow``
+     - ``fuzzers/001-io_config``: what the fitter sets with its option ``output_fast`` for the pin, and without it.
+   * - ``output_driver``
+     - ``push_pull``, ``open_drain``
+     - ``fuzzers/001-io_config``: without and with the fitter's option ``open_collector`` for the pin.
+   * - ``pt_power``
+     - ``on``, ``off``
+     - ``fuzzers/002-pt_power``; see :ref:`pt_power`.
+   * - ``low_power``
+     - ``off``, ``on``
+     - ``fuzzers/001-io_config``: without and with the fitter's option ``MC_power`` for the pin.
+
 Node ``device['switches']``
 ===========================
 
@@ -384,6 +531,17 @@ Option ``switch['mux']``
 
 This option configures the network selected by the switch.
 
+The mux has one fuse for each network it can select. Every named value has at most one fuse at ``0``: the one of the network it names (a :ref:`feedback signal <n-fb>` ``MCx_FB`` or an :ref:`input signal <n-pad>` ``Px_PAD``). Two values name no network:
+
+* ``GND1`` is the value with every fuse at ``1``, as in an erased device: the switch selects nothing, and its output is low.
+* ``GND0`` is the value with the one fuse at ``0`` that the fitter never uses for any network, in the muxes that have such a fuse. Its output is low as well.
+
+That both are low is the statement of ``fuzzers/027-uim_mux`` (and of ``021-goe_mux`` for the global output enable muxes), which refer to hardware tests that are not recorded here; the fuzzers themselves only find that the fitter leaves a mux at ``GND1`` when it does not use it and never produces ``GND0``. In the explorer and in ``util.fusecli`` the two are told apart only by their fuses.
+
+.. admonition:: Completeness
+
+   On the ATF1502AS and the ATF1504AS every fuse of every mux has a named value (five and nine fuses a mux). On the ATF1508AS 280 of the 320 muxes have (27 fuses a mux); the other 40, five in every logic block, have 2, 5 or 6 fuses that no value names (192 in all, with no ``GND0``): the fitter never produced a design that uses them (``fuzzers/027-uim_mux`` gives up after eight rounds without a new choice). Every feedback signal and the input signal of every pad that has a pin is named in 32 or 40 muxes; the pads of the 32 macrocells that have no pin in any package can drive nothing in a design. Whether the unnamed fuses select those pads is not shown.
+
 Node ``device['globals']``
 ==========================
 
@@ -398,6 +556,12 @@ Option ``switch['mux']``
    This option is absent for the ``GCLR`` global network.
 
 This option configures the network selected by the switch.
+
+The muxes of the global output enable networks ``GOE1`` to ``GOE6`` are like those of the interconnect switches: one fuse for each network, and the values ``GND1`` and ``GND0`` as there. The muxes of the global clock networks ``GCLK1`` to ``GCLK3`` have two fuses and three named values (the two dedicated clock pads and the pad with the special function :pin:`CLK3`); their fourth combination is not named.
+
+.. admonition:: Completeness
+
+   On the ATF1502AS and the ATF1504AS every fuse of the ``GOEx`` muxes has a named value. On the ATF1508AS, whose entry was made with a fitter build that only reads TT2 (see :doc:`fitter`), 5 of the 27 fuses of ``GOE1`` to ``GOE5`` and 2 of ``GOE6`` have one, and there is no ``GND0``: with that input the fitter takes a pad as the driver of only one of the muxes it could drive, and a macrocell's feedback hardly ever (``fuzzers/021-goe_mux``).
 
 Option ``switch['invert']``
 ---------------------------
@@ -712,6 +876,8 @@ Option ``user_byte``
 
 This option provides one byte (out of two) in the "user electronic signature" register accessible via JTAG (:ref:`ATF1502AS <flowas-read-ues>`, :ref:`ATF1502BE <flowbe-read-ues>`). Unlike with every other option, the values ``bit0``..\ ``bit7`` form a bit field rather than being mutually exclusive.
 
+In each of the two options the eight fuses are in ascending order, and ``bit0`` to ``bit7`` are the bits of the byte from the least significant up: ``bit7`` is the first fuse, ``bit0`` the last, and a fuse at ``1`` is a bit at ``1``. The first option is the first byte of the signature that the fitter is given (its option ``ues``), the second option the second byte. This is what ``fuzzers/032-user`` finds, by giving the fitter signatures of one bit each. The same sixteen fuses are the word at address ``300`` of the Flash memory (:ref:`device['jtag']['packing'] <schema-jtag>`).
+
 Node ``device['ranges']``
 =========================
 
@@ -729,6 +895,8 @@ Range ``ranges['macrocells']``
 
 This range is occupied by macrocell options. It is only useful to the fuzzing machinery itself.
 
+The range is rows of 80 fuses, six rows for every logic block. In a row, the last 64 fuses are four for each of the 16 macrocells of the block (a macrocell has 24 option fuses); the first 16 are named by no option. In every fit that the fuzzers made they are ``1`` (checked on the more than 300,000 fits of all three devices that the fitter cache of the fuzzers' runs held). Whether a device does anything with them is not known.
+
 Range ``ranges['uim_muxes']``
 -----------------------------
 
@@ -743,6 +911,8 @@ Range ``ranges['config']``
 --------------------------
 
 This range is occupied by global clock muxes, global network inverters, special function options, pin termination options, and other device-wide configuration options. It is only useful to the fuzzing machinery itself.
+
+Eight of its 36 fuses are named by no option: the last six of the 32 that are the Flash word at address ``100``, and the last two of the four that are the word at ``200``. They, too, are ``1`` in every fit that the fuzzers made, and nothing more is known of them.
 
 Range ``ranges['user']``
 ------------------------
