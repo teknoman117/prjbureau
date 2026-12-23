@@ -28,13 +28,24 @@ What was put to a chip (tests/bscan/predicted; an ATF1508AS, 2026-12-22 and
     combinatorial function (1 in that design), and is what a register holds
     after programming. MC10 and MC95 (predicted_dfast_mux_mc10, _mc95);
   * the unnamed position 6 of line 24 of block A selected: the line followed
-    the feedback of MC88 (predicted_mc88_fb);
+    the feedback of MC88 (predicted_mc88_fb); on 2026-12-23 the same in blocks
+    B and C (line 24) and E, F and G (line 25) (tests/bscan/predicted_uim:
+    predicted_mc88_fb_block_b and so on). Blocks D and H were not asked: their
+    line 24/25 was used for the position 3 below;
   * the unnamed position 3 of line 36 of block A selected: the line was low, as
-    the line with the GND0 position 3 of line 2 was (predicted_spare).
+    the line with the GND0 position 3 of line 2 was (predicted_spare); on
+    2026-12-23 fourteen more, (line, position) (36, 7), (37, 10), (38, 24),
+    (39, 14) in block B, (24, 3), (36, 3), (37, 11) in block D, (36, 11),
+    (37, 7), (38, 10), (39, 24) in block G and (25, 3), (36, 14), (38, 3) in
+    block H: each line was low while every pad that the case may drive was 0
+    and while all were 1, with the feedback of every otherwise unused macrocell
+    at 1 and at 0 (predicted_spare_b_36_7 and so on).
 
 That is twelve of the 256 placed option fuses (d_mux and dfast_mux of six
 macrocells; dfast_mux away from the value the fitter leaves in two of them) and
-two of the 192 unnamed positions; the rest is not read. low_power of a
+21 of the 192 unnamed positions (MC88_FB's in six blocks of eight; fifteen of
+the 184 others, which are 23 different places in each half, of which seven of
+the first half and seven of the second were read); the rest is not read. low_power of a
 macrocell without a pin cannot be read by boundary scan.
 The output of `python3 -m util.layout` for the database of this commit is at
 the end.

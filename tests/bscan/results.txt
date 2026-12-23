@@ -26,12 +26,18 @@ The bridges (python3 -m util.bscan bridges; the same on both days), (driven,
 I/O pin, dedicated pin):
   54 -> 1, 55 -> 2, 56 -> 84: each (0, 0, 0), (1, 1, 1), (0, 0, 0).
 
-The session (python3 -m util.bscancase session), 2026-12-23: 108 of 108 PASS,
-7 min 27 s. A reading is of the pin's output cell unless it says `pad` or
-`enable`. The 92 cases that there were on 2026-12-22 read then what they read
+The session (python3 -m util.bscancase session), 2026-12-23: 172 of 172 PASS,
+8 min 39 s (the last of the day; with 108 cases it took 7 min 27 s, twice, and
+every reading of those was the same each time). A reading is of the pin's
+output cell unless it says `pad` or `enable`. The 92 cases that there were on 2026-12-22 read then what they read
 here (the two oe_pt5 cases have two readings more since). The sixteen cases of pt5_oe, fast_pt2_xor, latch_ce, clk_vcc,
 cascade_ends and gclk_fourth were committed with their outcomes before they
-were first run; each read one of its two outcomes the first time.
+were first run; each read one of its two outcomes the first time. The 64
+cases of fastin_cascade, foldback, tff_all, pt5_oe_goe and ground (the second
+block below) were committed with their outcomes before they were first run
+(python3 -m util.bscancase run fastin_cascade foldback tff_all pt5_oe_goe
+ground: 64 of 64 PASS); each read its outcome A the first time, and the same
+in the session.
 
   PASS  A    cascade_neighbour                    30(control):1 28(control):0 30:1 28:1
   PASS  A    cascade_chain                        9(control):01 9:1
@@ -142,6 +148,71 @@ were first run; each read one of its two outcomes the first time.
   PASS  A=B  xor_sum_xor_VCC_pt2_ff_qn_off        24:1100110000110011
   PASS  B    xor_sum_xor_VCC_pt2_ff_qn_on         63:0011001111001100
 
+  PASS  A    fastin_lends                         28(control):0 28:1
+  PASS  A    fastin_passes_on                     28(control):01 28:1
+  PASS  A    fastin_lender_register               31:0101
+  PASS  A    fastin_not_lending_ends_chain        27(control):0 27:00
+  PASS  A    fastin_not_lending_receives          41(control):01 41:1
+  PASS  A    cascade_chain_of_three               34(control):01 34:11
+  PASS  A    foldback                             63:010
+  PASS  A    foldback_two_levels                  64:0100
+  PASS  A    foldback_of_input_register           67:010
+  PASS  A    foldback_input_register_loads        68:0101
+  PASS  A    foldback_of_lender_invert_off        69:000
+  PASS  A    foldback_of_lender_invert_on         70:010
+  PASS  A    gnd0_block_a                         79(control):01 12(control):11 11(control):11 10(control):11 12:0101 11:0101 10:0101
+  PASS  A    gnd0_block_b                         79(control):01 22(control):11 21(control):11 20(control):11 22:0101 21:0101 20:0101
+  PASS  A    gnd0_block_c                         79(control):01 31(control):11 30(control):11 29(control):11 31:0101 30:0101 29:0101
+  PASS  A    gnd0_block_d                         79(control):01 41(control):11 40(control):11 39(control):11 41:0101 40:0101 39:0101
+  PASS  A    gnd0_block_e                         79(control):01 49(control):11 50(control):11 51(control):11 49:0101 50:0101 51:0101
+  PASS  A    gnd0_block_f                         79(control):01 57(control):11 58(control):11 60(control):11 57:0101 58:0101 60:0101
+  PASS  A    gnd0_block_g                         79(control):01 63(control):11 64(control):11 65(control):11 63:0101 64:0101 65:0101
+  PASS  A    gnd0_block_h                         79(control):01 73(control):11 74(control):11 75(control):11 73:0101 74:0101 75:0101
+  PASS  A    gnd1_block_a                         79(control):01 9(control):11 9:0101
+  PASS  A    gnd1_block_b                         79(control):01 17(control):11 17:0101
+  PASS  A    gnd1_block_c                         79(control):01 28(control):11 28:0101
+  PASS  A    gnd1_block_d                         79(control):01 37(control):11 37:0101
+  PASS  A    gnd1_block_e                         79(control):01 52(control):11 52:0101
+  PASS  A    gnd1_block_f                         79(control):01 61(control):11 61:0101
+  PASS  A    gnd1_block_g                         79(control):01 67(control):11 67:0101
+  PASS  A    gnd1_block_h                         79(control):01 76(control):11 76:0101
+  PASS  A    gnd1_only_input                      79(control):01 36:11 35:00
+  PASS  A    gnd0_only_input                      79(control):01 34:11 33:00
+  PASS  A    goe_gnd1_off                         70 enable(control):01 68 enable:00
+  PASS  A    goe_gnd1_on                          70 enable(control):01 69 enable:11
+  PASS  A    unused_feedback                      79(control):01 77:11
+  PASS  A    pt5_oe_goe2_enable                   41 enable(control):01 41 enable:0
+  PASS  A    pt5_oe_goe2_set                      40(control):1 40:1
+  PASS  A    pt5_oe_goe2_sum                      37(control):0 37:0
+  PASS  A    pt5_oe_goe3_enable                   36 enable(control):01 36 enable:0
+  PASS  A    pt5_oe_goe3_set                      34(control):1 34:1
+  PASS  A    pt5_oe_goe3_sum                      30(control):0 30:0
+  PASS  A    pt5_oe_goe4_enable                   29 enable(control):01 29 enable:0
+  PASS  A    pt5_oe_goe4_set                      28(control):1 28:1
+  PASS  A    pt5_oe_goe4_sum                      25(control):0 25:0
+  PASS  A    pt5_oe_goe5_enable                   24 enable(control):01 24 enable:0
+  PASS  A    pt5_oe_goe5_set                      22(control):1 22:1
+  PASS  A    pt5_oe_goe5_sum                      20(control):0 20:0
+  PASS  A    pt5_oe_goe6_enable                   18 enable(control):01 18 enable:0
+  PASS  A    pt5_oe_goe6_set                      17(control):1 17:1
+  PASS  A    pt5_oe_goe6_sum                      15(control):0 15:0
+  PASS  A    tff_sum_sum_sum_off                  41(control):0 41:100000001
+  PASS  A    tff_sum_sum_sum_on                   40(control):0 40:001010100
+  PASS  A    tff_sum_sum_VCC_pt2_off              39(control):0 39:000000000
+  PASS  A    tff_sum_sum_VCC_pt2_on               37(control):0 37:101010101
+  PASS  A    tff_sum_xor_sum_off                  36(control):0 36:100010001
+  PASS  A    tff_sum_xor_sum_on                   35(control):0 35:001000100
+  PASS  A    tff_sum_xor_VCC_pt2_off              34(control):0 34:101000001
+  PASS  A    tff_sum_xor_VCC_pt2_on               33(control):0 33:000010100
+  PASS  A    tff_flb_sum_sum_off                  31(control):0 31:101000001
+  PASS  A    tff_flb_sum_sum_on                   30(control):0 30:000010100
+  PASS  A    tff_flb_sum_VCC_pt2_off              29(control):0 29:000000000
+  PASS  A    tff_flb_sum_VCC_pt2_on               28(control):0 28:101010101
+  PASS  A    tff_flb_xor_sum_off                  27(control):0 27:101010101
+  PASS  A    tff_flb_xor_sum_on                   25(control):0 25:000000000
+  PASS  A    tff_flb_xor_VCC_pt2_off              24(control):0 24:101000001
+  PASS  A    tff_flb_xor_VCC_pt2_on               63(control):0 63:000010100
+
 Of 2026-12-22:
 
 reset_option as it was first written (A: 1 where the fuse says VCC and 0 where
@@ -196,6 +267,36 @@ options, which has to load its own pin (driven opposite to PT2). 8 of 8 PASS:
 
 The session again, after that (python3 -m util.bscancase session): 108 of 108
 PASS, 7 min 27 s, every reading the one listed above.
+
+More of the interconnect positions that the database does not name (python3 -m
+util.bscancase run predicted_uim), 2026-12-23, committed with their outcomes
+before they were run: 19 of 19 PASS, each its outcome A the first time. For
+MC88_FB the pin shows the complement of the line while pin 44 (MC88's
+feedback) is 0, 1, 0. For a spare position the readings are: both gating pins
+at 0 (control), the line itself, its complement; first with every other pin
+that the case may drive at 0 (pin 48 with them, so the feedback of every
+otherwise unused macrocell at 1, which pin 79 shows as the control), then with
+all of them at 1 (those feedbacks at 0).
+
+  PASS  A    predicted_mc88_fb_block_b            22:101
+  PASS  A    predicted_mc88_fb_block_c            31:101
+  PASS  A    predicted_mc88_fb_block_e            51:101
+  PASS  A    predicted_mc88_fb_block_f            58:101
+  PASS  A    predicted_mc88_fb_block_g            63:101
+  PASS  A    predicted_spare_b_36_7               79(control):01 21(control):11 21:0101
+  PASS  A    predicted_spare_b_37_10              79(control):01 20(control):11 20:0101
+  PASS  A    predicted_spare_b_38_24              79(control):01 17(control):11 17:0101
+  PASS  A    predicted_spare_b_39_14              79(control):01 16(control):11 16:0101
+  PASS  A    predicted_spare_d_24_3               79(control):01 41(control):11 41:0101
+  PASS  A    predicted_spare_d_36_3               79(control):01 40(control):11 40:0101
+  PASS  A    predicted_spare_d_37_11              79(control):01 39(control):11 39:0101
+  PASS  A    predicted_spare_g_36_11              79(control):01 64(control):11 64:0101
+  PASS  A    predicted_spare_g_37_7               79(control):01 65(control):11 65:0101
+  PASS  A    predicted_spare_g_38_10              79(control):01 67(control):11 67:0101
+  PASS  A    predicted_spare_g_39_24              79(control):01 68(control):11 68:0101
+  PASS  A    predicted_spare_h_25_3               79(control):01 73(control):11 73:0101
+  PASS  A    predicted_spare_h_36_14              79(control):01 74(control):11 74:0101
+  PASS  A    predicted_spare_h_38_3               79(control):01 75(control):11 75:0101
 
 Earlier runs of the same day are not kept: two defects of the tool spoiled them
 (designs that were not what their case.py said, and an OpenOCD that stopped
