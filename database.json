@@ -35262,6 +35262,50 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "oe_mux": {
+          "fuses": [
+            32602,
+            32603,
+            32613
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            32452
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            32442
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            32452
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC47": {
@@ -71397,6 +71441,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61518
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61518
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63056,
+            63057,
+            63118
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62799
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62737
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62799
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC2": {
@@ -71532,6 +71638,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63116
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            61836
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61516
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61517
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61517
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -71723,6 +71874,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61514
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61514
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63060,
+            63061,
+            63114
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62795
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62741
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62795
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC4": {
@@ -71912,6 +72125,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61513
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61513
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63062,
+            63063,
+            63113
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62792
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62742
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62792
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -72103,6 +72378,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61510
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61510
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63064,
+            63065,
+            63110
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62791
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62745
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62791
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC6": {
@@ -72293,6 +72630,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61509
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61509
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63066,
+            63067,
+            63109
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62788
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62746
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62788
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC7": {
@@ -72428,6 +72827,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63107
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            61827
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61507
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61506
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61506
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -72619,6 +73063,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61505
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61505
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63070,
+            63071,
+            63105
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62784
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62750
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62784
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC9": {
@@ -72809,6 +73315,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61502
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61502
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63072,
+            63073,
+            63102
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62783
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62753
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62783
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC10": {
@@ -72944,6 +73512,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63100
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            61820
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61500
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61501
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61501
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -73135,6 +73748,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61498
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61498
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63076,
+            63077,
+            63098
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62779
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62757
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62779
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC12": {
@@ -73324,6 +73999,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61497
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61497
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63078,
+            63079,
+            63097
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62776
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62758
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62776
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -73515,6 +74252,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61494
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61494
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63080,
+            63081,
+            63094
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62775
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62761
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62775
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC14": {
@@ -73705,6 +74504,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61493
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61493
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63082,
+            63083,
+            63093
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62772
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62762
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62772
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC15": {
@@ -73840,6 +74701,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63091
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            61811
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61491
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61490
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61490
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -74031,6 +74937,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61489
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61489
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63086,
+            63087,
+            63089
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62768
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62766
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62768
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC17": {
@@ -74221,6 +75189,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61598
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61598
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63136,
+            63137,
+            63198
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62879
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62817
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62879
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC18": {
@@ -74356,6 +75386,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63196
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            61916
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61596
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61597
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61597
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -74547,6 +75622,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61594
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61594
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63140,
+            63141,
+            63194
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62875
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62821
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62875
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC20": {
@@ -74736,6 +75873,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61593
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61593
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63142,
+            63143,
+            63193
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62872
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62822
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62872
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -74927,6 +76126,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61590
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61590
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63144,
+            63145,
+            63190
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62871
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62825
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62871
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC22": {
@@ -75117,6 +76378,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61589
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61589
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63146,
+            63147,
+            63189
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62868
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62826
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62868
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC23": {
@@ -75252,6 +76575,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63187
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            61907
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61587
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61586
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61586
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -75443,6 +76811,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61585
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61585
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63150,
+            63151,
+            63185
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62864
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62830
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62864
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC25": {
@@ -75633,6 +77063,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61582
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61582
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63152,
+            63153,
+            63182
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62863
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62833
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62863
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC26": {
@@ -75768,6 +77260,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63180
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            61900
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61580
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61581
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61581
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -75959,6 +77496,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61578
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61578
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63156,
+            63157,
+            63178
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62859
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62837
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62859
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC28": {
@@ -76148,6 +77747,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61577
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61577
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63158,
+            63159,
+            63177
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62856
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62838
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62856
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -76339,6 +78000,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61574
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61574
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63160,
+            63161,
+            63174
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62855
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62841
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62855
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC30": {
@@ -76529,6 +78252,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61573
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61573
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63162,
+            63163,
+            63173
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62852
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62842
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62852
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC31": {
@@ -76664,6 +78449,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63171
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            61891
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61571
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61570
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61570
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -76855,6 +78685,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61569
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61569
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63166,
+            63167,
+            63169
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62848
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62846
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62848
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC33": {
@@ -77045,6 +78937,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61678
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61678
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63216,
+            63217,
+            63278
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62959
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62897
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62959
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC34": {
@@ -77180,6 +79134,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63276
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            61996
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61676
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61677
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61677
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -77371,6 +79370,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61674
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61674
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63220,
+            63221,
+            63274
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62955
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62901
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62955
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC36": {
@@ -77560,6 +79621,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61673
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61673
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63222,
+            63223,
+            63273
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62952
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62902
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62952
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -77751,6 +79874,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61670
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61670
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63224,
+            63225,
+            63270
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62951
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62905
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62951
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC38": {
@@ -77941,6 +80126,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61669
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61669
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63226,
+            63227,
+            63269
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62948
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62906
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62948
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC39": {
@@ -78076,6 +80323,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63267
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            61987
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61667
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61666
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61666
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -78267,6 +80559,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61665
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61665
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63230,
+            63231,
+            63265
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62944
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62910
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62944
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC41": {
@@ -78457,6 +80811,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61662
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61662
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63232,
+            63233,
+            63262
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62943
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62913
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62943
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC42": {
@@ -78592,6 +81008,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63260
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            61980
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61660
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61661
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61661
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -78783,6 +81244,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61658
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61658
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63236,
+            63237,
+            63258
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62939
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62917
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62939
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC44": {
@@ -78972,6 +81495,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61657
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61657
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63238,
+            63239,
+            63257
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62936
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62918
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62936
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -79163,6 +81748,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61654
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61654
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63240,
+            63241,
+            63254
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62935
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62921
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62935
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC46": {
@@ -79353,6 +82000,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61653
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61653
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63242,
+            63243,
+            63253
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62932
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62922
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62932
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC47": {
@@ -79488,6 +82197,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63251
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            61971
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61651
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61650
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61650
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -79679,6 +82433,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61649
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61649
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63246,
+            63247,
+            63249
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            62928
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62926
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            62928
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC49": {
@@ -79869,6 +82685,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61758
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61758
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63296,
+            63297,
+            63358
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            63039
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62977
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63039
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC50": {
@@ -80004,6 +82882,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63356
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            62076
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61756
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61757
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61757
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -80195,6 +83118,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61754
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61754
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63300,
+            63301,
+            63354
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            63035
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62981
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63035
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC52": {
@@ -80384,6 +83369,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61753
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61753
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63302,
+            63303,
+            63353
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            63032
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62982
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63032
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -80575,6 +83622,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61750
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61750
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63304,
+            63305,
+            63350
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            63031
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62985
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63031
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC54": {
@@ -80765,6 +83874,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61749
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61749
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63306,
+            63307,
+            63349
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            63028
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62986
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63028
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC55": {
@@ -80900,6 +84071,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63347
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            62067
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61747
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61746
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61746
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -81091,6 +84307,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61745
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61745
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63310,
+            63311,
+            63345
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            63024
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62990
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63024
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC57": {
@@ -81281,6 +84559,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61742
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61742
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63312,
+            63313,
+            63342
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            63023
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62993
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63023
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC58": {
@@ -81416,6 +84756,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63340
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            62060
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61740
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61741
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61741
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -81607,6 +84992,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61738
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61738
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63316,
+            63317,
+            63338
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            63019
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62997
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63019
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC60": {
@@ -81796,6 +85243,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61737
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61737
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63318,
+            63319,
+            63337
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            63016
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            62998
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63016
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -81987,6 +85496,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61734
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61734
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63320,
+            63321,
+            63334
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            63015
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            63001
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63015
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC62": {
@@ -82177,6 +85748,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61733
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61733
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63322,
+            63323,
+            63333
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            63012
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            63002
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63012
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC63": {
@@ -82312,6 +85945,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            63331
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            62051
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            61731
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            61730
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61730
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -82503,6 +86181,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            61729
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            61729
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            63326,
+            63327,
+            63329
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            63008
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            63006
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            63008
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC65": {
@@ -82693,6 +86433,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63678
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63678
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65216,
+            65217,
+            65278
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64959
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64897
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64959
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC66": {
@@ -82828,6 +86630,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65276
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63996
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63676
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63677
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63677
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -83019,6 +86866,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63674
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63674
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65220,
+            65221,
+            65274
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64955
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64901
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64955
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC68": {
@@ -83208,6 +87117,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63673
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63673
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65222,
+            65223,
+            65273
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64952
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64902
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64952
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -83399,6 +87370,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63670
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63670
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65224,
+            65225,
+            65270
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64951
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64905
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64951
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC70": {
@@ -83589,6 +87622,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63669
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63669
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65226,
+            65227,
+            65269
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64948
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64906
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64948
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC71": {
@@ -83724,6 +87819,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65267
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63987
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63667
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63666
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63666
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -83915,6 +88055,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63665
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63665
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65230,
+            65231,
+            65265
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64944
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64910
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64944
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC73": {
@@ -84105,6 +88307,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63662
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63662
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65232,
+            65233,
+            65262
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64943
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64913
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64943
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC74": {
@@ -84240,6 +88504,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65260
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63980
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63660
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63661
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63661
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -84431,6 +88740,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63658
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63658
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65236,
+            65237,
+            65258
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64939
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64917
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64939
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC76": {
@@ -84620,6 +88991,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63657
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63657
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65238,
+            65239,
+            65257
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64936
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64918
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64936
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -84811,6 +89244,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63654
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63654
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65240,
+            65241,
+            65254
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64935
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64921
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64935
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC78": {
@@ -85001,6 +89496,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63653
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63653
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65242,
+            65243,
+            65253
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64932
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64922
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64932
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC79": {
@@ -85136,6 +89693,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65251
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63971
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63651
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63650
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63650
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -85327,6 +89929,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63649
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63649
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65246,
+            65247,
+            65249
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64928
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64926
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64928
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC81": {
@@ -85517,6 +90181,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63598
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63598
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65136,
+            65137,
+            65198
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64879
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64817
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64879
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC82": {
@@ -85652,6 +90378,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65196
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63916
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63596
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63597
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63597
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -85843,6 +90614,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63594
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63594
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65140,
+            65141,
+            65194
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64875
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64821
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64875
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC84": {
@@ -86032,6 +90865,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63593
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63593
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65142,
+            65143,
+            65193
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64872
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64822
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64872
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -86223,6 +91118,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63590
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63590
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65144,
+            65145,
+            65190
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64871
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64825
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64871
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC86": {
@@ -86413,6 +91370,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63589
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63589
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65146,
+            65147,
+            65189
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64868
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64826
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64868
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC87": {
@@ -86548,6 +91567,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65187
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63907
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63587
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63586
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63586
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -86739,6 +91803,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63585
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63585
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65150,
+            65151,
+            65185
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64864
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64830
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64864
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC89": {
@@ -86929,6 +92055,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63582
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63582
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65152,
+            65153,
+            65182
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64863
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64833
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64863
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC90": {
@@ -87064,6 +92252,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65180
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63900
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63580
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63581
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63581
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -87255,6 +92488,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63578
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63578
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65156,
+            65157,
+            65178
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64859
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64837
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64859
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC92": {
@@ -87444,6 +92739,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63577
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63577
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65158,
+            65159,
+            65177
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64856
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64838
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64856
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -87635,6 +92992,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63574
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63574
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65160,
+            65161,
+            65174
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64855
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64841
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64855
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC94": {
@@ -87825,6 +93244,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63573
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63573
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65162,
+            65163,
+            65173
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64852
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64842
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64852
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC95": {
@@ -87960,6 +93441,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65171
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63891
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63571
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63570
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63570
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -88151,6 +93677,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63569
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63569
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65166,
+            65167,
+            65169
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64848
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64846
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64848
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC97": {
@@ -88341,6 +93929,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63518
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63518
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65056,
+            65057,
+            65118
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64799
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64737
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64799
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC98": {
@@ -88476,6 +94126,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65116
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63836
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63516
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63517
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63517
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -88667,6 +94362,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63514
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63514
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65060,
+            65061,
+            65114
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64795
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64741
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64795
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC100": {
@@ -88856,6 +94613,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63513
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63513
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65062,
+            65063,
+            65113
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64792
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64742
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64792
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -89047,6 +94866,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63510
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63510
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65064,
+            65065,
+            65110
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64791
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64745
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64791
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC102": {
@@ -89237,6 +95118,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63509
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63509
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65066,
+            65067,
+            65109
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64788
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64746
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64788
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC103": {
@@ -89372,6 +95315,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65107
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63827
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63507
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63506
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63506
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -89563,6 +95551,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63505
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63505
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65070,
+            65071,
+            65105
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64784
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64750
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64784
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC105": {
@@ -89753,6 +95803,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63502
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63502
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65072,
+            65073,
+            65102
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64783
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64753
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64783
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC106": {
@@ -89888,6 +96000,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65100
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63820
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63500
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63501
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63501
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -90079,6 +96236,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63498
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63498
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65076,
+            65077,
+            65098
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64779
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64757
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64779
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC108": {
@@ -90268,6 +96487,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63497
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63497
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65078,
+            65079,
+            65097
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64776
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64758
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64776
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -90459,6 +96740,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63494
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63494
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65080,
+            65081,
+            65094
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64775
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64761
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64775
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC110": {
@@ -90649,6 +96992,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63493
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63493
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65082,
+            65083,
+            65093
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64772
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64762
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64772
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC111": {
@@ -90784,6 +97189,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65091
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63811
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63491
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63490
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63490
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -90975,6 +97425,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63489
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63489
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65086,
+            65087,
+            65089
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64768
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64766
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64768
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC113": {
@@ -91165,6 +97677,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63438
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63438
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            64976,
+            64977,
+            65038
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64719
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64657
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64719
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC114": {
@@ -91300,6 +97874,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65036
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63756
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63436
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63437
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63437
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -91491,6 +98110,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63434
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63434
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            64980,
+            64981,
+            65034
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64715
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64661
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64715
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC116": {
@@ -91680,6 +98361,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63433
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63433
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            64982,
+            64983,
+            65033
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64712
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64662
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64712
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -91871,6 +98614,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63430
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63430
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            64984,
+            64985,
+            65030
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64711
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64665
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64711
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC118": {
@@ -92061,6 +98866,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63429
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63429
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            64986,
+            64987,
+            65029
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64708
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64666
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64708
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC119": {
@@ -92196,6 +99063,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65027
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63747
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63427
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63426
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63426
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -92387,6 +99299,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63425
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63425
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            64990,
+            64991,
+            65025
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64704
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64670
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64704
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC121": {
@@ -92577,6 +99551,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63422
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63422
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            64992,
+            64993,
+            65022
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64703
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64673
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64703
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC122": {
@@ -92712,6 +99748,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65020
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63740
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63420
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63421
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63421
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -92903,6 +99984,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63418
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63418
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            64996,
+            64997,
+            65018
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64699
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64677
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64699
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC124": {
@@ -93092,6 +100235,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63417
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63417
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            64998,
+            64999,
+            65017
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64696
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64678
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64696
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       },
@@ -93283,6 +100488,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63414
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63414
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65000,
+            65001,
+            65014
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 2,
+            "GOE3": 6,
+            "GOE4": 1,
+            "GOE5": 5,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64695
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64681
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64695
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC126": {
@@ -93473,6 +100740,68 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "xor_invert": {
+          "fuses": [
+            63413
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63413
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65002,
+            65003,
+            65013
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64692
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64682
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64692
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC127": {
@@ -93608,6 +100937,51 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "pt5_func": {
+          "fuses": [
+            65011
+          ],
+          "values": {
+            "as": 1,
+            "oe": 0
+          }
+        },
+        "pt2_mux": {
+          "fuses": [
+            63731
+          ],
+          "values": {
+            "sum": 0,
+            "xor": 1
+          }
+        },
+        "pt5_mux": {
+          "fuses": [
+            63411
+          ],
+          "values": {
+            "as_oe": 1,
+            "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63410
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63410
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
           }
         }
       },
@@ -93798,6 +101172,68 @@
           "values": {
             "flb": 1,
             "sum": 0
+          }
+        },
+        "xor_invert": {
+          "fuses": [
+            63409
+          ],
+          "values": {
+            "off": 1,
+            "on": 0
+          }
+        },
+        "reset": {
+          "fuses": [
+            63409
+          ],
+          "values": {
+            "GND": 0,
+            "VCC": 1
+          }
+        },
+        "oe_mux": {
+          "fuses": [
+            65006,
+            65007,
+            65009
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            64688
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            64686
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            64688
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
           }
         }
       }

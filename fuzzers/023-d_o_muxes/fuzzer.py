@@ -71,13 +71,57 @@ with database.transact() as db:
             # manual bitstream editing; this fuzzer only exists to discover fuse indexes.
             # The bus holder construct is particularly amusing because it works as expected even
             # without OE, just shorting the pin to the power rail and clocking it works.
-            f_o_comb_d_comb = run(f"wire Q, X, Y; OR2 qo1(Q, X, Y); BUF qb1(Y, X); "
-                                  f"                  DFFAS ff(CLK1, OE1, 1'b0,  Q);") # 11
-            f_o_sync_d_comb = run(f"output IO;        DFFAS ff(CLK1, OE1, 1'b0, IO);") # 01
-            f_o_comb_d_pt2  = run(f"wire Q, X, Y; OR2 qo1(Q, X, Y); BUF qb1(Y, X); "
-                                  f"output IO = 1'b0; DFFAS ff(CLK1, OE1, 1'b0,  Q);") # 10
-            f_o_sync_d_fast = run(f"wire Q, X, Y; OR2 qo1(Q, X, Y); BUF qb1(Y, X); "
-                                  f"input  IO;        DFFAS ff(CLK1, OE1,   IO,  Q);") # 00
+            if toolchain.has_aprim:
+                f_o_comb_d_comb = run(f"wire Q, X, Y; OR2 qo1(Q, X, Y); BUF qb1(Y, X); "
+                                      f"                  DFFAS ff(CLK1, OE1, 1'b0,  Q);") # 11
+                f_o_sync_d_comb = run(f"output IO;        DFFAS ff(CLK1, OE1, 1'b0, IO);") # 01
+                f_o_comb_d_pt2  = run(f"wire Q, X, Y; OR2 qo1(Q, X, Y); BUF qb1(Y, X); "
+                                      f"output IO = 1'b0; DFFAS ff(CLK1, OE1, 1'b0,  Q);") # 10
+                f_o_sync_d_fast = run(f"wire Q, X, Y; OR2 qo1(Q, X, Y); BUF qb1(Y, X); "
+                                      f"input  IO;        DFFAS ff(CLK1, OE1,   IO,  Q);") # 00
+            else:
+                # The netlists above do not come through as TT2 (the first is no netlist that the
+                # translation takes, the second and the third fit alike). These do the same,
+                # written as TT2: a flip-flop node in the macrocell, clocked by CLK1 and set by
+                # OE1, that is
+                #   11  buried, with nothing on the pad (the fitter enables the output buffer
+                #       all the same: issue 2 above);
+                #   01  the registered output of the pad;
+                #   10  buried and fed by the same single product as the combinatorial output of
+                #       the pad, which the fitter gives the flip-flop through PT2;
+                #   00  buried and fed by the pad.
+                # The third is the only one with product terms in the sum (PT1 and PT2 of this
+                # macrocell): they are no part of these options, and are masked.
+                def run_tt(pad, node, inputs, outputs, cubes):
+                    pins = {'CLK1': pinout['C1'], 'OE1': pinout['E1']}
+                    if pad:
+                        pins['IO'] = pinout[macrocell['pad']]
+                    nodes = {'ff': str(601 + macrocell_idx)} if node else {}
+                    fuses = toolchain.run(
+                        f"#$ PINS {len(pins)} " +
+                        " ".join(f"{name}+:{pin}" for name, pin in pins.items()) + "\n" +
+                        (f"#$ NODES 1 ff+:{nodes['ff']}\n" if nodes else "") +
+                        f".i {len(inputs)}\n.o {len(outputs)}\n.type f\n"
+                        f".ilb {' '.join(inputs)}\n.ob {' '.join(outputs)}\n"
+                        f".phase {'1' * len(outputs)}\n.p {len(cubes)}\n" +
+                        "".join(f"{cube}\n" for cube in cubes) + ".e\n",
+                        None,
+                        f"{device_name}-{package}",
+                        strategy={"logic_doubling":"on", "fast_inlatch":"on"},
+                        format='tt')
+                    for pterm_range in macrocell['pterm_ranges'].values():
+                        for pterm_fuse in range(*pterm_range):
+                            fuses[pterm_fuse] = 1 # don't care
+                    return fuses
+
+                f_o_comb_d_comb = run_tt(False, True, ['CLK1', 'OE1'],
+                    ['ff.C', 'ff.AP', 'ff.REG'], ['1- 100', '-1 010']) # 11
+                f_o_sync_d_comb = run_tt(True, False, ['CLK1', 'OE1'],
+                    ['IO.C', 'IO.AP', 'IO.REG'], ['1- 100', '-1 010']) # 01
+                f_o_comb_d_pt2  = run_tt(True, True, ['CLK1', 'OE1'],
+                    ['IO', 'ff.C', 'ff.AP', 'ff.REG'], ['1- 0100', '-1 1011']) # 10
+                f_o_sync_d_fast = run_tt(True, True, ['CLK1', 'IO', 'OE1'],
+                    ['ff.C', 'ff.AP', 'ff.REG'], ['1-- 100', '--1 010', '-1- 001']) # 00
 
             # There is no way to enable OE with fast inlatch also enabled, so do this ourselves.
             oe_mux_fuses = macrocell['oe_mux']['fuses']

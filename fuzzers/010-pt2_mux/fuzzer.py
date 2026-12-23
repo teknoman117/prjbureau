@@ -1,4 +1,4 @@
-from util import database, toolchain, bitdiff, progress
+from util import database, toolchain, bitdiff, buried, progress
 
 
 with database.transact() as db:
@@ -7,12 +7,32 @@ with database.transact() as db:
 
         package, pinout = next(iter(device["pins"].items()))
         for macrocell_name, macrocell in device["macrocells"].items():
-            if macrocell['pad'] not in pinout:
+            progress(1)
+
+            if buried.needed(device, pinout):
+                # The same two functions as below, as the input of a flip-flop node. The fitter
+                # may route and allocate them in another way, hence the scope.
+                def run_node(gate):
+                    return buried.run(
+                        device_name, device, package, pinout, macrocell_name,
+                        f"wire Y1, Y2; "
+                        f"AND2 a1(CLK1, CLK2, Y1); "
+                        f"AND2 a2(OE1, R, Y2); "
+                        f"{gate} n(Y1, Y2, D); "
+                        f"DFF dff(.CLK(1'b0), .D(D), .Q(Q));",
+                        strategy={"xor_synthesis": "on"})
+                with_node = {
+                    "pt2_mux":
+                        bitdiff.describe(1, {"xor": run_node("XNOR2"), "sum": run_node("NOR2")},
+                                         scope=range(*device['ranges']['macrocells'])),
+                }
+                if macrocell['pad'] not in pinout:
+                    macrocell.update(with_node)
+                    continue
+            elif macrocell['pad'] not in pinout:
                 progress()
                 print(f"Skipping {macrocell_name} on {device_name} because it is not bonded out")
                 continue
-            else:
-                progress(1)
 
             def run(code):
                 return toolchain.run(
@@ -52,3 +72,5 @@ with database.transact() as db:
                 "pt2_mux":
                     bitdiff.describe(1, {"xor": f_xnor, "sum": f_nor}),
             })
+            if buried.needed(device, pinout):
+                buried.check(macrocell_name, "pt2_mux", macrocell["pt2_mux"], with_node["pt2_mux"])
