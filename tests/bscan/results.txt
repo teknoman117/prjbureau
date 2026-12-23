@@ -166,6 +166,37 @@ The predictions of util.layout (python3 -m util.bscancase run predicted):
   PASS  A    predicted_mc88_fb                    8:101
   PASS  A    predicted_spare                      9(control):11 6:11
 
+Of 2026-12-23, after the database got d_mux, dfast_mux and low_power of the
+macrocells without a pin from the layout rule (fuzzers/037-layout; the
+`derived` node):
+
+The same three cases again (python3 -m util.bscancase run predicted), with
+predicted_d_mux's design setting d_mux and dfast_mux of MC2 by name where it
+had set the rule's fuses by number (the fuse map built from the names was the
+one built from the numbers, fuse for fuse, before the macrocells below were
+added to the design), and five cases more, written with their outcomes
+before they were run and committed with these results: d_mux at `fast` in a macrocell without a pin of each
+other parity and half (MC7, MC82, MC87), and dfast_mux at `pad` in two (MC10,
+MC95), where pin 21 is the control: a macrocell with a pin and the same
+options, which has to load its own pin (driven opposite to PT2). 8 of 8 PASS:
+
+  PASS  A    predicted_d_mux                      10(control):101 12:101
+  PASS  A    predicted_d_mux_mc7                  10(control):101 60:101
+  PASS  A    predicted_d_mux_mc82                 10(control):101 61:101
+  PASS  A    predicted_d_mux_mc87                 10(control):101 58:101
+  PASS  A    predicted_dfast_mux_mc10             21(control):010 5:111
+  PASS  A    predicted_dfast_mux_mc95             21(control):010 63:111
+  PASS  A    predicted_mc88_fb                    8:101
+  PASS  A    predicted_spare                      9(control):11 6:11
+
+      predicted_dfast_mux: the pin shows the complement of the register, so the
+      register read 0 at every reading: not PT2 (0, 1, 0) and not the
+      combinatorial function (1). 0 is also what a register holds after
+      programming; the cases do not show what it loads.
+
+The session again, after that (python3 -m util.bscancase session): 108 of 108
+PASS, 7 min 27 s, every reading the one listed above.
+
 Earlier runs of the same day are not kept: two defects of the tool spoiled them
 (designs that were not what their case.py said, and an OpenOCD that stopped
 answering); the commit "bscan: three defects found in the first bench session"

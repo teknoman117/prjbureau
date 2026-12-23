@@ -1,14 +1,28 @@
-# Predictions of util.layout (notes/layout.txt), put to the chip. NOT part of the default
-# session: these designs set fuses that the database does not name, at places that a regularity
-# of the named ones suggests. They are run by name (python3 -m util.bscancase run predicted).
+# What util.layout says of places that the fitter never used (notes/layout.txt), put to the
+# chip. NOT part of the default session: the designs set interconnect fuses that the database
+# does not name, at places that a regularity of the named ones suggests. They are run by name
+# (python3 -m util.bscancase run predicted).
 #
-#   d_mux / dfast_mux of a macrocell without a pin (MC2). Its register is clocked by PT4 =
-#       pin 50; its sum is empty, so its combinatorial function is constantly 1 (the complement
-#       of an empty sum). The predicted d_mux fuse is set to the value that is `fast` in every
-#       other macrocell and the predicted dfast_mux fuse to `pt2`, with PT2 = pin 45: if the
-#       prediction holds the register loads pin 45, if not it loads 1. Its feedback (fb_mux
-#       sync) is shown, complemented, on pin 12 (MC3). MC5 (pin 11, shown on pin 10 by MC6) is
-#       the same with the known fuses of a macrocell that has a pin: the control.
+#   d_mux / dfast_mux of a macrocell without a pin. The database has these options from the
+#       layout rule, not from a fit (fuzzers/037-layout; the device's `derived` node), and
+#       this design sets them by name. One macrocell of each class of the rule: MC2 (odd index
+#       in its block, first half of the device), MC7 (even, first half), MC82 (odd, second
+#       half), MC87 (even, second half). The register of each is clocked by PT4 = pin 50; its
+#       sum is empty, so its combinatorial function is constantly 1 (the complement of an
+#       empty sum). d_mux is `fast` and dfast_mux `pt2`, with PT2 = pin 45: if the fuses are
+#       those options the register loads pin 45, if not it loads 1. Its feedback (fb_mux sync)
+#       is shown, complemented, on a pin: MC2 on pin 12 (MC3), MC7 on pin 60 (MC93), MC82 on
+#       pin 61 (MC94), MC87 on pin 58 (MC91). MC5 (pin 11, shown on pin 10 by MC6) is the same
+#       with the fuses that the fitter gave for a macrocell that has a pin: the control.
+#       Until 2026-12-23 the design set the fuses of MC2 by number, from the rule; with the
+#       names the fuse map of that design was the same, fuse for fuse.
+#       In all of these the dfast_mux fuse has the value that the fitter left there (`pt2` is
+#       the value of an unused macrocell's fuse): they show the d_mux fuse. For the dfast_mux
+#       fuse, MC10 (odd index, first half; shown on pin 5 by MC14) and MC95 (even, second
+#       half; shown on pin 63 by MC97) are the same with dfast_mux `pad`: if the fuse is that
+#       option, the register no longer loads PT2 (what it loads from a pad that has no pin,
+#       the case does not say); if not, it loads PT2 as before. MC17 (pin 22, shown on pin 21
+#       by MC19) is the control: a macrocell with a pin and the same options loads its pin.
 #   MC88_FB at the one unnamed position 6 of block A (line 24). MC88's feedback is pin 44's
 #       level (its own output is off); MC11 (pin 8) has that line as its only term and shows
 #       its complement.
@@ -20,10 +34,12 @@
 # low_power of a macrocell without a pin has no effect that a boundary scan can see.
 
 from util.bscancase import Case
-from util.layout import macrocell_layout
 
 DEFAULT = False
 B, K, A = 45, 50, 44
+PINLESS = {'MC2': 12, 'MC7': 60, 'MC82': 61, 'MC87': 58}     # macrocell: the pin that shows it
+FROM_PAD = {'MC10': 5, 'MC95': 63}          # the same with dfast_mux `pad`
+PAD, PAD_SHOWN = 22, 21                     # the control of those: MC17, shown by MC19
 
 
 def line(d, block, index, position):
@@ -43,18 +59,29 @@ def term_of_line(d, macrocell, pterm, block, switch):
 
 
 def design(d):
-    predicted = macrocell_layout(d.device)['predicted']
-    known = d.device['macrocells']['MC5']
     # the three lines first, so that no other signal is put on them
     mc88, unnamed, gnd0 = line(d, 'A', 24, 6), line(d, 'A', 36, 3), line(d, 'A', 2, 3)
 
-    d.macrocell('MC2', fb_mux='sync')
-    d.term('MC2', 'PT2', d.net(B))
-    d.term('MC2', 'PT4', d.net(K))
-    d.fuses[predicted['MC2', 'd_mux'][0]] = known['d_mux']['values']['fast']
-    d.fuses[predicted['MC2', 'dfast_mux'][0]] = known['dfast_mux']['values']['pt2']
-    d.macrocell('MC3')
-    d.term('MC3', 'PT1', d.fb('MC2'))
+    for macrocell, shown in PINLESS.items():
+        assert macrocell in d.device['derived']['macrocells']
+        d.macrocell(macrocell, fb_mux='sync', d_mux='fast', dfast_mux='pt2')
+        d.term(macrocell, 'PT2', d.net(B))
+        d.term(macrocell, 'PT4', d.net(K))
+        d.macrocell(shown)
+        d.term(shown, 'PT1', d.fb(macrocell))
+
+    for macrocell, shown in FROM_PAD.items():
+        assert macrocell in d.device['derived']['macrocells']
+        d.macrocell(macrocell, fb_mux='sync', d_mux='fast', dfast_mux='pad')
+        d.term(macrocell, 'PT2', d.net(B))
+        d.term(macrocell, 'PT4', d.net(K))
+        d.macrocell(shown)
+        d.term(shown, 'PT1', d.fb(macrocell))
+    d.macrocell(PAD, fb_mux='sync', d_mux='fast', dfast_mux='pad', oe_mux='GND')
+    d.term(PAD, 'PT2', d.net(B))
+    d.term(PAD, 'PT4', d.net(K))
+    d.macrocell(PAD_SHOWN)
+    d.term(PAD_SHOWN, 'PT1', d.fb(d.mc(PAD)))
 
     d.macrocell('MC5', fb_mux='sync', d_mux='fast', dfast_mux='pt2', oe_mux='GND')
     d.term('MC5', 'PT2', d.net(B))
@@ -73,18 +100,44 @@ def design(d):
     term_of_line(d, 'MC8', 'PT1', 'A', gnd0)
 
 
+def d_mux(name, macrocell, of_class):
+    pin = PINLESS[macrocell]
+    return Case(name, "Are the fuses that the layout rule gives for d_mux and dfast_mux of "
+                f"a macrocell without a pin ({macrocell}{of_class}) those options?",
+                A="yes: its register loads PT2", B="no: it loads its combinatorial function, 1",
+                steps=[
+                    ('drive', {B: 0, K: 0, A: 0}), ('pulse', K), ('check', {10: 1}),
+                    ('read', {pin: {'A': 1, 'B': 0}}),
+                    ('drive', {B: 1}), ('pulse', K), ('check', {10: 0}),
+                    ('read', {pin: {'A': 0, 'B': 0}}),
+                    ('drive', {B: 0}), ('pulse', K), ('check', {10: 1}),
+                    ('read', {pin: {'A': 1, 'B': 0}}),
+                ])
+
+
+def dfast_mux(name, macrocell, of_class):
+    pin = FROM_PAD[macrocell]
+    return Case(name, "Is the fuse that the layout rule gives for dfast_mux of a macrocell "
+                f"without a pin ({macrocell}: {of_class}) that option?",
+                A="yes: with `pad` its register no longer loads PT2",
+                B="no: it loads PT2 as with `pt2`",
+                steps=[
+                    ('drive', {B: 0, K: 0, A: 0, PAD: 1}), ('pulse', K),
+                    ('check', {PAD_SHOWN: 0}), ('read', {pin: {'A': 'ANY', 'B': 1}}),
+                    ('drive', {B: 1, PAD: 0}), ('pulse', K),
+                    ('check', {PAD_SHOWN: 1}), ('read', {pin: {'A': 'SAME', 'B': 0}}),
+                    ('drive', {B: 0, PAD: 1}), ('pulse', K),
+                    ('check', {PAD_SHOWN: 0}), ('read', {pin: {'A': 'SAME', 'B': 1}}),
+                ])
+
+
 CASES = [
-    Case('predicted_d_mux', "Are the fuses that the layout rule gives for d_mux and dfast_mux of "
-         "a macrocell without a pin (MC2) those options?",
-         A="yes: its register loads PT2", B="no: it loads its combinatorial function, 1",
-         steps=[
-             ('drive', {B: 0, K: 0, A: 0}), ('pulse', K), ('check', {10: 1}),
-             ('read', {12: {'A': 1, 'B': 0}}),
-             ('drive', {B: 1}), ('pulse', K), ('check', {10: 0}),
-             ('read', {12: {'A': 0, 'B': 0}}),
-             ('drive', {B: 0}), ('pulse', K), ('check', {10: 1}),
-             ('read', {12: {'A': 1, 'B': 0}}),
-         ]),
+    d_mux('predicted_d_mux', 'MC2', ''),
+    d_mux('predicted_d_mux_mc7', 'MC7', ': even index in its block, first half'),
+    d_mux('predicted_d_mux_mc82', 'MC82', ': odd index in its block, second half'),
+    d_mux('predicted_d_mux_mc87', 'MC87', ': even index in its block, second half'),
+    dfast_mux('predicted_dfast_mux_mc10', 'MC10', 'odd index in its block, first half'),
+    dfast_mux('predicted_dfast_mux_mc95', 'MC95', 'even index in its block, second half'),
     Case('predicted_mc88_fb', "Is the unnamed position 6 of line 24 of block A the feedback of "
          "MC88?",
          A="yes: the line follows it", B="no: the line does not change",

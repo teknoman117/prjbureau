@@ -74,9 +74,13 @@ build`.
   cascade_ends  the last macrocell of a block into the first of the next and of
                 its own
   gclk_fourth   the unnamed combination of a global clock mux (bridge to pin 2)
-  predicted     NOT in the session: three predictions of util.layout (notes/layout.txt)
-                about fuses that the database does not name, run by name:
+  predicted     NOT in the session: what util.layout says of places that the fitter
+                never used (notes/layout.txt), run by name:
                 python3 -m util.bscancase run predicted
+                d_mux and dfast_mux of macrocells without a pin, which the
+                database has from the layout rule and not from a fit (its
+                `derived` node), set by name; and two interconnect positions
+                that the database does not name, set by number
 
 The bench session (about eight minutes):
 
