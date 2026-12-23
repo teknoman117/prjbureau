@@ -285,6 +285,23 @@ class Chip:
         assert self.driven is not None, "drive() first"
         return self.bsdl.readings(self._scan(self.bsdl.vector(self.driven)))
 
+    def sequence(self, states):
+        """Drive one state after another ({pin: level} each: exactly these pins are driven, every
+        other pin is released) and return the readings of every pin in each: one scan a state,
+        since the scan that brings the next state captures the pins as the last one left them."""
+        states = [{str(pin): level for pin, level in state.items()} for state in states]
+        if not states:
+            return []
+        if self.driven is not None:
+            self.drive({pin: None for pin in self.driven})
+        self.drive(states[0])
+        readings = []
+        for state in states[1:]:
+            readings.append(self.bsdl.readings(self._scan(self.bsdl.vector(state))))
+            self.driven = state
+        readings.append(self.read())
+        return readings
+
     def release(self):
         """Give the pins back to the device (the register is loaded with the vector that drives
         nothing, then BYPASS)."""
