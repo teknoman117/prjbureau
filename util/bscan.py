@@ -162,7 +162,7 @@ class OpenOCDError(Exception):
 class OpenOCD:
     """A connection to the Tcl server of an OpenOCD process."""
 
-    def __init__(self, host='localhost', port=6666, process=None, timeout=120):
+    def __init__(self, host='localhost', port=6666, process=None, timeout=60):
         self.process = process
         self.socket = socket.create_connection((host, port), timeout=timeout)
 
@@ -170,17 +170,21 @@ class OpenOCD:
     def start(cls, bench, idcode, ir_length, port=6666):
         """Start OpenOCD for the adapter of `bench` (tests/bscan/bench.json) and one tap
         `cpld.tap`, and connect to it."""
+        # OpenOCD writes the result of every command to its log as well: the log goes to a file
+        # (a pipe that nobody reads fills up, and OpenOCD then stops)
+        log = tempfile.TemporaryFile('w+')
         process = subprocess.Popen(
             ['openocd', *sum((['-f', name] for name in bench['openocd']['config']), []),
              '-c', f"adapter speed {bench['openocd']['speed_khz']}",
              '-c', 'transport select jtag',
              '-c', f"jtag newtap cpld tap -irlen {ir_length} -expected-id 0x{idcode:08x}",
              '-c', f"tcl_port {port}", '-c', 'init'],
-            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            stdout=subprocess.DEVNULL, stderr=log, text=True)
         deadline = time.time() + 15
         while True:
             if process.poll() is not None:
-                raise OpenOCDError("OpenOCD ended: " + process.stderr.read().strip())
+                log.seek(0)
+                raise OpenOCDError("OpenOCD ended: " + log.read().strip())
             try:
                 return cls(port=port, process=process)
             except OSError:
@@ -365,17 +369,24 @@ def program(openocd, path, bench, part=None):
 # ---- the first session: what the cells do, and the bridges ----
 
 def bridge_test(chip, bench):
-    """Whether every bridge of the bench is there: its I/O pin is driven both ways and the
-    dedicated pin's input cell has to follow. [(bridge, ok, readings)]."""
+    """Whether every bridge of the bench is there, one at a time: its I/O pin is driven to 0, 1
+    and 0, each for the time of one reading, and both its own pad and the dedicated pin's input
+    cell have to read that level. At the first reading that does not (the wire is missing, or
+    something else drives the node), the pin is released at once and the bridge is not tried
+    again. [(bridge, ok, readings)], a reading being (level driven, pad of the I/O pin, pad of
+    the dedicated pin)."""
     results = []
     for bridge in bench['bridges']:
-        seen = []
+        source, target, seen, ok = str(bridge['from']), str(bridge['to']), [], True
         for level in (0, 1, 0):
-            chip.drive({str(bridge['from']): level})
-            seen.append(chip.read()[str(bridge['to'])]['pad'])
-        chip.drive({str(bridge['from']): None})
-        results.append((bridge, seen == [0, 1, 0], seen))
-    chip.release()
+            chip.drive({source: level})
+            readings = chip.read()
+            seen.append((level, readings[source]['pad'], readings[target]['pad']))
+            if seen[-1] != (level, level, level):
+                ok = False
+                break
+        chip.release()
+        results.append((bridge, ok, seen))
     return results
 
 
@@ -462,8 +473,8 @@ def main():
             failed = 0
             for bridge, ok, seen in bridge_test(chip, bench):
                 print(f"bridge pin {bridge['from']} -> pin {bridge['to']} ({bridge['for']}): "
-                      f"{'there' if ok else 'MISSING OR WRONG'} (pin {bridge['to']} read {seen} "
-                      f"for 0, 1, 0)")
+                      f"{'there' if ok else 'MISSING OR WRONG'}; (driven, pin {bridge['from']}, "
+                      f"pin {bridge['to']}) read {seen}")
                 failed += not ok
             raise SystemExit(1 if failed else 0)
         elif args.command == 'selftest':

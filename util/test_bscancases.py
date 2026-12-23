@@ -10,6 +10,20 @@ from . import bscan, bscancase
 bench = bscan.load_bench()
 
 
+class DesignTestCase(unittest.TestCase):
+    def test_options_that_share_a_fuse(self):
+        # an option asked for is what the fuse map has, whatever the fitter's macrocell has for
+        # the option that shares its fuse
+        design = bscancase.Design(bench)
+        name = design.macrocell(41, o_mux='sync', xor_a_mux='VCC_pt2', xor_invert='on')
+        options = design._options(name)
+        self.assertEqual((options['o_mux'], options['dfast_mux']), ('sync', 'pad'))
+        self.assertEqual((options['xor_a_mux'], options['cas_mux']), ('VCC_pt2', 'sum'))
+        self.assertEqual((options['xor_invert'], options['reset']), ('on', 'GND'))
+        with self.assertRaises(AssertionError):
+            design.macrocell(40, o_mux='sync', dfast_mux='pt2')
+
+
 class CasesTestCase(unittest.TestCase):
     def test_every_design(self):
         self.assertGreaterEqual(len(bscancase.directories()), 16)

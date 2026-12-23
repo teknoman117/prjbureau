@@ -108,12 +108,18 @@ class Design:
         fitter leaves a term it does not use). `term` then gives it terms."""
         name = pin_or_name if str(pin_or_name).startswith('MC') else self.mc(pin_or_name)
         macrocell = self.device['macrocells'][name]
-        for option_name, value in {**self.output_options, **options}.items():
+        for option_name, value in self.output_options.items():
             if option_name in macrocell:
                 self._set(macrocell[option_name], value)
-            else:
-                assert option_name in self.output_options and option_name not in options, \
-                       f"{name} has no option {option_name}"
+        # the options asked for come last: some options share a fuse with another (xor_a_mux
+        # with cas_mux, xor_invert with reset, o_mux with dfast_mux), and the fitter's value
+        # of the other must not undo them
+        for option_name, value in options.items():
+            assert option_name in macrocell, f"{name} has no option {option_name}"
+            self._set(macrocell[option_name], value)
+        for option_name, value in options.items():
+            assert self._get(macrocell[option_name]) == value, \
+                   f"{name}: {option_name} = {value} is undone by another option asked for"
         for first, last in macrocell['pterm_ranges'].values():
             self.fuses[first:last] = 0
         return name
@@ -309,7 +315,8 @@ def run_design(openocd, chip, directory, bench, names=None, expect={}, before=No
         if verdict == 'PASS' and case.name in expect and expect[case.name] != outcome:
             verdict = 'FAIL'
             lines.append(f"    expected outcome {expect[case.name]}")
-        out(f"{verdict} {case.name}: {case.question}")
+        out(f"{verdict} {case.name}: {case.question}", flush=True) if out is print else \
+            out(f"{verdict} {case.name}: {case.question}")
         if outcome in ('A', 'B'):
             out(f"    outcome {outcome}: {case.outcomes[outcome]}")
         elif outcome == 'A=B':
