@@ -46,12 +46,16 @@ def design(d):
 
 
 CASES = [
+    # Asked a second time as "always driven, or enabled by PT5 (driven while PT5 is 1)?": the
+    # chip read neither (2026-12-22, ATF1508AS: its own enable is 0 for PT5 at 0 and at 1).
     Case('oe_pt5_in_sum_func_oe', "oe_mux at VCC_pt5 while PT5 is in the sum, with pt5_func at "
          "oe: is the pin driven?",
-         A="yes, always", B="no",
+         A="yes, always", B="no, never (not while PT5 is 1 either)",
          steps=[
              ('drive', {A: 0, R: 0, S: 0}), ('check', {40: 1}),
+             ('read', {33: {'A': 1, 'B': 0}}, 'enable'),
              ('drive', {A: 1}), ('check', {40: 0}),
+             ('read', {33: {'A': 1, 'B': 0}}, 'enable'),
              ('release',), ('check', {40: 0}, 'pad'), ('read', {33: {'A': 0, 'B': 'ANY'}}, 'pad'),
              ('drive', {A: 0}),
              ('release',), ('check', {40: 1}, 'pad'), ('read', {33: {'A': 1, 'B': 'SAME'}}, 'pad'),
@@ -61,7 +65,9 @@ CASES = [
          A="yes, always", B="no",
          steps=[
              ('drive', {A: 0, R: 0, S: 0}), ('check', {41: 1, 40: 1}),     # PT5 is in the sum
+             ('read', {41: {'A': 1, 'B': 0}}, 'enable'),
              ('drive', {A: 1}), ('check', {41: 0, 40: 0}),
+             ('read', {41: {'A': 1, 'B': 0}}, 'enable'),
              ('release',), ('check', {40: 0}, 'pad'), ('read', {41: {'A': 0, 'B': 'ANY'}}, 'pad'),
              ('drive', {A: 0}),
              ('release',), ('check', {40: 1}, 'pad'), ('read', {41: {'A': 1, 'B': 'SAME'}}, 'pad'),
