@@ -16,10 +16,8 @@ How it works
 
 ``sample()`` reads every pin with the device running (the ``SAMPLE`` instruction). ``drive()`` takes the pins over (``EXTEST``): the pins named are driven, every other pin is released; ``read()`` then reads the register, and ``release()`` gives the pins back. A reading of a pin has up to three parts, named for the cell they come from: ``pad`` (the input cell), ``core`` (the output cell) and ``enable`` (the control cell).
 
-.. warning::
-
-   What these cells capture and drive on a chip has not been established yet: in particular, whether a level driven onto a pin reaches the design while the pins are taken over, and whether an output cell then reads what the design would drive. ``python3 -m util.bscan selftest`` programs a design made for the question (``tests/bscan/selftest``) and prints what it reads; it has not been run on a device.
+What the cells do was read from an ATF1508AS on 2026-12-22 with ``python3 -m util.bscan selftest``, which programs a design made for the question (``tests/bscan/selftest``): an input cell reads the level on its pin, and what is driven on a pin that the register drives; an output cell reads what the design would drive, also while the pins are taken over, and a level driven onto another pin reaches the design then; a control cell reads the device's own enable of its pin; and while the pins are taken over the design's outputs do not reach them.
 
 The tool programs a fuse map only after ``util.bscan.checked_fuse_map`` has passed it: it has to be a file of ``tests/bscan/``, for the device of the bench, with the JTAG pins kept as JTAG pins (:fuse:`jtag_pin_func`), and it may not drive a pin that the bench says is not to be driven. Nothing is sent before that. Programming is ``util.fuseconv``'s vendor flow, played by OpenOCD.
 
-``util.bscancase`` runs the cases of ``tests/bscan/``: questions about what a device does, each with two outcomes and the readings that tell them apart; ``tests/bscan/README.txt`` has the list, the wires that the bench needs, and the session to run. No case has been run on a chip yet.
+``util.bscancase`` runs the cases of ``tests/bscan/``: questions about what a device does, each with two outcomes and the readings that tell them apart; ``tests/bscan/README.txt`` has the list, the wires that the bench needs, and the session to run; ``tests/bscan/results.txt`` has what every case read on a chip.

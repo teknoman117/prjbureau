@@ -1,0 +1,150 @@
+What the cases of this directory read on a chip.
+
+Device: an ATF1508AS in PLCC84 (IDCODE 0150803f) on the bench of bench.json.
+Date: 2026-12-22. Each line: PASS or FAIL, the outcome read (A, B, or A=B where
+both outcomes say the same), the case, and the readings in the order they were
+taken, as pin:values ((control) marks the readings that have to be so whatever
+the answer is). What A and B are is in the case.py of the case.
+
+The self-test (python3 -m util.bscan selftest), what the boundary cells do:
+  * a pin's input cell reads the level on the pin, with the device running and
+    while the pins are taken over; a pin that the register drives reads what
+    is driven;
+  * a pin's output cell reads what the design would drive, also while the pins
+    are taken over, and a level driven onto another pin reaches the design
+    then: the output that copies pin 44 read 1 and 0 as pin 44 was driven;
+  * a pin's control cell reads the device's own enable: 1 for the design's
+    three outputs, 0 for the pads it does not use;
+  * while the pins are taken over the design's outputs do not reach the pins:
+    the pad of the copying output stayed where it was while its output cell
+    changed;
+  * an output with an empty sum read 1 with xor_invert off and 0 with it on.
+
+The bridges (python3 -m util.bscan bridges), (driven, I/O pin, dedicated pin):
+  54 -> 1, 55 -> 2, 56 -> 84: each (0, 0, 0), (1, 1, 1), (0, 0, 0).
+
+The session (python3 -m util.bscancase session): 92 of 92 PASS, 6 min 4 s.
+
+  PASS  A    cascade_neighbour                    30(control):1 28(control):0 30:1 28:1
+  PASS  A    cascade_chain                        9(control):01 9:1
+  PASS  A    cascade_8_to_9                       17(control):1 17:1
+  PASS  A    clock_enable                         41(control):101 41:0
+  PASS  B    fast_pt2_sum                         41(control):10 41:1 40(control):01
+  PASS  A    ff_edge                              41(control):10 41:111
+  PASS  A    latch_level                          40(control):01 40:00
+  PASS  A    gclk2_off_edge                       40(control):10 40:111
+  PASS  A    gclk3_off_edge                       39(control):10 39:111
+  PASS  B    gclk2_on_edge                        40(control):10 40:000
+  PASS  B    gclk3_on_edge                        39(control):10 39:000
+  PASS  A    gclk1_c1_pad                         41:010
+  PASS  A    gclk2_c2_pad                         40(control):0 40:01
+  PASS  A    gclk3_m128_pad                       39(control):0 39:01
+  PASS  A    gclk1_c2_pad                         41(control):0 41:01
+  PASS  A    gclk2_m128_pad                       40(control):0 40:01
+  PASS  A    gclk3_c1_pad                         39:010
+  PASS  A    gclk1_m128_pad                       41(control):0 41:01
+  PASS  A    gclk2_c1_pad                         40:010
+  PASS  A    gclk3_c2_pad                         39(control):0 39:01
+  PASS  A    gclr_off                             41:10
+  PASS  B    gclr_on                              41:01
+  PASS  A    goe1_off                             63:01 64:0 65:0 67:0 68:0 69:0
+  PASS  A    goe2_off                             64:01 63:0 65:0 67:0 68:0 69:0
+  PASS  A    goe3_off                             65:01 63:0 64:0 67:0 68:0 69:0
+  PASS  A    goe4_off                             67:01 63:0 64:0 65:0 68:0 69:0
+  PASS  A    goe5_off                             68:01 63:0 64:0 65:0 67:0 69:0
+  PASS  A    goe6_off                             69:01 63:0 64:0 65:0 67:0 68:0
+  PASS  B    goe1_on                              63:10 64:1 65:1 67:1 68:1 69:1
+  PASS  B    goe2_on                              64:10 63:1 65:1 67:1 68:1 69:1
+  PASS  B    goe3_on                              65:10 63:1 64:1 67:1 68:1 69:1
+  PASS  B    goe4_on                              67:10 63:1 64:1 65:1 68:1 69:1
+  PASS  B    goe5_on                              68:10 63:1 64:1 65:1 67:1 69:1
+  PASS  B    goe6_on                              69:10 63:1 64:1 65:1 67:1 68:1
+  PASS  A    goe1_pin                             63:01
+  PASS  A    goe4_pin                             67:01
+  PASS  A    goe1_m104_pad                        63(control):0 64(control):00 65(control):00 68(control):00 69(control):00 73(control):00 63:10
+  PASS  A    goe2_m125_pad                        63(control):00 64(control):0 65(control):00 68(control):00 69(control):00 73(control):00 64:10
+  PASS  A    goe3_m109_pad                        63(control):00 64(control):00 65(control):0 68(control):00 69(control):00 73(control):00 65:10
+  PASS  A    goe4_m80_pad                         63(control):00 64(control):00 65(control):00 68(control):0 69(control):00 73(control):00 68:10
+  PASS  A    goe5_m128_pad                        63(control):00 64(control):00 65(control):00 68(control):00 69(control):0 73(control):00 69:10
+  PASS  A    goe6_mc16_fb                         63(control):00 64(control):00 65(control):00 68(control):00 69(control):00 73(control):0 73:10
+  PASS  A    goe1_m56_pad                         63(control):0 64(control):00 65(control):00 63:10
+  PASS  A    goe2_m27_pad                         63(control):00 64(control):0 65(control):00 64:10
+  PASS  A    goe3_m29_pad                         63(control):00 64(control):00 65(control):0 65:10
+  PASS  A    goe1_m72_pad                         63(control):0 64(control):00 65(control):00 63:10
+  PASS  A    goe2_m45_pad                         63(control):00 64(control):0 65(control):00 64:10
+  PASS  A    goe3_m61_pad                         63(control):00 64(control):00 65(control):0 65:10
+  PASS  A    goe2_m93_pad                         64(control):0 65(control):00 64:10
+  PASS  A    goe3_m77_pad                         64(control):00 65(control):0 65:10
+  PASS  B    oe_pt5_in_sum_func_oe                40(control):1001 33 enable:00 33:00
+  PASS  A    oe_pt5_in_sum                        41(control):10 40(control):1001 41 enable:11 41:01
+  PASS  A    disabled_output                      37(control):01 36:10
+  PASS  A    open_collector                       34(control):01 35(control):0 35:0
+  PASS  A    pterm_all_0                          37(control):10 41:11
+  PASS  A    pterm_all_1                          37(control):10 40:00
+  PASS  A    pterm_power_off                      37(control):10 39:11
+  PASS  B    reset_option                         41:0 40:0 41(control):10 40(control):10
+  PASS  A    reset_and_set                        41(control):101 41:0
+  PASS  A    tff                                  41(control):0 40(control):00001 41:1011
+  PASS  A=B  xor_flb_sum_sum_VCC_pt12_off         41:1000100010001000
+  PASS  B    xor_flb_sum_sum_VCC_pt12_on          40:0111011101110111
+  PASS  A=B  xor_flb_sum_sum_ff_qn_off            39:1000100001110111
+  PASS  B    xor_flb_sum_sum_ff_qn_on             37:0111011110001000
+  PASS  A=B  xor_flb_sum_VCC_pt2_VCC_pt12_off     36:1111000011110000
+  PASS  B    xor_flb_sum_VCC_pt2_VCC_pt12_on      35:1111111111111111
+  PASS  A=B  xor_flb_sum_VCC_pt2_ff_qn_off        34:0000000011111111
+  PASS  B    xor_flb_sum_VCC_pt2_ff_qn_on         33:1111111100000000
+  PASS  A=B  xor_flb_xor_sum_VCC_pt12_off         31:0110011001100110
+  PASS  B    xor_flb_xor_sum_VCC_pt12_on          30:0101010101010101
+  PASS  A=B  xor_flb_xor_sum_ff_qn_off            29:1010101001010101
+  PASS  B    xor_flb_xor_sum_ff_qn_on             28:0101010110101010
+  PASS  A=B  xor_flb_xor_VCC_pt2_VCC_pt12_off     27:0011110000111100
+  PASS  B    xor_flb_xor_VCC_pt2_VCC_pt12_on      25:0011001100110011
+  PASS  A=B  xor_flb_xor_VCC_pt2_ff_qn_off        24:1100110000110011
+  PASS  B    xor_flb_xor_VCC_pt2_ff_qn_on         63:0011001111001100
+  PASS  A=B  xor_sum_sum_sum_VCC_pt12_off         41:1000000010000000
+  PASS  B    xor_sum_sum_sum_VCC_pt12_on          40:0111111101111111
+  PASS  A=B  xor_sum_sum_sum_ff_qn_off            39:1000000001111111
+  PASS  B    xor_sum_sum_sum_ff_qn_on             37:0111111110000000
+  PASS  A=B  xor_sum_sum_VCC_pt2_VCC_pt12_off     36:0000000000000000
+  PASS  B    xor_sum_sum_VCC_pt2_VCC_pt12_on      35:1111111111111111
+  PASS  A=B  xor_sum_sum_VCC_pt2_ff_qn_off        34:0000000011111111
+  PASS  B    xor_sum_sum_VCC_pt2_ff_qn_on         33:1111111100000000
+  PASS  A=B  xor_sum_xor_sum_VCC_pt12_off         31:0110110001101100
+  PASS  B    xor_sum_xor_sum_VCC_pt12_on          30:0101111101011111
+  PASS  A=B  xor_sum_xor_sum_ff_qn_off            29:1010000001011111
+  PASS  B    xor_sum_xor_sum_ff_qn_on             28:0101111110100000
+  PASS  A=B  xor_sum_xor_VCC_pt2_VCC_pt12_off     27:1100110011001100
+  PASS  B    xor_sum_xor_VCC_pt2_VCC_pt12_on      25:0011001100110011
+  PASS  A=B  xor_sum_xor_VCC_pt2_ff_qn_off        24:1100110000110011
+  PASS  B    xor_sum_xor_VCC_pt2_ff_qn_on         63:0011001111001100
+
+reset_option as it was first written (A: 1 where the fuse says VCC and 0 where
+it says GND; B: the other way round), run before it was restated:
+
+  FAIL  -    reset_option                         41:0 40:0 41(control):10 40(control):10
+      neither outcome fits: both registers read 0.
+
+oe_pt5_in_sum_func_oe asked as "always driven (A), or enabled by PT5 (B)?",
+run between its first form and the one above ("N enable" is the control cell
+of pin N):
+
+  FAIL  -    oe_pt5_in_sum_func_oe                40(control):1001 33 enable:00 33:00
+      neither outcome fits: the device's own enable is 0 for PT5 at 0 and at 1.
+
+The two oe_pt5 lines above are of a run of the `oe` design after that (4 of 4
+PASS); the rest of the session is as it ran.
+
+A case made to fail (python3 -m util.bscancase run ff --expect ff_edge=B):
+  FAIL  A    ff_edge                              expected outcome B
+
+The predictions of util.layout (python3 -m util.bscancase run predicted):
+
+  PASS  A    predicted_d_mux                      10(control):101 12:101
+  PASS  A    predicted_mc88_fb                    8:101
+  PASS  A    predicted_spare                      9(control):11 6:11
+
+Earlier runs of the same day are not kept: two defects of the tool spoiled them
+(designs that were not what their case.py said, and an OpenOCD that stopped
+answering); the commit "bscan: three defects found in the first bench session"
+has what they were. The designs that the first defect did not touch read the
+same then as here.

@@ -72,13 +72,13 @@ What these pages do not establish
 
 Nothing below is stated anywhere in this repository; each needs the experiment named.
 
-* **The XOR term and ``xor_invert``.** That the XOR term is the exclusive OR of ``XT.A`` and ``XT.B`` is in its name and in ``notes/xor.txt``, whose factored table has ``out = (a ^ b)`` or its complement for every combination. The table of the PT1/PT2 routing group shows ``xor_invert`` only as a change of ``XT.B``, which is no change in the rows where ``XT.B`` is ``ffqn``, while ``notes/xor.txt`` has the output inverted there too. The function of ``xt`` in today's option names, for all sixteen rows, has to be written down from ``notes/xor.txt`` and checked against it (no device is needed for that), or measured again.
-* **The latch.** ``storage`` is ``latch`` for a design with the vendor's ``LATCH`` cell (``fuzzers/003-ff_type``). Which level of ``FF.CLK`` makes it transparent, and what ``FF.CE`` does to it, is not stated; ``util/tt2.py`` only records that the fitter treats the enable of the EDIF cell and the TT2 ``.LE`` function with opposite polarities. A device test, or a comparison with the vendor's simulation model.
-* **``FF.CLK`` = ``VCC``** (``pt4_mux`` at ``sum`` with ``pt4_func`` at ``clk``): the table has it; what a storage element with a constant clock does (in particular as a latch) is not said.
-* **The cascade.** Which macrocell's ``MC.CASOUT`` is an input of which macrocell's sum term, and what happens at the ends of a logic block. ``fuzzers/008-xor_a_cas_muxes`` only finds the fuse.
-* **The clock enable, the reset and the set**: their active levels (high, as the vendor's cells have them, is assumed throughout), and which wins when reset and set are both active. ``notes/xor.txt`` only says that strobing one sets the storage element to 0 and the other to 1 whatever ``xor_invert`` is.
+* **The latch and the clock enable**: what ``FF.CE`` does to a latch.
+* **``FF.CLK`` = ``VCC``** (``pt4_mux`` at ``sum`` with ``pt4_func`` at ``clk``): the table has it; what a latch with a constant clock does is not said.
+* **The cascade at the ends**: whether the last macrocell of a logic block hands on to the first of another (the eighth does not hand on to the ninth).
+* **The state after a cold power-up**, as distinct from the state after programming: see :ref:`the storage element <storage>`.
 * **Timing and power**: nothing here says what ``low_power``, ``pt_power``, ``slew_rate`` or the feedback choice cost or gain; see :doc:`power` for what the options are.
-* **A product term** with every fuse at ``1``, or with a signal and its complement both in it (:doc:`../schema`, ``pterm_points``).
+
+Everything else that used to be in this list was put to a chip with the cases of ``tests/bscan/`` and is now stated where it belongs on this page.
 
 
 .. _pt1_mux:
@@ -110,20 +110,24 @@ PT1/PT2 routing group
 .. table::
    :widths: auto
 
-   ============== ============ ============ =============== ====== ======== ========= =========
+   ============== ============ ============ =============== ====== ======== ======================== ========= =========
    Configuration                                            Routing
-   -------------------------------------------------------- -----------------------------------
-   xor_a_mux [1]_ xor_b_mux    cas_mux [1]_ xor_invert [2]_ XT.A   XT.B     MC.CASOUT MC.FLB
-   ============== ============ ============ =============== ====== ======== ========= =========
-   ``sum``        ``VCC_pt12`` ``GND``      ``on``          ``st`` ``VCC``  ``GND``   ¬\ ``yf``
-   ``sum``        ``VCC_pt12`` ``GND``      ``off``         ``st`` ``y2``   ``GND``   ¬\ ``yf``
-   ``sum``        ``ff_qn``    ``GND``      ``on``          ``st`` ``ffqn`` ``GND``   ¬\ ``yf``
-   ``sum``        ``ff_qn``    ``GND``      ``off``         ``st`` ``ffqn`` ``GND``   ¬\ ``yf``
-   ``VCC_pt2``    ``ff_qn``    ``sum``      ``on``          ``y2`` ``ffqn`` ``st``    ¬\ ``yf``
-   ``VCC_pt2``    ``ff_qn``    ``sum``      ``off``         ``y2`` ``ffqn`` ``st``    ¬\ ``yf``
-   ``VCC_pt2``    ``VCC_pt12`` ``sum``      ``on``          ``y2`` ``VCC``  ``st``    ¬\ ``yf``
-   ``VCC_pt2``    ``VCC_pt12`` ``sum``      ``off``         ``y2`` ``y1``   ``st``    ``VCC``
-   ============== ============ ============ =============== ====== ======== ========= =========
+   -------------------------------------------------------- ------------------------------------------------------------
+   xor_a_mux [1]_ xor_b_mux    cas_mux [1]_ xor_invert [2]_ XT.A   XT.B     xt                       MC.CASOUT MC.FLB
+   ============== ============ ============ =============== ====== ======== ======================== ========= =========
+   ``sum``        ``VCC_pt12`` ``GND``      ``on``          ``st`` ``VCC``  ¬(``XT.A`` ⊕ ``XT.B``)   ``GND``   ¬\ ``yf``
+   ``sum``        ``VCC_pt12`` ``GND``      ``off``         ``st`` ``y2``   ``XT.A`` ⊕ ``XT.B``      ``GND``   ¬\ ``yf``
+   ``sum``        ``ff_qn``    ``GND``      ``on``          ``st`` ``ffqn`` ¬(``XT.A`` ⊕ ``XT.B``)   ``GND``   ¬\ ``yf``
+   ``sum``        ``ff_qn``    ``GND``      ``off``         ``st`` ``ffqn`` ``XT.A`` ⊕ ``XT.B``      ``GND``   ¬\ ``yf``
+   ``VCC_pt2``    ``ff_qn``    ``sum``      ``on``          ``y2`` ``ffqn`` ¬(``XT.A`` ⊕ ``XT.B``)   ``st``    ¬\ ``yf``
+   ``VCC_pt2``    ``ff_qn``    ``sum``      ``off``         ``y2`` ``ffqn`` ``XT.A`` ⊕ ``XT.B``      ``st``    ¬\ ``yf``
+   ``VCC_pt2``    ``VCC_pt12`` ``sum``      ``on``          ``y2`` ``VCC``  ¬(``XT.A`` ⊕ ``XT.B``)   ``st``    ¬\ ``yf``
+   ``VCC_pt2``    ``VCC_pt12`` ``sum``      ``off``         ``y2`` ``y1``   ``XT.A`` ⊕ ``XT.B``      ``st``    ``VCC``
+   ============== ============ ============ =============== ====== ======== ======================== ========= =========
+
+The column ``xt`` is the combinatorial function, as a pad with :fuse:`o_mux` at ``comb`` shows it. With :fuse:`xor_invert` at ``on`` it is the complement of the exclusive OR of the two inputs: so a macrocell with a plain sum (first row) has ``xt`` = ``st`` with ``on``, and ``xt`` = ¬\ ``st`` with ``off`` (second row, ``y2`` being ``VCC``). This table had no such column before, and read as if ``xt`` were the exclusive OR in every row; ``notes/xor.txt`` had the complement. The cases ``xor_sum`` and ``xor_flb`` of ``tests/bscan/`` read the pad for all 32 combinations of :fuse:`pt1_mux`, :fuse:`pt2_mux` and these four options, for every value of ``pt1``, ``pt2``, a third term of the sum and the register, on an ATF1508AS, 2026-12-22 (``tests/bscan/results.txt``): every one is as the table now has it. With ``ff_qn`` and ``on`` the storage element is a T flip-flop of the sum (case ``tff``).
+
+A macrocell's cascade output goes to the next macrocell of its logic block (``MC38`` to ``MC39``), a macrocell that hands its sum on hands on what it receives with it, and the eighth macrocell of a block does not hand on to the ninth (cases ``cascade_neighbour``, ``cascade_chain``, ``cascade_8_to_9``; on an ATF1508AS, 2026-12-22 (``tests/bscan/results.txt``)).
 
 .. [1] Options :fuse:`xor_a_mux` and :fuse:`cas_mux` share a fuse.
 .. [2] Options :fuse:`xor_invert` and :fuse:`reset` share a fuse.
@@ -195,6 +199,7 @@ PT5 routing group
    ``sum``   —           ``GND``              ``pt5`` ``GND`` ``GND``
    ``sum``   —           ``GOE1``..\ ``GOE6`` ``pt5`` ``GND`` ``GOE1``..\ ``GOE6``
    ``sum``   ``as`` [3]_ ``VCC_pt5``          ``pt5`` ``GND`` ``VCC``
+   ``sum``   ``oe`` [5]_ ``VCC_pt5``          ``pt5`` ``GND`` ``GND``
    ``as_oe`` ``oe``      ``VCC_pt5``          ``GND`` ``GND`` ``pt5``
    ``as_oe`` ``as``      ``GND``              ``GND`` ``pt5`` ``GND``
    ``as_oe`` ``as``      ``GOE1``..\ ``GOE6`` ``GND`` ``pt5`` ``GOE1``..\ ``GOE6``
@@ -202,6 +207,7 @@ PT5 routing group
    ========= =========== ==================== ======= ======= ==================
 
 .. [3] Although ``PT5`` is not routed to to either ``FF.AS`` or ``IO.EN`` in this configuration, :fuse:`pt5_func` must be set to ``as``.
+.. [5] With :fuse:`pt5_func` at ``oe`` the output is never enabled, whatever ``PT5`` is (case ``oe_pt5_in_sum_func_oe``; with ``as`` it always is: case ``oe_pt5_in_sum``; on an ATF1508AS, 2026-12-22 (``tests/bscan/results.txt``)).
 
 .. _d_mux:
 .. _dfast_mux:
@@ -230,7 +236,9 @@ D/Q routing group
 
 .. note::
 
-   The routing of ``PT2`` through :fuse:`dfast_mux` violates rule (1) because it happens regardless of the state of other fuses that affect ``PT2`` (:fuse:`pt2_mux`, etc).
+   With :fuse:`d_mux` at ``fast`` and :fuse:`dfast_mux` at ``pt2`` the storage element is loaded from ``PT2``, and ``PT2`` is then not an input of the sum term, even with :fuse:`pt2_mux` at ``sum`` (case ``fast_pt2_sum``; on an ATF1508AS, 2026-12-22 (``tests/bscan/results.txt``)). This page used to say that the routing of ``PT2`` through :fuse:`dfast_mux` happened regardless of the other fuses that affect ``PT2`` and so violated rule (1).
+
+The pad input of a macrocell whose output is not enabled is the level on the pin, not the storage element (case ``disabled_output``). An output with :fuse:`output_driver` at ``open_drain`` drives its pin for a 0 and not for a 1 (case ``open_collector``).
 
 .. _fb_mux:
 
@@ -262,4 +270,17 @@ FF/latch configuration
 
 :fuse:`reset` is the level of the storage element after power-on reset. It is not an option of its own: it is the fuse of :fuse:`xor_invert`, ``VCC`` where that is ``off`` and ``GND`` where it is ``on``. ``fuzzers/015-o_invert`` has this from the vendor's datasheet ("the state of each output will depend on the polarity of its buffer"), and ``notes/xor.txt`` reports the same seen on a device; the asynchronous reset and set are not affected by it (they make the storage element 0 and 1).
 
-What is not established about the storage element is :ref:`listed above <logic-open>`.
+What the cases of ``tests/bscan/`` read on an ATF1508AS, 2026-12-22 (``tests/bscan/results.txt``):
+
+* A flip-flop loads on the rising edge of its clock, and a latch is transparent while its enable (the clock input) is 1 (cases ``ff_edge``, ``latch_level``).
+* With the clock enable at 0 a flip-flop keeps its state (case ``clock_enable``).
+* With the asynchronous reset and set both active, the storage element is 0: the reset wins (case ``reset_and_set``).
+* After in-system programming a storage element is 0, for both values of the fuse that :fuse:`reset` shares with :fuse:`xor_invert` (case ``reset_option``): the option does not decide that state.
+
+The state of the storage elements when the device starts, and how each part of it is known:
+
+* *External* (the vendor's datasheet): Atmel, "ATF1508AS / ATF1508ASL", Rev. 0784P–PLD–7/05, section "Power-up Reset": "The ATF1508AS is designed with a power-up reset, a feature critical for state machine initialization. At a point delayed slightly from VCC crossing VRST, all registers will be initialized, and the state of each output will depend on the polarity of its buffer." It names no value.
+* *Silicon* (case ``reset_option`` of ``tests/bscan/``, on an ATF1508AS, 2026-12-22): after in-system programming a storage element is 0, for both values of the fuse.
+* *Open*: the value after a cold power-up. A datasheet of the low-power variant is reported to say that the registers are "reset to the low state" (in a third-party copy; not checked against the manufacturer's), and the owner of this fork reads the datasheet as saying 0. A power cycle with the storage elements observed would settle it; boundary scan alone cannot do that, since the device has to be read after it has been without power.
+
+What else is not established about the storage element is :ref:`listed above <logic-open>`.

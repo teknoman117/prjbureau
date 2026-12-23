@@ -6,7 +6,8 @@ the design.jed beside it, keeps the JTAG pins, and its cases drive only pins
 they may (python3 -m util.bscancase check); and every case tells its two
 outcomes apart when a stand-in for OpenOCD reads back what each outcome says
 (python3 -m unittest util.test_bscan util.test_bscancases). Neither says anything
-about a device: that is what a bench session is for.
+about a device: that is what a bench session is for. What every case read on a
+chip is in results.txt, with the device and the date.
 
 The bench (bench.json): an ATF1508AS in PLCC84 on a breakout board, and an
 FT232H as the JTAG adapter (OpenOCD, interface/ftdi/um232h.cfg, 400 kHz).

@@ -106,7 +106,7 @@ This leaf relates block-local networks to product term fuse offsets. All macroce
 
 The networks are ``UIMn_P`` and ``UIMn_N``, the signal that the interconnect switch ``UIMn`` of the block selects and its complement, and ``MCn_FLB``, the :ref:`foldback signal <n-flb>` of a macrocell of the block. A fuse at ``0`` puts its network into the product term; a fuse at ``1`` leaves it out.
 
-How this is known: ``fuzzers/025-uim_mux`` fits a flip-flop whose input is one signal and requires that exactly one fuse of ``PT1`` and exactly one fuse of the interconnect muxes are ``0``; it calls the crosspoint it finds ``_P`` when the input is the signal and ``_N`` when it is its complement (through an inverter). ``fuzzers/016-pt1`` to ``020-pt5`` find the range of a product term as the fuses that are ``1`` when the term has one input in one design and another in a second. ``fuzzers/024-foldback`` finds the ``MCn_FLB`` crosspoints. What a product term is with every fuse at ``1``, or with both crosspoints of one signal at ``0``, no fuzzer shows.
+How this is known: ``fuzzers/025-uim_mux`` fits a flip-flop whose input is one signal and requires that exactly one fuse of ``PT1`` and exactly one fuse of the interconnect muxes are ``0``; it calls the crosspoint it finds ``_P`` when the input is the signal and ``_N`` when it is its complement (through an inverter). ``fuzzers/016-pt1`` to ``020-pt5`` find the range of a product term as the fuses that are ``1`` when the term has one input in one design and another in a second. ``fuzzers/024-foldback`` finds the ``MCn_FLB`` crosspoints. A product term with every fuse at ``0`` (as the fitter leaves a term it does not use) is constantly 0, one with every fuse at ``1`` (as in an erased device) is constantly 1, and a term of a macrocell whose :fuse:`pt_power` is ``off`` is constantly 0 whatever its inputs are: the cases ``pterm_all_0``, ``pterm_all_1`` and ``pterm_power_off`` of ``tests/bscan/``, on an ATF1508AS, 2026-12-22.
 
 Node ``device['macrocells']``
 =============================
@@ -536,7 +536,7 @@ The mux has one fuse for each network it can select. Every named value has at mo
 * ``GND1`` is the value with every fuse at ``1``, as in an erased device: the switch selects nothing, and its output is low.
 * ``GND0`` is the value with the one fuse at ``0`` that the fitter never uses for any network, in the muxes that have such a fuse. Its output is low as well.
 
-That both are low is the statement of ``fuzzers/027-uim_mux`` (and of ``021-goe_mux`` for the global output enable muxes), which refer to hardware tests that are not recorded here; the fuzzers themselves only find that the fitter leaves a mux at ``GND1`` when it does not use it and never produces ``GND0``. In the explorer and in ``util.fusecli`` the two are told apart only by their fuses.
+That both are low is the statement of ``fuzzers/027-uim_mux`` (and of ``021-goe_mux`` for the global output enable muxes), which refer to hardware tests that are not recorded here; the fuzzers themselves only find that the fitter leaves a mux at ``GND1`` when it does not use it and never produces ``GND0``. One ``GND0`` position of an interconnect mux was read low on an ATF1508AS (case ``predicted_spare`` of ``tests/bscan/``, 2026-12-22). In the explorer and in ``util.fusecli`` the two are told apart only by their fuses.
 
 .. admonition:: Completeness
 
@@ -567,6 +567,8 @@ Option ``switch['invert']``
 ---------------------------
 
 This option configures the output buffer of the switch as inverting or non-inverting.
+
+With ``off``, an output enabled by a ``GOEx`` network is enabled while the network's source is 1, a storage element on ``GCLR`` is reset while the pin is 1, and a flip-flop on a ``GCLKx`` network loads on the rising edge of the pin; with ``on``, while it is 0 and on the falling edge. Each named value of a ``GCLKx`` mux makes that pin the network's clock, and 19 of the 24 named pad values of the ``GOEx`` muxes of the ATF1508AS (the other five are the JTAG pads and the pad of the bench's LED), the two dedicated pins and ``MC16_FB`` select that signal (the cases ``goe*``, ``gclr_*`` and ``gclk*`` of ``tests/bscan/``, on an ATF1508AS, 2026-12-22).
 
 Node ``device['config']['pins']``
 =================================
