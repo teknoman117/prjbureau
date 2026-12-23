@@ -4,22 +4,40 @@ Where the fuses are: regularities in the chip database
 `python3 -m util.layout` looks at database.json and nothing else. It finds that
 the places of the fuses that the fuzzers named follow rules without exception,
 and says what those rules would make of the places that have no name. That is a
-prediction, not a finding of the fuzzers: nothing of it is in the database.
-Three of its predictions were put to a chip (tests/bscan/predicted; an
-ATF1508AS, 2026-12-22; tests/bscan/results.txt), and all three read as
-predicted:
+prediction, not a finding of the fuzzers.
 
-  * the fuses that the rule gives for d_mux and dfast_mux of MC2, a macrocell
-    without a pin, set to `fast` and `pt2`: its register loaded PT2
-    (predicted_d_mux);
+One part of it is in the database since 2026-12-23, by the project owner's
+decision: d_mux, dfast_mux and low_power of the ATF1508AS's 32 macrocells
+without a pin (96 leaves), which the last step of the database's build,
+fuzzers/037-layout, names by the rule for macrocell options below, if the
+rule's checks hold (`derivation` in util/layout.py). The device's `derived`
+node lists them; docs/schema.rst says what vouches for them. Nothing else of
+what is predicted here is in the database: not the four output buffer options
+of those macrocells, and nothing of the interconnect.
+
+What was put to a chip (tests/bscan/predicted; an ATF1508AS, 2026-12-22 and
+2026-12-23; tests/bscan/results.txt), all of it read as predicted:
+
+  * d_mux of a macrocell without a pin at `fast` (dfast_mux at `pt2`, the value
+    the fitter leaves there): the register loaded PT2. MC2 on 2026-12-22, with
+    the fuses set by number from the rule (predicted_d_mux); on 2026-12-23,
+    with the options set by name, MC2 again and MC7, MC82 and MC87, which makes
+    one macrocell of each parity and half (predicted_d_mux_mc7, _mc82, _mc87);
+  * dfast_mux of a macrocell without a pin at `pad` (d_mux at `fast`): the
+    register no longer loaded PT2; it read 0, which is neither PT2 nor the
+    combinatorial function (1 in that design), and is what a register holds
+    after programming. MC10 and MC95 (predicted_dfast_mux_mc10, _mc95);
   * the unnamed position 6 of line 24 of block A selected: the line followed
     the feedback of MC88 (predicted_mc88_fb);
   * the unnamed position 3 of line 36 of block A selected: the line was low, as
     the line with the GND0 position 3 of line 2 was (predicted_spare).
 
-That is three of the 256 predicted option fuses and of the 192 unnamed
-positions; the rest is predicted and not read. Its output for the database of
-this commit is at the end.
+That is twelve of the 256 placed option fuses (d_mux and dfast_mux of six
+macrocells; dfast_mux away from the value the fitter leaves in two of them) and
+two of the 192 unnamed positions; the rest is not read. low_power of a
+macrocell without a pin cannot be read by boundary scan.
+The output of `python3 -m util.layout` for the database of this commit is at
+the end.
 
 Macrocell options. The macrocell range is rows of 80 fuses. The first 16
 columns of every row have no named fuse. A macrocell has four columns, which
@@ -31,11 +49,18 @@ of the device its block is in. This holds for every named option fuse of all
 three devices (768, 1536 and 2848 options; no exception).
 
   What it predicts: on the ATF1508AS the 32 macrocells whose pad has a pin in
-  no package have 16 of their 24 places named. The rule puts the seven options
-  they lack (d_mux, dfast_mux, o_mux, oe_mux, output_driver, slew_rate,
-  low_power) on the other 8 places of each: 256 fuses, none of them named by
-  anything else, o_mux and dfast_mux on one fuse as everywhere. Named,
+  no package have, from the fits, 16 of their 24 places named. The rule puts
+  the seven options they lack (d_mux, dfast_mux, o_mux, oe_mux, output_driver,
+  slew_rate, low_power) on the other 8 places of each: 256 fuses, none of them
+  named by anything else, o_mux and dfast_mux on one fuse as everywhere. Named,
   predicted and the 16 empty columns together are the whole range, exactly.
+  (The report below counts as the fits gave it: without the 96 leaves that
+  fuzzers/037-layout then names, which it lists under "named by the rule".)
+
+  One fit bears on it: asked for low power for the whole design (the property
+  MC_power = on), the fitter changes 128 fuses of the ATF1508AS, the 96
+  low_power fuses that the fuzzers named and the 32 that the rule places for
+  the macrocells without a pin, and no other (fuzzers/037-layout requires it).
 
 Interconnect muxes. Seen as a table of (line, position) -> signal, where a
 line is a switch of a block in the block's order and a position a fuse of its
@@ -104,6 +129,12 @@ ATF1508AS
     predicted fuses: 256 distinct, 0 of them named by a known option
     predicted o_mux and dfast_mux of a macrocell share a fuse: {1: 32}
     the region: 3840 fuses = 2816 named + 256 predicted + 768 in the first 16 columns of the rows (exactly)
+    named by the rule (fuzzers/037-layout): d_mux, dfast_mux, low_power of 32 macrocells without a pin, 96 leaves
+      the rule gives the place of 2848 option leaves of the fuzzers, with no exception
+      the macrocells without a pin lack d_mux, dfast_mux, low_power, o_mux, oe_mux, output_driver, slew_rate: 256 fuses placed, none of them named; 2816 named + 256 placed + 768 empty = 3840
+      d_mux: values {"comb": 1, "fast": 0} in 96 macrocells with a pin, 4 classes of parity and half
+      dfast_mux: values {"pad": 0, "pt2": 1} in 96 macrocells with a pin, 4 classes of parity and half
+      low_power: values {"off": 0, "on": 1} in 96 macrocells with a pin, 4 classes of parity and half
   interconnect muxes
     blocks with the same table of (line, position) -> signal: [['A', 'B', 'C', 'D'], ['E', 'F', 'G', 'H']]
     blocks ABCD, each: 1080 positions = {'GND0': 13, 'dedicated input': 20, 'feedback': 639, 'pad': 384, 'unnamed': 24}; a feedback is selectable 5 times, but {'MC88_FB': 4}; a pad {4: 96} (times: pads)

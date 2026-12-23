@@ -10,7 +10,9 @@ How it works
 
 The fuzzers, ``fuzzers/NNN-NAME/fuzzer.py``, run in order of their numbers. ``000-init`` writes the database afresh, with every device and none of the fuzzers' findings; every later one runs the vendor's fitter (through :doc:`util.runner <runner>`) on designs of its own and adds what the fuses it set tell. With devices named, the fuzzers see only those (``PRJBUREAU_DEVICES``), and the other devices of ``database.json`` stay as they were.
 
-The last one, ``036-jtag``, runs the vendor programming software instead (through :doc:`util.atmisp <atmisp>`, which needs ``ATMISP.exe`` and ``ftd2xx.dll`` in ``vendor/``) and derives the programming data of the AS series from the SVF files it writes; its files stay in ``work/jtag/`` and are used again by a later run. ``PRJBUREAU_JOBS`` is how many of them it has written at a time, which needs containers (``PRJBUREAU_RUNNER=podman`` or ``docker``; locally they take turns).
+``036-jtag`` runs the vendor programming software instead (through :doc:`util.atmisp <atmisp>`, which needs ``ATMISP.exe`` and ``ftd2xx.dll`` in ``vendor/``) and derives the programming data of the AS series from the SVF files it writes; its files stay in ``work/jtag/`` and are used again by a later run. ``PRJBUREAU_JOBS`` is how many of them it has written at a time, which needs containers (``PRJBUREAU_RUNNER=podman`` or ``docker``; locally they take turns).
+
+The last one, ``037-layout``, adds what no fit shows one by one: three options of the ATF1508AS's macrocells without a pin, named by the rule that the option fuses found by all the fuzzers before it follow (``util/layout.py``, ``notes/layout.txt``). It writes them only if its checks of that rule hold and one pair of fits agrees with it, and lists them in the device's :ref:`derived node <schema-derived>`. Run again, it gives the same database.
 
 A fitter run is kept in ``cache/``, when that directory exists, under a digest of its input, its options and the fitter: a rerun fits only what is new. ``PRJBUREAU_JOBS`` lets the fuzzers that know their designs in advance fit that many at once.
 
