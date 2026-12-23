@@ -218,3 +218,23 @@ class ReadingsTestCase(unittest.TestCase):
                                 for candidate in arrangement.candidates())]
         self.assertEqual(sorted(unmovable),
                          ['M112_PAD', 'M16_PAD', 'M32_PAD', 'M48_PAD', 'M96_PAD'])
+
+
+class VerifyTestCase(unittest.TestCase):
+    def test_fuses_that_read_back_1(self):
+        arrangement = Arrangement(1, bench)
+        positions = {network: 0 for network in NETWORKS}
+        mask = (1 << 326) - 1
+        want = mask & ~0x3f
+        # GOE1 is bit 5 of the word, GOE6 bit 0
+        error = bscan.VerifyError("", want | 0b001101, want, mask)
+        self.assertEqual(goesurvey.unprogrammed(arrangement, positions, error),
+                         {'GOE3': 0, 'GOE4': 0, 'GOE6': 0})
+        # a bit that is none of the survey's, a bit that read 0 where 1 was written, a
+        # network that the design did not set: not explained here
+        for read, written, asked in (((want | 0b000001) & ~(1 << 40), want, positions),
+                                     (want, want | 0b000001, positions),
+                                     (want | 0b000001, want, {**positions, 'GOE6': None})):
+            with self.assertRaises(bscan.VerifyError):
+                goesurvey.unprogrammed(arrangement, asked, bscan.VerifyError("", read, written, mask))
+

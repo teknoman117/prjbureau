@@ -8,8 +8,8 @@ select? (tests/bscan/goe_survey/README.txt has the method, the controls and what
                                                     is found as named
     python3 -m util.goesurvey run ROUND [P...]      on the bench: the 27 designs of a round (or
                                                     those of positions P)
-    python3 -m util.goesurvey table                 what the recorded readings say, position by
-                                                    position
+    python3 -m util.goesurvey table [--write]       what the recorded readings say, position by
+                                                    position (--write: into results.txt)
     python3 -m util.goesurvey database              what a step of the database's build would add
                                                     from the recorded readings (it adds nothing)
 
@@ -265,11 +265,26 @@ def run(arrangement, chosen, kind, out=print):
             if name != 'jtag':
                 raise bscan.Refused(path)
             chip.release()
-            bscan.program(openocd, path, arrangement.bench)
+            refused = {}
+            try:
+                bscan.program(openocd, path, arrangement.bench)
+            except bscan.VerifyError as error:
+                # fuses that read back 1 where 0 was written: leave those networks' mux alone
+                # (every fuse at 1) and go on with the others
+                refused = unprogrammed(arrangement, positions, error)
+                out(f"    does not program (read back {error.read & 0x3f:06b}, written "
+                    f"{error.want & 0x3f:06b}): {', '.join(refused)}", flush=True)
+                positions = {network: None if network in refused else position
+                             for network, position in positions.items()}
+                path = save(arrangement, label + ' again', positions)
+                bscan.checked_fuse_map(path, arrangement.bench)
+                bscan.program(openocd, path, arrangement.bench)
             passes = [measure(chip, arrangement) for _ in range(2)]
             chip.release()
             record = {'round': arrangement.number, 'kind': kind, 'label': label,
                       'positions': positions, 'passes': passes}
+            if refused:
+                record['does_not_program'] = refused
             records.append(record)
             append(arrangement, record)
             for network in NETWORKS:
@@ -283,6 +298,28 @@ def run(arrangement, chosen, kind, out=print):
         finally:
             openocd.close()
     return records
+
+
+def unprogrammed(arrangement, positions, error):
+    """{network: position} of the mux fuses that a failed programming read back as 1. Anything
+    else in the word that differs is not this survey's to explain: the error is raised again."""
+    from .device import AS_DEVICES
+    device = AS_DEVICES[arrangement.bench['part']]
+    differs = (error.read ^ error.want) & error.mask
+    refused = {}
+    for network, position in positions.items():
+        if position is None:
+            continue
+        fuse = arrangement.device['globals'][network]['mux']['fuses'][position]
+        _, bit = device.jed_to_svf_coords(fuse)
+        if (differs >> bit) & 1:
+            if not (error.read >> bit) & 1:
+                raise error
+            refused[network] = position
+            differs &= ~(1 << bit)
+    if differs or not refused:
+        raise error
+    return refused
 
 
 # ---- the readings, and what they say ----
@@ -344,6 +381,9 @@ def findings(readings, bench=None):
                    (arrangement.states(), arrangement.codes, arrangement.code_pins,
                     arrangement.probes), f"round {number} was read with another stimulus"
         arrangement = arrangements[number]
+        for network, position in record.get('does_not_program', {}).items():
+            out[network, position].append((number, record['kind'], record['label'],
+                                           'does not program'))
         for network, position in record['positions'].items():
             if position is None:
                 continue
@@ -359,7 +399,8 @@ def verdicts(readings, bench=None):
     """{(network, position): (verdict, times read, [findings])}. The verdict is a source's name
     if at least one reading names it and every other reading of the position is one that could
     not have seen it (the source is a pad that the round did not drive: 'never', 'always' or
-    'unknown' there); 'never' or 'always' if every reading says so; else 'not identified'."""
+    'unknown' there); 'never', 'always' or 'does not program' (the fuse read back 1 where 0 was
+    written) if every reading says so; else 'not identified'."""
     out = {}
     for key, found in sorted(findings(readings, bench).items(),
                              key=lambda item: (item[0][0], item[0][1])):
@@ -372,7 +413,8 @@ def verdicts(readings, bench=None):
             pad_blind = '_PAD' in source and all(
                 f in ('never', 'always') or f.startswith('unknown') for f in blind)
             verdict = source if seen_everywhere or pad_blind else 'not identified'
-        elif not sources and len(set(names)) == 1 and names[0] in ('never', 'always'):
+        elif not sources and len(set(names)) == 1 and names[0] in ('never', 'always',
+                                                                   'does not program'):
             verdict = names[0]
         else:
             verdict = 'not identified'
@@ -426,6 +468,244 @@ def database_step(device, readings, bench=None):
     return values, measured
 
 
+# ---- what the survey found, as a whole ----
+
+HALVES = ('ACFH', 'BDEG')       # the two sets of logic blocks that a group of sources is of
+
+
+def sources(device, verdicts_):
+    """{network: {position: name}}: what each position selects, as far as it is known: the
+    database's name where it has one (the controls show that the chip agrees wherever the
+    bench can move the source), else the survey's verdict."""
+    named = named_positions(device)
+    out = {}
+    for network in NETWORKS:
+        out[network] = {position: verdict
+                        for (net, position), (verdict, _, _) in verdicts_.items() if net == network}
+        out[network].update(dict(named[network]))
+    return out
+
+
+def groups(device, verdicts_):
+    """{network: {(kind, index): [(block, position)]}}: the feedbacks and pads of a network by
+    the index of their macrocell in its logic block (1 to 16)."""
+    where = {}
+    for block_name, block in device['blocks'].items():
+        for index, macrocell_name in enumerate(block['macrocells'], start=1):
+            where[macrocell_name] = (block_name, index)
+            where[device['macrocells'][macrocell_name]['pad']] = (block_name, index)
+    out = {}
+    for network, found in sources(device, verdicts_).items():
+        out[network] = collections.defaultdict(list)
+        for position, name in sorted(found.items()):
+            if name.endswith('_FB') and name[:-3] in where:
+                block, index = where[name[:-3]]
+                out[network]['feedback', index].append((block, position))
+            elif name.endswith('_PAD') and name[:-4] in where:
+                block, index = where[name[:-4]]
+                out[network]['pad', index].append((block, position))
+    return out
+
+
+def interconnect_positions(device):
+    """{signal: the positions at which a line of the interconnect has it} (util.layout)."""
+    from . import layout
+    where = collections.defaultdict(set)
+    for table in layout.switch_layout(device).values():
+        for (_, position), signal in table.items():
+            if signal:
+                where[signal].add(position)
+    return where
+
+
+def agreement(device, verdicts_):
+    """(sources at a position at which an interconnect line has the same signal, sources next
+    to such a position, all sources that are one feedback or one pad)."""
+    where = interconnect_positions(device)
+    same = near = total = 0
+    for found in sources(device, verdicts_).values():
+        for position, name in found.items():
+            if not (name.endswith('_FB') or name.endswith('_PAD')) or ' or ' in name:
+                continue
+            total += 1
+            same += position in where[name]
+            near += position not in where[name] and any(abs(position - other) == 1
+                                                        for other in where[name])
+    return same, near, total
+
+
+def predictions(device, verdicts_, not_signed):
+    """[(network, position, name, why)] for positions that the readings do not identify. A
+    prediction, not a reading; from two regularities of what was read:
+
+    a group of feedbacks of a network is of one place in the logic block and of the four blocks
+    of a half; where a group lacks macrocells, they are ones that the survey gave no code, and
+    as many positions of the network always enable, those positions are taken for them, each
+    at the position at which (or next to which) an interconnect line has it, if that settles
+    the order;
+
+    every mux of the smaller devices has one position without a signal; a network's one
+    position that never enables and has no name is taken for that."""
+    out = []
+    names = sources(device, verdicts_)
+    where = interconnect_positions(device)
+    for network, found in groups(device, verdicts_).items():
+        missing = []
+        for (kind, index), members in found.items():
+            if kind != 'feedback' or len(members) < 2:
+                continue
+            half = next(half for half in HALVES if all(block in half for block, _ in members))
+            for block in half:
+                if block not in [b for b, _ in members]:
+                    missing.append(device['blocks'][block]['macrocells'][index - 1] + '_FB')
+        always = [position for position, name in sorted(names[network].items())
+                  if name == 'always']
+        if always and len(always) == len(missing) and all(m[:-3] in not_signed for m in missing):
+            orders = []
+            for order in _orders(missing):
+                if all(any(abs(position - other) <= 1 for other in where[name])
+                       for position, name in zip(always, order)):
+                    orders.append(order)
+            if len(orders) == 1:
+                out += [(network, position, name,
+                         "the feedback that its group lacks, at its interconnect position")
+                        for position, name in zip(always, orders[0])]
+            else:
+                out += [(network, position, ' or '.join(missing), "the feedbacks that a group lacks")
+                        for position in always]
+        never = [position for (net, position), (verdict, _, _) in sorted(verdicts_.items())
+                 if net == network and verdict == 'never'
+                 and names[network][position] == 'never']
+        if len(never) == 1:
+            out.append((network, never[0], 'GND0', "the network's one position without a signal"))
+    return out
+
+
+def _orders(items):
+    if len(items) <= 1:
+        yield list(items)
+        return
+    for index, item in enumerate(items):
+        for rest in _orders(items[:index] + items[index + 1:]):
+            yield [item] + rest
+
+
+def results_text(device, readings, bench=None):
+    """tests/bscan/goe_survey/results.txt, from the readings."""
+    found = findings(readings, bench)
+    verdicts_ = verdicts(readings, bench)
+    named = {(network, position): name for network, places in named_positions(device).items()
+             for position, name in places}
+    lines = []
+    out = lines.append
+    out("What the positions of the ATF1508AS's global output enable muxes select: the readings")
+    out("=" * 86)
+    out("")
+    out(f"Device: an {readings['part']} in {readings['package']} on the bench of ../bench.json. "
+        f"Computed from readings.json")
+    out("by python3 -m util.goesurvey table --write; the method is in README.txt.")
+    out("")
+    by_kind = collections.Counter((r['round'], r['kind']) for r in readings['records'])
+    out("Designs read: " + ", ".join(f"round {number} {kind}: {count}"
+                                     for (number, kind), count in sorted(by_kind.items())) + ".")
+    problems = control_problems(readings, bench)
+    out(f"Controls (the positions that the database names): "
+        f"{'every one that the bench can move was found as named' if not problems else problems}.")
+    out("")
+    out("Position by position. `-`: the fuse does not program (it read back 1 where 0 was")
+    out("written, in both rounds); `never`, `always`: the enable was 0, or 1, in all 176 states")
+    out("of both rounds; `*`: the database has a name for the position.")
+    out("")
+    out("  pos  " + "".join(f"{network:20s}" for network in NETWORKS))
+    width = len(device['globals']['GOE1']['mux']['fuses'])
+    for position in range(width):
+        row = f"  {position:3d}  "
+        for network in NETWORKS:
+            verdict = verdicts_[network, position][0]
+            text = '-' if verdict == 'does not program' else verdict
+            if (network, position) in named:
+                text = named[network, position] + '*' + \
+                    ('' if named[network, position] in verdict.split(' or ') else f" ({verdict})")
+            row += f"{text:20s}"
+        out(row.rstrip())
+    out("")
+    kinds = ['feedback', 'pad', 'pad or dedicated pin', 'never', 'always', 'does not program',
+             'not identified']
+
+    def kind(verdict):
+        if verdict.endswith('_FB'):
+            return 'feedback'
+        if ' or ' in verdict:
+            return 'pad or dedicated pin'
+        return 'pad' if verdict.endswith('_PAD') else verdict
+    counts = collections.Counter((network, kind(verdict))
+                                 for (network, _), (verdict, _, _) in verdicts_.items())
+    out("Counts (what the chip read, whatever the database names):")
+    out("")
+    out("        " + "".join(f"{k:>22s}" for k in kinds))
+    for network in NETWORKS:
+        out(f"  {network}  " + "".join(f"{counts[network, k]:22d}" for k in kinds))
+    out("  all   " + "".join(f"{sum(counts[n, k] for n in NETWORKS):22d}" for k in kinds))
+    out("")
+    out("Every reading (round, design: finding):")
+    out("")
+    for (network, position), (verdict, times, _) in verdicts_.items():
+        detail = "; ".join(f"{number} {label}: {got}"
+                           for number, _, label, got in found[network, position])
+        out(f"  {network} {position:2d}  {verdict:20s} read {times} times  [{detail}]")
+    out("")
+    out("The pattern. Feedbacks and pads of a network by the place of their macrocell in its")
+    out("logic block (macrocell 1 to 16), with the block and, in brackets, the position:")
+    out("")
+    for network, found_groups in groups(device, verdicts_).items():
+        for (kind_, index), members in sorted(found_groups.items()):
+            out(f"  {network}  {kind_:8s} of macrocell {index:2d} of block  "
+                + "  ".join(f"{block} [{position}]" for block, position in members))
+    out("")
+    same, near, total = agreement(device, verdicts_)
+    out(f"Of the {total} positions that are one feedback or one pad, {same} are at a position at "
+        f"which a line of the")
+    out(f"interconnect has the same signal, and {near} next to one "
+        f"({total - same - near} neither).")
+    out("")
+    not_signed = next(iter(readings['rounds'].values()))['not_signed']
+    out("What these regularities say of the positions that the readings do not identify (a")
+    out("prediction, not a reading):")
+    out("")
+    for network, position, name, why in predictions(device, verdicts_, not_signed):
+        out(f"  {network} {position:2d}  {verdicts_[network, position][0]:7s} {name:10s} ({why})")
+    out("")
+    values, _ = database_step(device, readings, bench)
+    out(f"A step of the database's build would add {sum(len(v) for v in values.values())} "
+        f"values from these readings (python3 -m util.goesurvey database);")
+    out("nothing has been added.")
+    return "\n".join(lines) + "\n"
+
+
+def rst_table(device, readings, bench=None):
+    """The table of docs/schema.rst."""
+    verdicts_ = verdicts(readings, bench)
+    named = {(network, position): name for network, places in named_positions(device).items()
+             for position, name in places}
+    lines = [".. list-table::", "   :header-rows: 1", "", "   * - Position"]
+    lines += [f"     - ``{network}``" for network in NETWORKS]
+    for position in range(len(device['globals']['GOE1']['mux']['fuses'])):
+        lines.append(f"   * - {position}")
+        for network in NETWORKS:
+            verdict = verdicts_[network, position][0]
+            if (network, position) in named:
+                name = named[network, position]
+                text = f"``{name}`` *" + ('' if name in verdict.split(' or ') else f" ({verdict})")
+            elif verdict == 'does not program':
+                text = "—"
+            elif verdict in ('never', 'always', 'not identified'):
+                text = verdict
+            else:
+                text = f"``{verdict}``"
+            lines.append(f"     - {text}")
+    return "\n".join(lines) + "\n"
+
+
 # ---- the command line ----
 
 def main():
@@ -437,6 +717,10 @@ def main():
     parser.add_argument('--expect', action='append', default=[], metavar='NETWORK:POSITION=NAME',
                         help="for `controls`: expect this instead of the database's name (to see "
                              "the controls FAIL)")
+    parser.add_argument('--write', action='store_true',
+                        help="for `table`: write tests/bscan/goe_survey/results.txt")
+    parser.add_argument('--rst', action='store_true',
+                        help="for `table`: the table of the documentation instead")
     args = parser.parse_args()
     bench = bscan.load_bench()
     device = database.load()[bench['device']]
@@ -479,9 +763,13 @@ def main():
             chosen = [chosen[int(p)] for p in args.arguments[1:]]
         run(arrangement, chosen, 'survey')
     elif args.command == 'table':
-        for (network, position), (verdict, times, names) in verdicts(load_readings(), bench).items():
-            detail = '' if len(set(names)) == 1 else '   [' + '; '.join(names) + ']'
-            print(f"{network} {position:2d}  {verdict:22s} read {times} times{detail}")
+        text = rst_table(device, load_readings(), bench) if args.rst else \
+            results_text(device, load_readings(), bench)
+        if args.write:
+            with open(os.path.join(survey_dir, 'results.txt'), 'w') as f:
+                f.write(text)
+        else:
+            sys.stdout.write(text)
     elif args.command == 'database':
         values, measured = database_step(device, load_readings(), bench)
         for network in NETWORKS:

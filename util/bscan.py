@@ -159,6 +159,15 @@ class OpenOCDError(Exception):
     pass
 
 
+class VerifyError(OpenOCDError):
+    """A programming whose read-back was not what was written: `read`, `want` and `mask` of the
+    first word that differed, as OpenOCD's log has them (bit n of a number is bit n of the
+    word)."""
+    def __init__(self, message, read, want, mask):
+        super().__init__(message)
+        self.read, self.want, self.mask = read, want, mask
+
+
 class OpenOCD:
     """A connection to the Tcl server of an OpenOCD process."""
 
@@ -172,7 +181,7 @@ class OpenOCD:
         `cpld.tap`, and connect to it."""
         # OpenOCD writes the result of every command to its log as well: the log goes to a file
         # (a pipe that nobody reads fills up, and OpenOCD then stops)
-        log = tempfile.TemporaryFile('w+')
+        log = tempfile.NamedTemporaryFile('w+')
         process = subprocess.Popen(
             ['openocd', *sum((['-f', name] for name in bench['openocd']['config']), []),
              '-c', f"adapter speed {bench['openocd']['speed_khz']}",
@@ -186,7 +195,9 @@ class OpenOCD:
                 log.seek(0)
                 raise OpenOCDError("OpenOCD ended: " + log.read().strip())
             try:
-                return cls(port=port, process=process)
+                connection = cls(port=port, process=process)
+                connection.log = log
+                return connection
             except OSError:
                 if time.time() > deadline:
                     process.terminate()
@@ -208,6 +219,17 @@ class OpenOCD:
         if status != '0':
             raise OpenOCDError(f"{text.split()[0]}: {result}")
         return result
+
+    def log_since(self, mark=None):
+        """(what OpenOCD has logged since `mark`, the next mark): for the errors that a command's
+        result does not carry. Empty for an OpenOCD that this object did not start."""
+        log = getattr(self, 'log', None)
+        if log is None:
+            return '', None
+        with open(log.name, 'rb') as f:         # not through the handle that OpenOCD writes to
+            f.seek(mark or 0)
+            text = f.read()
+            return text.decode(errors='replace'), f.tell()
 
     def close(self):
         """Close the connection, and end the OpenOCD process if this object started it."""
@@ -377,8 +399,19 @@ def program(openocd, path, bench, part=None):
     with tempfile.NamedTemporaryFile('w', suffix='.svf', dir=os.path.join(root_dir, 'work'),
                                      delete=False, newline='') as f:
         write_svf(f, words, device, comment='', operation='program', flow='vendor')
+    _, mark = openocd.log_since()
     try:
         openocd.command(f"svf -tap cpld.tap -quiet {f.name}")
+    except OpenOCDError as error:
+        # a word that does not read back as written: say which bits
+        text, _ = openocd.log_since(mark)
+        found = re.search(r"tdo check error.*?READ = 0x([0-9a-f]+).*?WANT = 0x([0-9a-f]+)"
+                          r".*?MASK = 0x([0-9a-f]+)", text, re.S)
+        if found:
+            read, want, mask = (int(digits, 16) for digits in found.groups())
+            raise VerifyError(f"{path}: a word read back {read:x} where {want:x} was written",
+                              read, want, mask) from error
+        raise
     finally:
         os.unlink(f.name)
 
