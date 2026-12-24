@@ -56,6 +56,28 @@
      "page": 14
     }
    },
+   "io_supply": {
+    "core": "5.0V",
+    "supplies": [
+     {
+      "volts": "5.0V",
+      "is": "core",
+      "output_delay": {
+       "by_rule": "tOD1",
+       "by_print": [
+        "tOD1"
+       ]
+      },
+      "output_enable_delay": {
+       "by_rule": "tZX1",
+       "by_print": [
+        "tZX1"
+       ]
+      }
+     }
+    ],
+    "remark": "The operating conditions have one supply, and the table has no tOD2: an I/O supply at the low voltage is not in this document, though its tZX2 is printed for VCCIO = 3.3V."
+   },
    "grades": [
     "-7",
     "-10",
@@ -100,6 +122,18 @@
     "normalized_delay": [],
     "remark": "The document has no figures of device characteristics."
    },
+   "absent": [
+    {
+     "id": "tOD2",
+     "reason": "The AC table has no such row (the timing model's figure names it).",
+     "so": "An output with the I/O supply at the low voltage has no output buffer delay in this document."
+    },
+    {
+     "id": "tOD3",
+     "reason": "The AC table has no such row (the timing model's figure names it).",
+     "so": "An output with the slow slew rate has no output buffer delay in this document."
+    }
+   ],
    "parameters": [
     {
      "id": "tPD1",
@@ -1268,6 +1302,43 @@
      "figure": "Figure 12-2. Input Test Waveforms and Measurement Levels",
      "page": 14
     }
+   },
+   "io_supply": {
+    "core": "5.0V",
+    "supplies": [
+     {
+      "volts": "5.0V",
+      "is": "core",
+      "output_delay": {
+       "by_rule": "tOD1",
+       "by_print": [
+        "tOD1"
+       ]
+      },
+      "output_enable_delay": {
+       "by_rule": "tZX1",
+       "by_print": [
+        "tZX1"
+       ]
+      }
+     },
+     {
+      "volts": "3.3V",
+      "is": "low",
+      "output_delay": {
+       "by_rule": "tOD2",
+       "by_print": [
+        "tOD2"
+       ]
+      },
+      "output_enable_delay": {
+       "by_rule": "tZX2",
+       "by_print": [
+        "tZX2"
+       ]
+      }
+     }
+    ]
    },
    "grades": [
     "-7",
@@ -2589,6 +2660,43 @@
      "figure": "Input Test Waveforms and Measurement Levels",
      "page": 15
     }
+   },
+   "io_supply": {
+    "core": "5.0V",
+    "supplies": [
+     {
+      "volts": "5.0V",
+      "is": "core",
+      "output_delay": {
+       "by_rule": "tOD1",
+       "by_print": [
+        "tOD1"
+       ]
+      },
+      "output_enable_delay": {
+       "by_rule": "tZX1",
+       "by_print": [
+        "tZX1"
+       ]
+      }
+     },
+     {
+      "volts": "3.3V",
+      "is": "low",
+      "output_delay": {
+       "by_rule": "tOD2",
+       "by_print": [
+        "tOD2"
+       ]
+      },
+      "output_enable_delay": {
+       "by_rule": "tZX2",
+       "by_print": [
+        "tZX2"
+       ]
+      }
+     }
+    ]
    },
    "grades": [
     "-7",
@@ -4394,6 +4502,28 @@
      "page": 13
     }
    },
+   "io_supply": {
+    "core": "3.3V",
+    "supplies": [
+     {
+      "volts": "3.3V",
+      "is": "core",
+      "output_delay": {
+       "by_rule": "tOD1",
+       "by_print": [
+        "tOD1"
+       ]
+      },
+      "output_enable_delay": {
+       "by_rule": "tZX1",
+       "by_print": [
+        "tZX2"
+       ]
+      }
+     }
+    ],
+    "remark": "A 3.3 V part with one supply: tOD1 is printed for VCC = 3.3V, as the rule has it. Its tZX1 is printed for VCCIO = 5.0V, which the operating conditions do not have, and its tZX2 for 3.3V; the two rows have the same numbers."
+   },
    "grades": [
     "-15",
     "-20"
@@ -4448,6 +4578,18 @@
      "plot": "supply current against supply voltage and against frequency; output source and sink current; input current and input clamp current"
     }
    },
+   "absent": [
+    {
+     "id": "tOD2",
+     "reason": "The AC table has no such row (the timing model's figure names it).",
+     "so": "An output with the I/O supply at the low voltage has no output buffer delay in this document."
+    },
+    {
+     "id": "tOD3",
+     "reason": "The AC table has no such row (the timing model's figure names it).",
+     "so": "An output with the slow slew rate has no output buffer delay in this document."
+    }
+   ],
    "parameters": [
     {
      "id": "tPD1",
@@ -5448,6 +5590,28 @@
      "figure": "Input Test Waveforms and Measurement Levels",
      "page": 14
     }
+   },
+   "io_supply": {
+    "core": "3.3V",
+    "supplies": [
+     {
+      "volts": "3.3V",
+      "is": "core",
+      "output_delay": {
+       "by_rule": "tOD1",
+       "by_print": [
+        "tOD2"
+       ]
+      },
+      "output_enable_delay": {
+       "by_rule": "tZX1",
+       "by_print": [
+        "tZX2"
+       ]
+      }
+     }
+    ],
+    "remark": "A 3.3 V part with one supply, so VCCIO = VCCINT and the rule gives tOD1 and tZX1. The table prints those two for VCCIO = 5V, a supply that the operating conditions do not have, and tOD2 and tZX2 for VCCIO = 3.3V: by what is printed, the rows for this part's supply are tOD2 and tZX2. The numbers are the same either way (tOD1 = tOD2 and tZX1 = tZX2 at both grades)."
    },
    "grades": [
     "-15",
@@ -6541,6 +6705,28 @@
      "figure": "Input Test Waveforms and Measurement Levels",
      "page": 13
     }
+   },
+   "io_supply": {
+    "core": "3.3V",
+    "supplies": [
+     {
+      "volts": "3.3V",
+      "is": "core",
+      "output_delay": {
+       "by_rule": "tOD1",
+       "by_print": [
+        "tOD2"
+       ]
+      },
+      "output_enable_delay": {
+       "by_rule": "tZX1",
+       "by_print": [
+        "tZX2"
+       ]
+      }
+     }
+    ],
+    "remark": "A 3.3 V part with one supply, so VCCIO = VCCINT and the rule gives tOD1 and tZX1. The table prints those two for VCCIO = 5V, a supply that the operating conditions do not have, and tOD2 and tZX2 for VCCIO = 3.3V: by what is printed, the rows for this part's supply are tOD2 and tZX2. The numbers are the same either way (tOD1 = tOD2 and tZX1 = tZX2 at both grades)."
    },
    "grades": [
     "-15",
@@ -7638,6 +7824,28 @@
      "page": 11
     }
    },
+   "io_supply": {
+    "core": "5.0V",
+    "supplies": [
+     {
+      "volts": "5.0V",
+      "is": "core",
+      "output_delay": {
+       "by_rule": "tOD1",
+       "by_print": [
+        "tOD1"
+       ]
+      },
+      "output_enable_delay": {
+       "by_rule": "tZX1",
+       "by_print": [
+        "tZX1"
+       ]
+      }
+     }
+    ],
+    "remark": "The operating conditions have one supply, and the table has no tOD2: an I/O supply at the low voltage is not in this document, though its tZX2 is printed for VCCIO = 3.3V."
+   },
    "grades": [
     "-7",
     "-10",
@@ -7875,6 +8083,18 @@
      "plot": "supply current against supply voltage and against frequency; output source and sink current; input current and input clamp current"
     }
    },
+   "absent": [
+    {
+     "id": "tOD2",
+     "reason": "The AC table has no such row (the timing model's figure names it).",
+     "so": "An output with the I/O supply at the low voltage has no output buffer delay in this document."
+    },
+    {
+     "id": "tOD3",
+     "reason": "The AC table has no such row (the timing model's figure names it).",
+     "so": "An output with the slow slew rate has no output buffer delay in this document."
+    }
+   ],
    "parameters": [
     {
      "id": "tPD1",
@@ -9049,6 +9269,43 @@
      "figure": "Figure 1-1: Input Test Waveforms and Measurement Levels",
      "page": 11
     }
+   },
+   "io_supply": {
+    "core": "5.0V",
+    "supplies": [
+     {
+      "volts": "5.0V",
+      "is": "core",
+      "output_delay": {
+       "by_rule": "tOD1",
+       "by_print": [
+        "tOD1"
+       ]
+      },
+      "output_enable_delay": {
+       "by_rule": "tZX1",
+       "by_print": []
+      }
+     },
+     {
+      "volts": "3.3V",
+      "is": "low",
+      "output_delay": {
+       "by_rule": "tOD2",
+       "by_print": [
+        "tOD2"
+       ]
+      },
+      "output_enable_delay": {
+       "by_rule": "tZX2",
+       "by_print": [
+        "tZX1",
+        "tZX2"
+       ]
+      }
+     }
+    ],
+    "remark": "tZX1 is printed for VCCIO = 3.3V, as tZX2 is (the earlier document has 5.0V for tZX1); no row is printed for the enable delay at VCCIO = 5.0V. The rule gives tZX1 there."
    },
    "grades": [
     "-7",
@@ -10504,6 +10761,43 @@
      "page": 13
     }
    },
+   "io_supply": {
+    "core": "5.0V",
+    "supplies": [
+     {
+      "volts": "5.0V",
+      "is": "core",
+      "output_delay": {
+       "by_rule": "tOD1",
+       "by_print": [
+        "tOD1"
+       ]
+      },
+      "output_enable_delay": {
+       "by_rule": "tZX1",
+       "by_print": []
+      }
+     },
+     {
+      "volts": "3.3V",
+      "is": "low",
+      "output_delay": {
+       "by_rule": "tOD2",
+       "by_print": [
+        "tOD2"
+       ]
+      },
+      "output_enable_delay": {
+       "by_rule": "tZX2",
+       "by_print": [
+        "tZX1",
+        "tZX2"
+       ]
+      }
+     }
+    ],
+    "remark": "tZX1 is printed for VCCIO = 3.3V, as tZX2 is (the earlier document has 5.0V for tZX1); no row is printed for the enable delay at VCCIO = 5.0V. The rule gives tZX1 there."
+   },
    "grades": [
     "-7",
     "-10",
@@ -11892,6 +12186,173 @@
    ]
   }
  ],
+ "selection": {
+  "rule": "The document that serves a part is the latest, by `source.date`, of the documents whose `parts` have it; for a speed grade, the latest of those whose `grades` have it. The order of `documents` decides nothing. A document can be named instead, by its `source.revision`.",
+  "by": "source.date",
+  "take": "latest",
+  "defaults": [
+   {
+    "part": "ATF1502AS",
+    "grade": "-7",
+    "revision": "DS20006619A"
+   },
+   {
+    "part": "ATF1502AS",
+    "grade": "-10",
+    "revision": "DS20006619A"
+   },
+   {
+    "part": "ATF1502AS",
+    "grade": "-25",
+    "revision": "DS20006619A"
+   },
+   {
+    "part": "ATF1502ASL",
+    "grade": "-7",
+    "revision": "DS20006619A"
+   },
+   {
+    "part": "ATF1502ASL",
+    "grade": "-10",
+    "revision": "DS20006619A"
+   },
+   {
+    "part": "ATF1502ASL",
+    "grade": "-25",
+    "revision": "DS20006619A"
+   },
+   {
+    "part": "ATF1504AS",
+    "grade": "-7",
+    "revision": "DS20006580A"
+   },
+   {
+    "part": "ATF1504AS",
+    "grade": "-10",
+    "revision": "DS20006580A"
+   },
+   {
+    "part": "ATF1504AS",
+    "grade": "-25",
+    "revision": "DS20006580A"
+   },
+   {
+    "part": "ATF1504ASL",
+    "grade": "-7",
+    "revision": "DS20006580A"
+   },
+   {
+    "part": "ATF1504ASL",
+    "grade": "-10",
+    "revision": "DS20006580A"
+   },
+   {
+    "part": "ATF1504ASL",
+    "grade": "-25",
+    "revision": "DS20006580A"
+   },
+   {
+    "part": "ATF1508AS",
+    "grade": "-7",
+    "revision": "DS20006682A"
+   },
+   {
+    "part": "ATF1508AS",
+    "grade": "-10",
+    "revision": "DS20006682A"
+   },
+   {
+    "part": "ATF1508AS",
+    "grade": "-15",
+    "revision": "0784P-PLD-7/05"
+   },
+   {
+    "part": "ATF1508AS",
+    "grade": "-20",
+    "revision": "0784P-PLD-7/05"
+   },
+   {
+    "part": "ATF1508AS",
+    "grade": "-25",
+    "revision": "DS20006682A"
+   },
+   {
+    "part": "ATF1508ASL",
+    "grade": "-7",
+    "revision": "DS20006682A"
+   },
+   {
+    "part": "ATF1508ASL",
+    "grade": "-10",
+    "revision": "DS20006682A"
+   },
+   {
+    "part": "ATF1508ASL",
+    "grade": "-15",
+    "revision": "0784P-PLD-7/05"
+   },
+   {
+    "part": "ATF1508ASL",
+    "grade": "-20",
+    "revision": "0784P-PLD-7/05"
+   },
+   {
+    "part": "ATF1508ASL",
+    "grade": "-25",
+    "revision": "DS20006682A"
+   },
+   {
+    "part": "ATF1502ASV",
+    "grade": "-15",
+    "revision": "1615J-PLD-01/06"
+   },
+   {
+    "part": "ATF1502ASV",
+    "grade": "-20",
+    "revision": "1615J-PLD-01/06"
+   },
+   {
+    "part": "ATF1504ASV",
+    "grade": "-15",
+    "revision": "1409J-PLD-6/05"
+   },
+   {
+    "part": "ATF1504ASV",
+    "grade": "-20",
+    "revision": "1409J-PLD-6/05"
+   },
+   {
+    "part": "ATF1504ASVL",
+    "grade": "-15",
+    "revision": "1409J-PLD-6/05"
+   },
+   {
+    "part": "ATF1504ASVL",
+    "grade": "-20",
+    "revision": "1409J-PLD-6/05"
+   },
+   {
+    "part": "ATF1508ASV",
+    "grade": "-15",
+    "revision": "1408H-PLD-7/05"
+   },
+   {
+    "part": "ATF1508ASV",
+    "grade": "-20",
+    "revision": "1408H-PLD-7/05"
+   },
+   {
+    "part": "ATF1508ASVL",
+    "grade": "-15",
+    "revision": "1408H-PLD-7/05"
+   },
+   {
+    "part": "ATF1508ASVL",
+    "grade": "-20",
+    "revision": "1408H-PLD-7/05"
+   }
+  ]
+ },
  "notes": [
   {
    "id": "AN6606",
@@ -11919,7 +12380,7 @@
   }
  ],
  "model": {
-  "about": "The datasheets give the timing model as a block diagram without equations; the application note of `notes` has the same diagram, a definition of every parameter, and equations for some of the external parameters. `blocks` is the diagram: each block, the parameters printed in it, and where its arrows come from and go. `definitions` is what the note says each parameter is. `rules` are the note's rules for applying the parameters. `paths` are sums of parameters: one with a `source` is an equation of the note; one with an `interpretation` was written for this file and is printed nowhere (one with both says which part is which). `checks` compares each path that stands for an external parameter with the number each datasheet prints for it.",
+  "about": "The datasheets give the timing model as a block diagram without equations; the application note of `notes` has the same diagram, a definition of every parameter, and equations for some of the external parameters. `blocks` is the diagram: each block, the parameters printed in it, and where its arrows come from and go. `definitions` is what the note says each parameter is. `rules` are the note's rules for applying the parameters. `paths` are sums of parameters: one with a `source` is an equation of the note; one with an `interpretation` was written for this file and is printed nowhere (one with both says which part is which). `steps` are what a path is made of: one delay each, with where it is from, and the steps that have no parameter; a path's `steps` are its sum step by step. `checks` compares each path that stands for an external parameter with the number each datasheet prints for it.",
   "figure": {
    "note": "AN6606",
    "figure": "Figure 3-1. ATF15XX Timing Model",
@@ -12495,7 +12956,29 @@
      "note": "AN6606",
      "table": "Table 1-1. Internal Timing Parameters",
      "page": 3
-    }
+    },
+    "selection": [
+     {
+      "slew_rate": "fast",
+      "io_supply": "core",
+      "parameter": "tOD1"
+     },
+     {
+      "slew_rate": "fast",
+      "io_supply": "low",
+      "parameter": "tOD2"
+     },
+     {
+      "slew_rate": "slow",
+      "io_supply": "core",
+      "parameter": "tOD3"
+     },
+     {
+      "slew_rate": "slow",
+      "io_supply": "low",
+      "parameter": "tOD3"
+     }
+    ]
    },
    {
     "id": "output_enable_delay",
@@ -12520,7 +13003,29 @@
      "note": "AN6606",
      "table": "Table 1-1. Internal Timing Parameters",
      "page": 3
-    }
+    },
+    "selection": [
+     {
+      "slew_rate": "fast",
+      "io_supply": "core",
+      "parameter": "tZX1"
+     },
+     {
+      "slew_rate": "fast",
+      "io_supply": "low",
+      "parameter": "tZX2"
+     },
+     {
+      "slew_rate": "slow",
+      "io_supply": "core",
+      "parameter": "tZX3"
+     },
+     {
+      "slew_rate": "slow",
+      "io_supply": "low",
+      "parameter": "tZX3"
+     }
+    ]
    },
    {
     "id": "cascade",
@@ -12532,6 +13037,16 @@
      "table": "Table 1-1. Internal Timing Parameters",
      "page": 3,
      "quote": "For every group of up to five cascaded logic terms added to a single function, one additional tPEXP delay is added to the timing path."
+    },
+    "count": {
+     "formula": "ceil(terms / 5)",
+     "terms": "the product terms that the function takes through the cascade",
+     "reading": {
+      "formula": "lenders",
+      "lenders": "the macrocells whose product terms reach the function through the cascade",
+      "never_less": true,
+      "interpretation": "The note's sentence counts groups of up to five cascaded terms, which is ceil(terms / 5). A macrocell has five product terms and hands on what it has, so on the chip a group is what one macrocell lends, and the function's signal passes one more macrocell for each lender: this file reads the count as the number of lenders, which is ceil(terms / 5) when every lender lends five and more when one lends fewer. Not checked against the manufacturer; the larger count is the safe one."
+     }
     }
    },
    {
@@ -12618,6 +13133,626 @@
     }
    }
   ],
+  "io_supply": {
+   "core": "VCCIO = VCCINT: the I/O supply is the supply of the internal logic",
+   "low": "VCCIO at the low voltage: the I/O supply is lower than the supply of the internal logic"
+  },
+  "dedicated_inputs": {
+   "about": "The dedicated input pins of tIN and tGLOB. Every datasheet says that a part has four dedicated input pins, each of which can also be a global control signal; the later documents' tables of dedicated pinouts name four pins INPUT (with GCLR, OE1, GCLK1, and OE2 and GCLK2) and the third global clock's pin I/O. In the chip database they are the four pads that are no macrocell's: `pads` has them by the database's names, with the special functions the database has for each (`specials`), what the document calls the pin (`printed`) and the global networks whose mux has the pad as a value (`networks`). That the two are the same four pins was checked on one package of each device (`source`: the document's pin numbers are the database's). A global network on any other pad, or on a feedback, is not from a dedicated input pin: the step `global_other`.",
+   "devices": [
+    {
+     "device": "ATF1502AS",
+     "pads": [
+      {
+       "pad": "C1",
+       "specials": [
+        "CLK1"
+       ],
+       "printed": "INPUT/GCLK1",
+       "networks": [
+        "GCLK1",
+        "GCLK2",
+        "GCLK3"
+       ]
+      },
+      {
+       "pad": "C2",
+       "specials": [
+        "CLK2",
+        "OE2"
+       ],
+       "printed": "INPUT/OE2/GCLK2",
+       "networks": [
+        "GCLK1",
+        "GCLK2",
+        "GCLK3",
+        "GOE2"
+       ]
+      },
+      {
+       "pad": "E1",
+       "specials": [
+        "OE1"
+       ],
+       "printed": "INPUT/OE1",
+       "networks": [
+        "GOE5"
+       ]
+      },
+      {
+       "pad": "R",
+       "specials": [
+        "CLR"
+       ],
+       "printed": "INPUT/GCLR",
+       "networks": [
+        "GCLR"
+       ]
+      }
+     ],
+     "source": {
+      "revision": "DS20006619A",
+      "table": "Table 2-1: Dedicated Pinouts",
+      "page": 16,
+      "package": "PLCC44",
+      "pins": {
+       "C2": "2",
+       "R": "1",
+       "E1": "44",
+       "C1": "43"
+      }
+     }
+    },
+    {
+     "device": "ATF1504AS",
+     "pads": [
+      {
+       "pad": "C1",
+       "specials": [
+        "CLK1"
+       ],
+       "printed": "INPUT/GCLK1",
+       "networks": [
+        "GCLK1",
+        "GCLK2",
+        "GCLK3"
+       ]
+      },
+      {
+       "pad": "C2",
+       "specials": [
+        "CLK2",
+        "OE2"
+       ],
+       "printed": "INPUT/OE2/GCLK2",
+       "networks": [
+        "GCLK1",
+        "GCLK2",
+        "GCLK3",
+        "GOE2"
+       ]
+      },
+      {
+       "pad": "E1",
+       "specials": [
+        "OE1"
+       ],
+       "printed": "INPUT/OE1",
+       "networks": [
+        "GOE1"
+       ]
+      },
+      {
+       "pad": "R",
+       "specials": [
+        "CLR"
+       ],
+       "printed": "INPUT/GCLR",
+       "networks": [
+        "GCLR"
+       ]
+      }
+     ],
+     "source": {
+      "revision": "DS20006580A",
+      "table": "Table 2-1: Dedicated Pinouts",
+      "page": 16,
+      "package": "PLCC84",
+      "pins": {
+       "C2": "2",
+       "R": "1",
+       "E1": "84",
+       "C1": "83"
+      }
+     }
+    },
+    {
+     "device": "ATF1508AS",
+     "pads": [
+      {
+       "pad": "C1",
+       "specials": [
+        "CLK1"
+       ],
+       "printed": "INPUT/GCLK1",
+       "networks": [
+        "GCLK1",
+        "GCLK2",
+        "GCLK3"
+       ]
+      },
+      {
+       "pad": "C2",
+       "specials": [
+        "CLK2",
+        "OE2"
+       ],
+       "printed": "INPUT/OE2/GCLK2",
+       "networks": [
+        "GCLK1",
+        "GCLK2",
+        "GCLK3",
+        "GOE4"
+       ]
+      },
+      {
+       "pad": "E1",
+       "specials": [
+        "OE1"
+       ],
+       "printed": "INPUT/OE1",
+       "networks": [
+        "GOE1"
+       ]
+      },
+      {
+       "pad": "R",
+       "specials": [
+        "CLR"
+       ],
+       "printed": "INPUT/GCLR",
+       "networks": [
+        "GCLR"
+       ]
+      }
+     ],
+     "source": {
+      "revision": "DS20006682A",
+      "table": "Table 2-1: Dedicated Pinouts",
+      "page": 19,
+      "package": "PLCC84",
+      "pins": {
+       "C2": "2",
+       "R": "1",
+       "E1": "84",
+       "C1": "83"
+      }
+     }
+    }
+   ]
+  },
+  "steps": [
+   {
+    "id": "pad_dedicated",
+    "what": "a dedicated input pin, through its pad and buffer, to the switch matrix or to the global control array",
+    "covered": true,
+    "parameter": "tIN",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    },
+    "also": [
+     {
+      "note": "AN6606",
+      "figure": "Figure 4-1. Combinatorial Delay",
+      "page": 7,
+      "equation": "tPD1 = tIN + tUIM + tLAD + tCOMB + (tOD1 or tOD2 or tOD3)"
+     }
+    ]
+   },
+   {
+    "id": "pad_io",
+    "what": "an I/O pin that is used as an input, through its pad and buffer, to the switch matrix",
+    "covered": true,
+    "parameter": "tIO",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "interconnect",
+    "what": "through the switch matrix, from a pad or a feedback to a logic block",
+    "covered": true,
+    "parameter": "tUIM",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    },
+    "also": [
+     {
+      "note": "AN6606",
+      "figure": "Figure 4-1. Combinatorial Delay",
+      "page": 7
+     },
+     {
+      "note": "AN6606",
+      "figure": "Figure 4-3. Counter Frequency",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "id": "term_sum",
+    "what": "a product term into the macrocell's function: through the AND array, the OR and the XOR",
+    "covered": true,
+    "parameter": "tLAD",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    },
+    "also": [
+     {
+      "note": "AN6606",
+      "figure": "Figure 4-1. Combinatorial Delay",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "id": "foldback",
+    "what": "one level of foldback: a product term through the foldback array, back into the logic array",
+    "covered": true,
+    "parameter": "tSEXP",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    },
+    "interpretation": "The parameter and what it is are the note's. That it is taken once for every level of foldback before the product term that reads it is this file's, from the figure's arrows (the foldback block goes to the logic array, to the register control and to itself); the note has no equation with it."
+   },
+   {
+    "id": "cascade",
+    "what": "the cascade into a function: product terms of other macrocells added to the function",
+    "covered": true,
+    "parameter": "tPEXP",
+    "rule": "cascade",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "term_clock",
+    "what": "a product term as the register's clock",
+    "covered": true,
+    "parameter": "tIC",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    },
+    "also": [
+     {
+      "note": "AN6606",
+      "figure": "Figure 4-4. Asynchronous Setup Time",
+      "page": 8,
+      "equation": "tASU = (tIN + tUIM + tLAD) - (tIN + tUIM + tIC) + tSU"
+     }
+    ]
+   },
+   {
+    "id": "term_enable",
+    "what": "a product term as the register's clock enable",
+    "covered": true,
+    "parameter": "tEN",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "term_control",
+    "what": "a product term as the register's asynchronous reset or preset",
+    "covered": true,
+    "parameter": "tLAC",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "term_output_enable",
+    "what": "a product term as the output enable of the macrocell's pin",
+    "covered": true,
+    "parameter": "tIOE",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    },
+    "interpretation": "That an output enable made by a product term takes tIOE is this file's reading of the figure, where the internal output enable delay is the block between the switch matrix and the output buffer, and of the note's definition of tIOE (from a signal on the switch matrix to the buffer's enable). The note's definition of tLAC names the output enable too, with preset and clear; the note has no equation with either, and does not say whether tLAC is to be added."
+   },
+   {
+    "id": "global",
+    "what": "a global network (clock, clear, output enable) from a dedicated input pin's buffer to the macrocell or the I/O control block",
+    "covered": true,
+    "parameter": "tGLOB",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    },
+    "also": [
+     {
+      "note": "AN6606",
+      "figure": "Figure 4-2. Setup Time",
+      "page": 7,
+      "equation": "tSU = (tIN + tUIM + tLAD) - (tIN + tGLOB) + tSU"
+     },
+     {
+      "note": "AN6606",
+      "figure": "Figure 4-5. Clock-to-Output Delay",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "id": "register_output",
+    "what": "the register, from its clock's edge to its output",
+    "covered": true,
+    "parameter": "tRD",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    },
+    "also": [
+     {
+      "note": "AN6606",
+      "figure": "Figure 4-3. Counter Frequency",
+      "page": 7,
+      "equation": "tCNT = tRD + tUIM + tLAD + tSU"
+     },
+     {
+      "note": "AN6606",
+      "figure": "Figure 4-5. Clock-to-Output Delay",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "id": "register_setup",
+    "what": "the register's setup time: data and enable before its clock's edge",
+    "covered": true,
+    "parameter": "tSU_reg",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    },
+    "also": [
+     {
+      "note": "AN6606",
+      "figure": "Figure 4-2. Setup Time",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "id": "register_hold",
+    "what": "the register's hold time: data and enable after its clock's edge",
+    "covered": true,
+    "parameter": "tH_reg",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    },
+    "also": [
+     {
+      "note": "AN6606",
+      "section": "5. Examples, Example 2",
+      "page": 11,
+      "equation": "tH = (tIN + tGLOB) - (tIN + tUIM + tLAD) + tH"
+     }
+    ]
+   },
+   {
+    "id": "register_clear",
+    "what": "the register, from its asynchronous clear to its output low",
+    "covered": true,
+    "parameter": "tCLR",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    },
+    "also": [
+     {
+      "note": "AN6606",
+      "section": "5. Examples, Example 2",
+      "page": 11,
+      "equation": "tGCLR = tIN + tGLOB + tCLR + tOD1"
+     }
+    ]
+   },
+   {
+    "id": "register_preset",
+    "what": "the register, from its asynchronous preset to its output high",
+    "covered": true,
+    "parameter": "tPRE",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "bypass",
+    "what": "the combinatorial signal past the register to the macrocell's output",
+    "covered": true,
+    "parameter": "tCOMB",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    },
+    "also": [
+     {
+      "note": "AN6606",
+      "figure": "Figure 4-1. Combinatorial Delay",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "id": "fast_input",
+    "what": "the fast input: from an I/O pin's buffer to the macrocell's register",
+    "covered": true,
+    "parameter": "tFIN",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "fast_setup",
+    "what": "the register's setup time where it is loaded by the fast input",
+    "covered": true,
+    "parameter": "tFSU_reg",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "fast_hold",
+    "what": "the register's hold time where it is loaded by the fast input",
+    "covered": true,
+    "parameter": "tFH_reg",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "output_buffer",
+    "what": "the output buffer and the pad, from the macrocell's output to the pin",
+    "covered": true,
+    "parameter": "tOD1",
+    "rule": "output_delay",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    },
+    "also": [
+     {
+      "note": "AN6606",
+      "figure": "Figure 4-1. Combinatorial Delay",
+      "page": 7
+     },
+     {
+      "note": "AN6606",
+      "figure": "Figure 4-5. Clock-to-Output Delay",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "id": "output_enable",
+    "what": "the output buffer, from its enable to the signal at the pin",
+    "covered": true,
+    "parameter": "tZX1",
+    "rule": "output_enable_delay",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "output_disable",
+    "what": "the output buffer, from its enable being taken away to the pin at high impedance",
+    "covered": true,
+    "parameter": "tXZ",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "feedback",
+    "what": "a macrocell's feedback (of its register or of its combinatorial signal) to the switch matrix",
+    "covered": true,
+    "parameter": null,
+    "source": {
+     "note": "AN6606",
+     "figure": "Figure 4-3. Counter Frequency",
+     "page": 7,
+     "equation": "tCNT = tRD + tUIM + tLAD + tSU"
+    },
+    "interpretation": "Adds nothing. For the register's feedback that is the note's: its tCNT has tUIM next to tRD, with nothing between. For the combinatorial feedback it is this file's: the same is taken after tCOMB (the note defines tPD2 as ending where the signal is feedback to another macrocell, and gives no equation)."
+   },
+   {
+    "id": "register_in_logic",
+    "what": "the register's output as an input of its own macrocell's logic, without the switch matrix (a T flip-flop made with the XOR, a state held in the macrocell)",
+    "covered": false,
+    "parameter": null,
+    "reason": "The note's only way from a register back to a register is tCNT, through the switch matrix and the logic array. The way inside the macrocell has no parameter and no equation.",
+    "nearest": [
+     "tRD",
+     "tLAD"
+    ]
+   },
+   {
+    "id": "term_data",
+    "what": "a product term as the register's data, past the OR and the XOR",
+    "covered": false,
+    "parameter": null,
+    "reason": "tFIN is the pin's way to the register (from the I/O pin, when fast input registers are enabled), not a product term's; tLAD is the way through the OR and the XOR. Taking tLAD for it is a safe reading and not the note's.",
+    "nearest": [
+     "tFIN",
+     "tLAD"
+    ]
+   },
+   {
+    "id": "latch_open",
+    "what": "a latch, from its data to its output while it is open",
+    "covered": false,
+    "parameter": null,
+    "reason": "The note counts latches with the registers (setup time, hold time, clock-to-output delay) and has no delay from the data of an open latch to its output.",
+    "nearest": [
+     "tRD",
+     "tCOMB"
+    ]
+   },
+   {
+    "id": "global_other",
+    "what": "a global network that is driven by something else than a dedicated input pin: an I/O pad (the third global clock's pin is one) or a macrocell's feedback",
+    "covered": false,
+    "parameter": null,
+    "reason": "tGLOB is from a dedicated input pin, and tIN from an input pin to the switch matrix or the global control array; a global network on an I/O pad or on a feedback is neither. tIOE is from a signal on the switch matrix to an output buffer's enable; whether it is also the delay of a global output enable network that a feedback drives is not said.",
+    "nearest": [
+     "tGLOB",
+     "tIN",
+     "tIO",
+     "tIOE"
+    ]
+   }
+  ],
   "paths": [
    {
     "id": "tPD1",
@@ -12629,6 +13764,15 @@
      "tCOMB",
      "tOD1"
     ],
+    "steps": {
+     "add": [
+      "pad_dedicated",
+      "interconnect",
+      "term_sum",
+      "bypass",
+      "output_buffer"
+     ]
+    },
     "select": {
      "tOD1": "output_delay"
     },
@@ -12652,6 +13796,14 @@
      "tLAD",
      "tCOMB"
     ],
+    "steps": {
+     "add": [
+      "pad_io",
+      "interconnect",
+      "term_sum",
+      "bypass"
+     ]
+    },
     "interpretation": "This file's reading. The note defines tPD2 (to where the signal is feedback to another macrocell) and gives no equation for it.",
     "compare": {
      "parameter": "tPD2",
@@ -12671,6 +13823,18 @@
      "tIN",
      "tGLOB"
     ],
+    "steps": {
+     "add": [
+      "pad_dedicated",
+      "interconnect",
+      "term_sum",
+      "register_setup"
+     ],
+     "subtract": [
+      "pad_dedicated",
+      "global"
+     ]
+    },
     "source": {
      "note": "AN6606",
      "figure": "Figure 4-2. Setup Time",
@@ -12695,6 +13859,18 @@
      "tUIM",
      "tLAD"
     ],
+    "steps": {
+     "add": [
+      "register_hold",
+      "pad_dedicated",
+      "global"
+     ],
+     "subtract": [
+      "pad_dedicated",
+      "interconnect",
+      "term_sum"
+     ]
+    },
     "floor": 0,
     "source": {
      "note": "AN6606",
@@ -12720,6 +13896,17 @@
      "tIN",
      "tGLOB"
     ],
+    "steps": {
+     "add": [
+      "pad_io",
+      "fast_input",
+      "fast_setup"
+     ],
+     "subtract": [
+      "pad_dedicated",
+      "global"
+     ]
+    },
     "interpretation": "This file's reading of the model's figure; the application note gives no equation for it.",
     "compare": {
      "parameter": "tFSU",
@@ -12738,6 +13925,17 @@
      "tIO",
      "tFIN"
     ],
+    "steps": {
+     "add": [
+      "fast_hold",
+      "pad_dedicated",
+      "global"
+     ],
+     "subtract": [
+      "pad_io",
+      "fast_input"
+     ]
+    },
     "interpretation": "This file's reading of the model's figure; the application note gives no equation for it.",
     "compare": {
      "parameter": "tFH",
@@ -12753,6 +13951,14 @@
      "tRD",
      "tOD1"
     ],
+    "steps": {
+     "add": [
+      "pad_dedicated",
+      "global",
+      "register_output",
+      "output_buffer"
+     ]
+    },
     "select": {
      "tOD1": "output_delay"
     },
@@ -12781,6 +13987,19 @@
      "tUIM",
      "tIC"
     ],
+    "steps": {
+     "add": [
+      "pad_dedicated",
+      "interconnect",
+      "term_sum",
+      "register_setup"
+     ],
+     "subtract": [
+      "pad_dedicated",
+      "interconnect",
+      "term_clock"
+     ]
+    },
     "source": {
      "note": "AN6606",
      "figure": "Figure 4-4. Asynchronous Setup Time",
@@ -12806,6 +14025,19 @@
      "tUIM",
      "tLAD"
     ],
+    "steps": {
+     "add": [
+      "register_hold",
+      "pad_dedicated",
+      "interconnect",
+      "term_clock"
+     ],
+     "subtract": [
+      "pad_dedicated",
+      "interconnect",
+      "term_sum"
+     ]
+    },
     "interpretation": "This file's reading of the model's figure; the application note gives no equation for it.",
     "compare": {
      "parameter": "tAH",
@@ -12822,6 +14054,15 @@
      "tRD",
      "tOD1"
     ],
+    "steps": {
+     "add": [
+      "pad_dedicated",
+      "interconnect",
+      "term_clock",
+      "register_output",
+      "output_buffer"
+     ]
+    },
     "select": {
      "tOD1": "output_delay"
     },
@@ -12840,6 +14081,14 @@
      "tLAD",
      "tSU_reg"
     ],
+    "steps": {
+     "add": [
+      "register_output",
+      "interconnect",
+      "term_sum",
+      "register_setup"
+     ]
+    },
     "source": {
      "note": "AN6606",
      "figure": "Figure 4-3. Counter Frequency",
@@ -12860,6 +14109,14 @@
      "tLAD",
      "tSU_reg"
     ],
+    "steps": {
+     "add": [
+      "register_output",
+      "interconnect",
+      "term_sum",
+      "register_setup"
+     ]
+    },
     "reciprocal": true,
     "source": {
      "note": "AN6606",
@@ -12882,6 +14139,14 @@
      "tLAD",
      "tSU_reg"
     ],
+    "steps": {
+     "add": [
+      "register_output",
+      "interconnect",
+      "term_sum",
+      "register_setup"
+     ]
+    },
     "interpretation": "This file's reading of the model's figure; the application note gives no equation for it.",
     "compare": {
      "parameter": "tACNT",
@@ -12897,6 +14162,14 @@
      "tLAD",
      "tSU_reg"
     ],
+    "steps": {
+     "add": [
+      "register_output",
+      "interconnect",
+      "term_sum",
+      "register_setup"
+     ]
+    },
     "reciprocal": true,
     "interpretation": "This file's reading of the model's figure; the application note gives no equation for it.",
     "compare": {
@@ -12916,7 +14189,8 @@
     "compare": {
      "parameter": "fMAX",
      "bound": "min"
-    }
+    },
+    "not_steps": "Not a sum of steps: 1000 divided by two external numbers of the tables, the global clock's minimum high time and low time."
    },
    {
     "id": "foldback",
@@ -12924,6 +14198,11 @@
     "add": [
      "tSEXP"
     ],
+    "steps": {
+     "add": [
+      "foldback"
+     ]
+    },
     "interpretation": "This file's reading of the note's definition of tSEXP (through the foldback array, back into the logic array); the note gives no equation with it."
    },
    {
@@ -12932,6 +14211,11 @@
     "add": [
      "tPEXP"
     ],
+    "steps": {
+     "add": [
+      "cascade"
+     ]
+    },
     "source": {
      "note": "AN6606",
      "table": "Table 1-1. Internal Timing Parameters",
@@ -12947,6 +14231,14 @@
      "tIOE",
      "tZX1"
     ],
+    "steps": {
+     "add": [
+      "pad_dedicated",
+      "interconnect",
+      "term_output_enable",
+      "output_enable"
+     ]
+    },
     "select": {
      "tZX1": "output_enable_delay"
     },
@@ -12961,6 +14253,14 @@
      "tIOE",
      "tXZ"
     ],
+    "steps": {
+     "add": [
+      "pad_dedicated",
+      "interconnect",
+      "term_output_enable",
+      "output_disable"
+     ]
+    },
     "interpretation": "This file's reading of the model's figure; the application note gives no equation for it."
    },
    {
@@ -12971,6 +14271,13 @@
      "tGLOB",
      "tZX1"
     ],
+    "steps": {
+     "add": [
+      "pad_dedicated",
+      "global",
+      "output_enable"
+     ]
+    },
     "select": {
      "tZX1": "output_enable_delay"
     },
@@ -12984,6 +14291,13 @@
      "tGLOB",
      "tXZ"
     ],
+    "steps": {
+     "add": [
+      "pad_dedicated",
+      "global",
+      "output_disable"
+     ]
+    },
     "interpretation": "This file's reading of the model's figure; the application note gives no equation for it."
    },
    {
@@ -12996,6 +14310,15 @@
      "tCLR",
      "tOD1"
     ],
+    "steps": {
+     "add": [
+      "pad_dedicated",
+      "interconnect",
+      "term_control",
+      "register_clear",
+      "output_buffer"
+     ]
+    },
     "select": {
      "tOD1": "output_delay"
     },
@@ -13011,6 +14334,15 @@
      "tPRE",
      "tOD1"
     ],
+    "steps": {
+     "add": [
+      "pad_dedicated",
+      "interconnect",
+      "term_control",
+      "register_preset",
+      "output_buffer"
+     ]
+    },
     "select": {
      "tOD1": "output_delay"
     },
@@ -13025,6 +14357,14 @@
      "tCLR",
      "tOD1"
     ],
+    "steps": {
+     "add": [
+      "pad_dedicated",
+      "global",
+      "register_clear",
+      "output_buffer"
+     ]
+    },
     "select": {
      "tOD1": "output_delay"
     },
@@ -13048,6 +14388,18 @@
      "tIN",
      "tGLOB"
     ],
+    "steps": {
+     "add": [
+      "pad_dedicated",
+      "interconnect",
+      "term_enable",
+      "register_setup"
+     ],
+     "subtract": [
+      "pad_dedicated",
+      "global"
+     ]
+    },
     "interpretation": "This file's, made like the note's tSU with tEN in the place of tLAD: the note defines tEN and says that the register's setup time is for data and enable, and gives no equation."
    }
   ],
@@ -13076,6 +14428,16 @@
      "text": "The tRPA parameter must be added to the tLAD, tLAC,tTIC, tACL, and tSEXP parameters for macrocells running in the reduced-power mode."
     }
    ],
+   "pulse_widths": {
+    "parameters": [
+     "tACL",
+     "tACH"
+    ],
+    "status": "open",
+    "literal": "Read as written, the minimum low time and high time of a clock made by a product term are longer by tRPA for a macrocell in reduced-power mode.",
+    "not_said": "The note does not say that this is meant. tACL and tACH are not delays on a path, and no equation of the note has them; they may stand in the list for the array clock's path, which has tIC and is in the list itself.",
+    "safe": "A tool that needs a guaranteed pulse width takes tACL + tRPA and tACH + tRPA for a clock made by a product term of a macrocell in reduced-power mode: the longer requirement."
+   },
    "remark": "The earlier datasheets' note has tTIC, which the later ones and the application note have as tIC, and lacks tACH and tEN. tACL and tACH are the array clock's low and high times in the tables, minimum pulse widths; the note counts them with the register control delays and does not say what the adder does to a pulse width."
   },
   "checks": [

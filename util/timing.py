@@ -9,9 +9,13 @@ manufacturer's timing equations (docs/timing.rst).
                                             differ
 
 A part can have more than one datasheet revision in the table. The numbers are those of the
-latest revision that has the speed grade, unless --revision names another (any part of its
-revision string that only it has: 0784P). --slew and --vccio choose the output buffer's delays
-as the model's rules have them (default: fast, 5: tOD1 and tZX1).
+latest revision that has the speed grade (timing.json: `selection`), unless --revision names
+another (any part of its revision string that only it has: 0784P). --slew and --vccio choose
+the output buffer's delays as the model's rules have them (default: fast, and the I/O supply
+that is the internal logic's: tOD1 and tZX1).
+
+A path is a sum of steps (timing.json: `model.steps`): `step_delay` gives one step's number,
+for a tool that sums a path of its own.
 """
 
 import sys
@@ -81,11 +85,63 @@ def evaluate(entry, path, grade, choose=None, floor=True):
     return round(total, 3)
 
 
-def choice(timing, slew='fast', vccio='5'):
-    """What the model's rules choose for an output with that slew rate, on that I/O supply
-    ('5': VCCIO = VCCINT; '3.3': the low voltage): {rule: parameter} for `evaluate`."""
-    n = '3' if slew == 'slow' else '1' if vccio == '5' else '2'
-    return {'output_delay': 'tOD' + n, 'output_enable_delay': 'tZX' + n}
+def choice(timing, slew='fast', vccio=None, entry=None):
+    """What the model's rules choose for an output with that slew rate, on that I/O supply:
+    {rule: parameter} for `evaluate` and `step_delay`. The rules have the choice by whether the
+    I/O supply is the internal logic's ('core') or lower ('low'); `vccio` is 'core', 'low', or a
+    voltage ('5', '3.3'), which is one or the other by the document's supplies (`entry`; without
+    one: a 5 V part's, so '3.3' is the low voltage). The default is 'core'."""
+    if vccio in (None, 'core', 'low'):
+        kind = vccio or 'core'
+    elif entry is None:
+        kind = {'5': 'core', '3.3': 'low'}[vccio]
+    else:
+        volts = {'5': '5.0V', '3.3': '3.3V'}[vccio]
+        found = [supply['is'] for supply in entry['io_supply']['supplies'] if supply['volts'] == volts]
+        if not found:
+            raise KeyError(f"{entry['source']['revision']} has no I/O supply of {volts}")
+        kind = found[0]
+    out = {}
+    for rule in timing['model']['rules']:
+        for selection in rule.get('selection', ()):
+            if selection['slew_rate'] == slew and selection['io_supply'] == kind:
+                out[rule['id']] = selection['parameter']
+    return out
+
+
+class NoParameter(KeyError):
+    """A step has no delay: the model has no parameter for it, or the document has no such row."""
+
+
+def steps(timing):
+    """The steps that a path can be made of, by their ids (timing['model']['steps'])."""
+    return {step['id']: step for step in timing['model']['steps']}
+
+
+def step_parameters(timing, path):
+    """The parameters of a path as its steps give them: (those added, those subtracted)."""
+    by_id = steps(timing)
+    return ([by_id[step]['parameter'] for step in path['steps']['add']],
+            [by_id[step]['parameter'] for step in path['steps'].get('subtract', ())])
+
+
+def step_delay(timing, entry, step, grade, choose=None, count=1):
+    """The delay of one step (its id) at a speed grade, in ns: 0 for a step that adds nothing.
+    `choose` as for `evaluate`; `count`: how many times a step is taken that a rule counts (the
+    cascade: timing['model']['rules'], `count`). NoParameter if the model has no parameter for
+    the step, or the document has no row for the parameter (entry['absent'])."""
+    found = steps(timing)[step]
+    if not found['covered']:
+        raise NoParameter(f"{step}: {found['reason']}")
+    ident = found['parameter']
+    if ident is None:
+        return 0
+    ident = (choose or {}).get(found.get('rule'), ident)
+    for absent in entry.get('absent', ()):
+        if absent['id'] == ident:
+            raise NoParameter(f"{step}: {entry['source']['revision']} has no {ident}. "
+                              f"{absent['so']}")
+    return count * number(entry, ident, grade)
 
 
 def checks(timing):
@@ -154,7 +210,8 @@ def main():
     parser.add_argument('grade', nargs='?')
     parser.add_argument('--revision', help='the datasheet revision to take the numbers from')
     parser.add_argument('--slew', choices=('fast', 'slow'), default='fast')
-    parser.add_argument('--vccio', choices=('5', '3.3'), default='5')
+    parser.add_argument('--vccio', choices=('5', '3.3'),
+                        help="the I/O supply (default: the internal logic's)")
     args = parser.parse_args()
     timing = load()
     if args.part is None:
@@ -187,9 +244,13 @@ def main():
     if grade not in entry['grades']:
         raise SystemExit(f"speed grades of {args.part} in {entry['source']['revision']}: "
                          f"{' '.join(entry['grades'])}")
-    choose = choice(timing, args.slew, args.vccio)
+    try:
+        choose = choice(timing, args.slew, args.vccio, entry)
+    except KeyError as problem:
+        raise SystemExit(problem.args[0])
     print(f"{entry['source']['publisher']}, {entry['source']['revision']} "
-          f"({entry['source']['date']}); output: slew rate {args.slew}, VCCIO {args.vccio} V")
+          f"({entry['source']['date']}); output: slew rate {args.slew}, VCCIO "
+          f"{args.vccio + ' V' if args.vccio else entry['io_supply']['core']}")
     for parameter in entry['parameters']:
         value = parameter['values'].get(grade)
         if value is None:
@@ -216,6 +277,14 @@ def main():
                            if p['id'] == compare['parameter'])['values'][grade][compare['bound']]
             line += f"   (printed: {printed:g})"
         print(line)
+    print()
+    for step in timing['model']['steps']:
+        try:
+            delay = f"{step_delay(timing, entry, step['id'], grade, choose):g}"
+            ident = choose.get(step.get('rule'), step['parameter']) or 'adds nothing'
+        except NoParameter:
+            delay, ident = '-', 'no parameter' if not step['covered'] else 'no such row'
+        print(f"step {step['id']:20s} {delay:>5s}  {ident:12s} {step['what']}")
 
 
 if __name__ == '__main__':
