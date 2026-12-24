@@ -15,8 +15,9 @@ a vendor's or a third party's binary, and no built image is kept.
 On the board since 2026-12-23 (flashed with picotool, as below), and checked
 there before any case used it: `python3 -m util.benchpico check`, whose
 readings are in ../results.txt and summed up under "Checked on the board".
-The version that `id` answers is the protocol's: 2 since the first check (the
-first image, version 1, never ended a `pulses`: see there).
+The version that `id` answers is 3: the checks and the first case found a
+defect in each of the two images before it (see there), and the runner takes
+no board that answers with an older one.
 
 What it does
 ------------
@@ -33,7 +34,7 @@ register and the designs have the pins.
 One line a command, one line an answer (`ok`, with a value where there is one,
 or `err` and the reason). Only GPIO8 to GPIO19 are accepted.
 
-    id                      ok prjbureau-bench-pico 2
+    id                      ok prjbureau-bench-pico 3
     in GPIO                 the pin an input without a pull
     pull GPIO up|down       the pin an input with the RP2040's pull-up or
                             pull-down (50 to 80 kilohms in its datasheet): a
@@ -134,22 +135,39 @@ pin 81 on pin 12, half of the clock on pin 24, a sixteenth on pin 15):
   * `pulses`: 1, 2, 3, 77, 255, 256, 1000, 100001, 200003, 500007 and 1000005
     pulses at 477 Hz to 31.25 MHz: the chip's counter holds the number, modulo
     256, every time. 476 Hz is refused.
+  * No edge but those asked for: one pulse after a clock that was stopped
+    where it was (twelve times, nine of them stopped high) counts 1; three
+    pulses on a pin that was driven to 1 before, and driven to 0 after, count
+    3.
   * `clock`: at 954 Hz, SAMPLE sees pin 81 at both levels and the counter
     moves; released at 0, neither. 953 Hz is refused. At 62.5 MHz the chip
     still divides: its sixteenth is counted right (390630 edges in 100 ms).
   * `count` against the Pico's own clock, on the clock's pin itself and
     through the chip on pin 12, 100 ms: every edge from 954 Hz to 41.67 MHz
-    (125 MHz / 3), the count off by no more than 38 edges (1.2 us of the
-    window at 31.25 MHz). At 50 MHz and at 62.5 MHz it reads half: the
+    (125 MHz / 3), the count off by no more than 51 edges (at 41.67 MHz:
+    1.2 us of the window). At 50 MHz and at 62.5 MHz it reads half: the
     counter's limit is between 41.67 MHz and 50 MHz. Windows of 1 ms, 10 ms
     and 1 s at 1 MHz: right to one edge. No clock: 0.
 
-What the first check found, and what was changed for it:
+What the checks and the first case found, and what was changed for it:
 
   * The first image (version 1) answered every `pulses` with "the pulses did
     not end in time": it waited for a flag of the state machine that is not
     the one for a stall on the empty queue. Version 2 asks the right one.
-    Nothing else of version 1 was used by a case.
+    No case ran with version 1.
+  * Version 2 could give the chip one edge too many. The PIO block keeps a
+    level for every pin, which is what a pin drives from the moment it is
+    handed to the block, and a clock that is stopped while high leaves a 1
+    there: the next `pulses` on that pin began with the pin going high as it
+    changed hands, was then made low, and sent its pulses. The first case to
+    run with the Pico, pico_pulses_1, read 2 for one pulse (the firmware check
+    before it had ended with a clock); a clock stopped high and then one
+    pulse counted 2 eight times of eight, a clock stopped low 1 four times
+    of four. Version 3 makes the block's level for the pin low before the
+    pin changes hands, and puts an output's level into its latch before its
+    driver is enabled; the check now asks for both. The cases that had run
+    before with version 2 (the 22 in which only the boundary register
+    drives) do not use `pulses` or `clock`.
   * Closing the port did not release the pins: util/benchpico.py had opened
     it without HUPCL, so DTR stayed up, and only the ten seconds would have
     released them. The first run of the check did not see that: it drove the

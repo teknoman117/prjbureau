@@ -168,7 +168,7 @@ build`.
 The bench session (about twelve minutes):
 
   1. Before it starts: the chip powered, and the Pico (its I/O supply) with its
-     firmware (python3 -m util.benchpico answers prjbureau-bench-pico 2); the
+     firmware (python3 -m util.benchpico answers prjbureau-bench-pico 3); the
      adapter on USB; no other OpenOCD running; the three bridges fitted (or use
      --no-bridges in step 3). After any change to the Pico's wiring or
      firmware: python3 -m util.benchpico check.

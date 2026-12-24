@@ -241,7 +241,7 @@ class StandIn:
     """What the firmware does with the commands, without a board: a port for `Pico` in the
     tests. `levels` ({gpio: level}) is what the pins read where the Pico does not drive."""
 
-    def __init__(self, identity='prjbureau-bench-pico 2'):
+    def __init__(self, identity='prjbureau-bench-pico 3'):
         self.identity, self.levels, self.outputs, self.clocks = identity, {}, {}, {}
         self.pulls = {}
         self.log, self.answers, self.closed = [], [], False
@@ -479,6 +479,47 @@ def firmware_check(pico, chip, bench, out=print):
     good &= ok
     out(f"  released at 0: pin {clock} in 12 samples {seen}; the counter stands   "
         f"{'no edges' if ok else 'EDGES'}")
+
+    # No edge but those asked for. The PIO block and the pin's output latch each keep the
+    # level that they drove last, and a pin that changes hands takes up what its new owner
+    # has: a clock stopped while high, or a 1 driven before, must not come back as an edge.
+    out(f"`pulses` after a clock that was stopped where it was (the level it stopped at; the "
+        f"counter after 1 pulse; reset, and after 1 more):")
+    seen = []
+    for n in range(12):
+        pico.clock(clock, 1_000 + 37 * n)
+        time.sleep(0.011 * (n + 1))
+        pico.drive(clock, None)
+        left = pico.read()[clock]
+        chip.drive({module.A: 0, module.R: 0})
+        pico.drive(clock, 0)
+        chip.pulse(module.R)
+        pico.pulses(clock, 1, 1_000)
+        first = counter()
+        chip.pulse(module.R)
+        pico.pulses(clock, 1, 1_000)
+        seen.append((left, first, counter()))
+        chip.release()
+    ok = all((first, second) == (1, 1) for _, first, second in seen)
+    good &= ok
+    out(f"  {' '.join(f'{left}:{first},{second}' for left, first, second in seen)}   "
+        f"{'one edge each' if ok else 'AN EDGE TOO MANY'}")
+    chip.drive({module.A: 0, module.R: 0})
+    pico.drive(clock, 0)
+    pico.drive(clock, 1)
+    chip.pulse(module.R)
+    pico.pulses(clock, 3, 1_000)
+    first = counter()
+    pico.drive(clock, 0)
+    pico.drive(clock, None)
+    pico.drive(clock, 0)
+    second = counter()
+    chip.release()
+    pico.release()
+    ok = (first, second) == (3, 3)
+    good &= ok
+    out(f"  the pin at 1 before 3 pulses, and driven to 0 after them: the counter {first}, then "
+        f"{second}   {'three edges' if ok else 'NOT THREE'}")
 
     seen_clock, halved, sixteenth = (str(pin) for pin in
                                      (module.SEEN_CLOCK, module.SEEN_BIT0, module.SEEN_BIT3))

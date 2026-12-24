@@ -19,10 +19,11 @@ use panic_halt as _;
 use rp2040_hal as hal;
 
 use hal::clocks::Clock;
-use hal::gpio::{DynPinId, FunctionPio0, FunctionSio, Pin, PullDown, PullNone, PullUp, SioInput, SioOutput};
+use hal::gpio::{DynPinId, FunctionPio0, FunctionSio, OutputEnableOverride, Pin, PullDown, PullNone, PullUp, SioInput, SioOutput};
 use hal::pac;
 use hal::pio::{
-    InstalledProgram, PIOBuilder, PIOExt, PinDir, Running, Rx, StateMachine, StateMachineIndex, Tx, UninitStateMachine, PIO0SM2, SM0, SM1,
+    InstalledProgram, PIOBuilder, PIOExt, PinDir, Running, Rx, StateMachine, StateMachineIndex, Stopped, Tx, UninitStateMachine, PIO0SM2,
+    SM0, SM1,
 };
 use usb_device::bus::UsbBusAllocator;
 use usb_device::device::{StringDescriptors, UsbDevice, UsbDeviceBuilder, UsbVidPid};
@@ -79,23 +80,39 @@ impl Wire {
         }
     }
 
-    /// The pin driving a level.
+    /// The pin driving a level, and never the other level on the way: a pin that is not an
+    /// output yet gets the level into its output latch while its driver is held off (the latch
+    /// has what the pin drove last).
     fn driving(self, high: bool) -> Wire {
-        match self.released() {
-            Wire::Input(pin) => match pin.try_into_function::<FunctionSio<SioOutput>>() {
-                Ok(mut pin) => {
-                    // (the pin drives what its output latch had for an instant before this)
-                    // an output pin's level cannot fail to be set
-                    let _ = pin.set_state(PinState::from(high));
-                    Wire::Output(pin)
+        // an output pin's level cannot fail to be set
+        let level = PinState::from(high);
+        match self {
+            Wire::Output(mut pin) => {
+                let _ = pin.set_state(level);
+                Wire::Output(pin)
+            }
+            other => match other.released() {
+                Wire::Input(mut pin) => {
+                    pin.set_output_enable_override(OutputEnableOverride::Disable);
+                    match pin.try_into_function::<FunctionSio<SioOutput>>() {
+                        Ok(mut pin) => {
+                            let _ = pin.set_state(level);
+                            pin.set_output_enable_override(OutputEnableOverride::Normal);
+                            Wire::Output(pin)
+                        }
+                        Err(mut pin) => {
+                            pin.set_output_enable_override(OutputEnableOverride::Normal);
+                            Wire::Input(pin)
+                        }
+                    }
                 }
-                Err(pin) => Wire::Input(pin),
+                other => other,
             },
-            other => other,
         }
     }
 
-    /// The pin handed to the PIO block, for a clock or pulses.
+    /// The pin handed to the PIO block, for a clock or pulses: it then drives what the block
+    /// has for it, which a `Generator` has made low beforehand (`prepared`).
     fn generating(self) -> Wire {
         match self.released() {
             Wire::Input(pin) => match pin.try_into_function() {
@@ -135,23 +152,35 @@ impl Wire {
     }
 }
 
-/// A state machine of the PIO block with its program: waiting, or driving a pin.
+/// A state machine of the PIO block with its program: waiting, made ready for a pin, or
+/// driving it.
+///
+/// The block keeps a level for every pin, which is what the pin drives from the moment it is
+/// handed to the block, and which stays what the last program left: a clock that was stopped
+/// while high leaves a 1. So a generator is first made ready for its pin (the block's level
+/// for it low), then the pin is handed over, then the generator is started. (The other order
+/// gave the chip one edge too many: tests/bscan/pico/README.txt.)
 enum Generator<I: StateMachineIndex> {
     Idle(UninitStateMachine<(pac::PIO0, I)>, InstalledProgram<pac::PIO0>),
+    Ready { machine: StateMachine<(pac::PIO0, I), Stopped>, rx: Rx<(pac::PIO0, I)>, tx: Tx<(pac::PIO0, I)>, gpio: u8 },
     Running { machine: StateMachine<(pac::PIO0, I), Running>, rx: Rx<(pac::PIO0, I)>, tx: Tx<(pac::PIO0, I)>, gpio: u8 },
 }
 
 impl<I: StateMachineIndex> Generator<I> {
-    /// The pin that it drives, if it runs.
+    /// The pin that it has, if it has one.
     fn gpio(&self) -> Option<u8> {
         match self {
             Generator::Idle(..) => None,
-            Generator::Running { gpio, .. } => Some(*gpio),
+            Generator::Ready { gpio, .. } | Generator::Running { gpio, .. } => Some(*gpio),
         }
     }
 
     fn stopped(self) -> Self {
         match self {
+            Generator::Ready { machine, rx, tx, .. } => {
+                let (machine, program) = machine.uninit(rx, tx);
+                Generator::Idle(machine, program)
+            }
             Generator::Running { machine, rx, tx, .. } => {
                 let (machine, program) = machine.uninit(rx, tx);
                 Generator::Idle(machine, program)
@@ -160,8 +189,9 @@ impl<I: StateMachineIndex> Generator<I> {
         }
     }
 
-    /// Running on a pin (which has to be the PIO block's already), low to begin with.
-    fn started(self, gpio: u8, divider: Divider) -> Self {
+    /// Ready for a pin that is not the PIO block's yet: the block's level for it low, its
+    /// direction out.
+    fn prepared(self, gpio: u8, divider: Divider) -> Self {
         match self.stopped() {
             Generator::Idle(machine, program) => {
                 let (mut machine, rx, tx) = PIOBuilder::from_installed_program(program)
@@ -170,9 +200,17 @@ impl<I: StateMachineIndex> Generator<I> {
                     .build(machine);
                 machine.set_pins([(gpio, hal::pio::PinState::Low)]);
                 machine.set_pindirs([(gpio, PinDir::Output)]);
-                Generator::Running { machine: machine.start(), rx, tx, gpio }
+                Generator::Ready { machine, rx, tx, gpio }
             }
-            running => running,
+            other => other,
+        }
+    }
+
+    /// Running, once its pin is the PIO block's.
+    fn started(self) -> Self {
+        match self {
+            Generator::Ready { machine, rx, tx, gpio } => Generator::Running { machine: machine.start(), rx, tx, gpio },
+            other => other,
         }
     }
 }
@@ -316,8 +354,9 @@ impl Bench {
                         self.clock = self.clock.take().map(Generator::stopped);
                         // the pin that the clock was on before, if another, is an input again
                         self.release_generator_pins();
+                        self.clock = self.clock.take().map(|clock| clock.prepared(gpio, divider));
                         self.change(gpio, Wire::generating);
-                        self.clock = self.clock.take().map(|clock| clock.started(gpio, divider));
+                        self.clock = self.clock.take().map(Generator::started);
                         let _ = write!(reply, "ok {}", divider.hz);
                     }
                     None => {
@@ -336,8 +375,9 @@ impl Bench {
                         self.quiet(gpio);
                         self.pulses = self.pulses.take().map(Generator::stopped);
                         self.release_generator_pins();
+                        self.pulses = self.pulses.take().map(|pulses| pulses.prepared(gpio, divider));
                         self.change(gpio, Wire::generating);
-                        let sent = self.send_pulses(gpio, count, divider, microseconds, host);
+                        let sent = self.send_pulses(count, microseconds, host);
                         // the pin stays low, driven, as a clock that has stopped
                         self.pulses = self.pulses.take().map(Generator::stopped);
                         self.change(gpio, |wire| wire.driving(false));
@@ -378,9 +418,10 @@ impl Bench {
         }
     }
 
-    /// Exactly `count` pulses on a pin that the PIO block has; whether they ended in time.
-    fn send_pulses(&mut self, gpio: u8, count: u32, divider: Divider, microseconds: u64, host: &mut Host<'_>) -> bool {
-        self.pulses = self.pulses.take().map(|pulses| pulses.started(gpio, divider));
+    /// Exactly `count` pulses from the pulse generator, which is ready and has its pin; whether
+    /// they ended in time.
+    fn send_pulses(&mut self, count: u32, microseconds: u64, host: &mut Host<'_>) -> bool {
+        self.pulses = self.pulses.take().map(Generator::started);
         let deadline = self.now() + 2 * microseconds + 10_000;
         let Some(Generator::Running { tx, .. }) = self.pulses.as_mut() else {
             return false;

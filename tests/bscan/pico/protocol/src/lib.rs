@@ -9,7 +9,7 @@
 //!
 //! | line | what it does |
 //! |---|---|
-//! | `id` | `ok prjbureau-bench-pico 2`: the firmware's name and the version of this protocol |
+//! | `id` | `ok prjbureau-bench-pico 3`: the firmware's name and its version |
 //! | `in GPIO` | the pin is an input without a pull (what every pin is after a reset) |
 //! | `pull GPIO up` or `down` | the pin is an input with the RP2040's pull-up or pull-down |
 //! | `out GPIO LEVEL` | the pin drives 0 or 1 |
@@ -23,8 +23,9 @@
 
 #![cfg_attr(not(test), no_std)]
 
-/// What `id` answers after `ok `: the name, and the version of the protocol.
-pub const IDENTITY: &str = "prjbureau-bench-pico 2";
+/// What `id` answers after `ok `: the name, and the version of the commands and of what they
+/// do (the runner takes a board of one version only).
+pub const IDENTITY: &str = "prjbureau-bench-pico 3";
 
 /// The GPIOs that are wired to the CPLD (tests/bscan/bench.json).
 pub const FIRST_GPIO: u8 = 8;

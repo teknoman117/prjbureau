@@ -355,14 +355,17 @@ The predictions of util.layout (python3 -m util.bscancase run predicted):
   PASS  A    predicted_spare                      9(control):11 6:11
 
 The Pico's firmware on the board (pico/README.txt), 2026-12-23. Before it was
-flashed the chip held base.jed and no OpenOCD ran; after it the board answered
-`id` with its name, `read` gave 0 on the twelve pins, SAMPLE read the twelve
-pins undriven (pad 0, enable 0) as before, and the chain's IDCODE was
-0150803f. The first image (protocol 1) never ended a `pulses`; the second
-(protocol 2: that mended, `state` and `pull` added) is the one checked here
-and used by the cases. What `python3 -m util.benchpico check` printed with it
-(the chip an ATF1508AS-10, I/O supply 3.3 V; a run before this one found that
-closing the port did not release the pins, pico/README.txt has what that was):
+flashed the chip held base.jed and no OpenOCD ran; after it (each of the four
+times) the board answered `id` with its name, `read` gave 0 on the twelve
+pins, SAMPLE read the twelve pins undriven (pad 0, enable 0) as before, and
+the chain's IDCODE was 0150803f. The image that the cases use answers
+prjbureau-bench-pico 3. Two before it had a defect each, found on the board:
+the first never ended a `pulses` (found by the check, before any case); the
+second could give the chip one edge too many (found by the first case that
+used `pulses`: below). pico/README.txt has what they were. What
+`python3 -m util.benchpico check` printed with the third (the chip an
+ATF1508AS-10, I/O supply 3.3 V; an earlier run of it found that closing the
+port did not release the pins, also in pico/README.txt):
 
   the Pico drives a pin, SAMPLE reads the chip's pins (the pins that read 1; then 0):
     GPIO8 at 1: pin 4; at 0: none   as wired
@@ -416,29 +419,51 @@ closing the port did not release the pins, pico/README.txt has what that was):
     1 at 476 Hz: 'err no divider gives that frequency'
   `clock` on pin 81, seen by SAMPLE on the pin and by the chip's counter:
     953 Hz: 'err no divider gives that frequency'
-    954 Hz: pin 81 in 24 samples 001100110000111100001000; the counter 121, then 172   edges
+    954 Hz: pin 81 in 24 samples 101100101111010101010010; the counter 132, then 182   edges
     released at 0: pin 81 in 12 samples 000000000000; the counter stands   no edges
+  `pulses` after a clock that was stopped where it was (the level it stopped at; the counter after 1 pulse; reset, and after 1 more):
+    1:1,1 1:1,1 0:1,1 1:1,1 1:1,1 0:1,1 1:1,1 1:1,1 1:1,1 1:1,1 0:1,1 1:1,1   one edge each
+    the pin at 1 before 3 pulses, and driven to 0 after them: the counter 3, then 3   three edges
   `count`, 100 ms, of the Pico's own clock: on pin 81 itself, on pin 12 (through the chip), pin 24 (the chip's counter: half), pin 15 (a sixteenth)
-         954 Hz:      96      95      47       5   every edge
+         954 Hz:      96      96      47       6   every edge
        10000 Hz:    1000    1000     500      62   every edge
      1000000 Hz:  100001   99999   50000    6250   every edge
-     5000000 Hz:  499998  500006  249998   31249   every edge
-    10000000 Hz:  999994 1000012  500006   62500   every edge
-    12500000 Hz: 1250015 1250015  625007   78125   every edge
-    15625000 Hz: 1562518 1562491  781246   97657   every edge
-    17857143 Hz: 1785735 1785736  892868  111609   every edge
-    20833333 Hz: 2083359 2083358 1041661  130210   every edge
-    25000000 Hz: 2500030 2500030 1249993  156252   every edge
-    31250000 Hz: 3124983 3125038 1562492  195311   every edge
-    41666667 Hz: 4166644 4166667 2083322  260415   every edge
-    50000000 Hz: 2499987 2500030 2500030  312504   not every edge on the fast pins; the chip's sixteenth is right
-    62500000 Hz: 3125038 3124983 3125038  390630   not every edge on the fast pins; the chip's sixteenth is right
-    a window of 1000 us at 1000000 Hz, pin 12: [1000, 1001, 1000]   right
-    a window of 10000 us at 1000000 Hz, pin 12: [10000, 10001, 10001]   right
-    a window of 1000000 us at 1000000 Hz, pin 12: [999999, 1000000, 1000000]   right
+     5000000 Hz:  500006  500006  249999   31250   every edge
+    10000000 Hz: 1000012 1000012  499997   62501   every edge
+    12500000 Hz: 1250015 1249993  625008   78126   every edge
+    15625000 Hz: 1562519 1562519  781260   97656   every edge
+    17857143 Hz: 1785735 1785736  892868  111607   every edge
+    20833333 Hz: 2083322 2083322 1041679  130210   every edge
+    25000000 Hz: 2499987 2499987 1249993  156252   every edge
+    31250000 Hz: 3125038 3125037 1562491  195315   every edge
+    41666667 Hz: 4166717 4166716 2083322  260420   every edge
+    50000000 Hz: 2500031 2500030 2500030  312499   not every edge on the fast pins; the chip's sixteenth is right
+    62500000 Hz: 3125037 3125038 3125037  390629   not every edge on the fast pins; the chip's sixteenth is right
+    a window of 1000 us at 1000000 Hz, pin 12: [1000, 999, 1001]   right
+    a window of 10000 us at 1000000 Hz, pin 12: [10001, 10000, 10000]   right
+    a window of 1000000 us at 1000000 Hz, pin 12: [1000001, 1000001, 1000001]   right
     no clock: [0, 0, 0, 0]   no edges
   the chip holds tests/bscan/base.jed
   the board is as bench.json has it, and the firmware does what it says
+
+The first run of a case with the Pico, 2026-12-23, with the second image
+(python3 -m util.bscancase run pico_clock: 10 of 11 PASS). The first case of
+the directory failed, the ten after it read their outcome A:
+
+  FAIL  -    pico_pulses_1                        41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:0 40:1 39:0 37:0 36:0 35:0 34:0 31:0
+
+One pulse, and the counter held 2: neither outcome. The case was right and
+the instrument was not (pico/README.txt): the firmware check had ended with a
+clock, which left the PIO block's level for the pin at 1, and the pin went
+high as it was handed to the block for the pulses. Asked directly with the
+same design (a clock stopped where it was, the pin driven low, the counter
+reset, one pulse; the counter reset, one pulse more), twelve times:
+
+  the clock stopped high (8 times): the counter read 2, then 1
+  the clock stopped low (4 times):  the counter read 1, then 1
+
+With the third image the same twelve read 1 and 1 (9 times high, 3 low: in
+the check above), and the case, unchanged, reads its outcome A (below).
 
 Of 2026-12-23, after the database got d_mux, dfast_mux and low_power of the
 macrocells without a pin from the layout rule (fuzzers/037-layout; the

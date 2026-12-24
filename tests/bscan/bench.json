@@ -28,7 +28,7 @@
     "33": "GPIO19 of the Raspberry Pi Pico"
   },
   "pico": {
-    "identity": "prjbureau-bench-pico 2",
+    "identity": "prjbureau-bench-pico 3",
     "gpio_of_pin": {"4": 8, "5": 9, "6": 10, "8": 11, "9": 12, "10": 13, "11": 14, "12": 15, "24": 16, "15": 17, "81": 18, "33": 19},
     "rule": "The pins of gpio_of_pin are wired to the Pico. The chip's side (a design's output, the boundary register) drives one only while the Pico does not, and the Pico drives one only where no design output is enabled and the boundary register is not driving: util.bscan.Chip and util.benchpico.Pico each refuse the other way round, and the runner releases the Pico before every programming and every case."
   },
