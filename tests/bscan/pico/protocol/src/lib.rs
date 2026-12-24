@@ -9,10 +9,12 @@
 //!
 //! | line | what it does |
 //! |---|---|
-//! | `id` | `ok prjbureau-bench-pico 1`: the firmware's name and the version of this protocol |
+//! | `id` | `ok prjbureau-bench-pico 2`: the firmware's name and the version of this protocol |
 //! | `in GPIO` | the pin is an input without a pull (what every pin is after a reset) |
+//! | `pull GPIO up` or `down` | the pin is an input with the RP2040's pull-up or pull-down |
 //! | `out GPIO LEVEL` | the pin drives 0 or 1 |
 //! | `read` | `ok` and the levels of GPIO8 to GPIO19, twelve digits, GPIO8 first |
+//! | `state` | `ok` and twelve letters, GPIO8 first: `i` an input without a pull, `u` and `d` an input pulled up or down, `o` an output, `g` a clock or pulses |
 //! | `clock GPIO HZ` | a clock on the pin until it is released; `ok` and the frequency it has |
 //! | `pulses GPIO COUNT HZ` | exactly COUNT pulses, the pin low before and after; `ok` when done |
 //! | `count GPIO MICROSECONDS` | `ok` and the rising edges seen on the pin in that time |
@@ -22,7 +24,7 @@
 #![cfg_attr(not(test), no_std)]
 
 /// What `id` answers after `ok `: the name, and the version of the protocol.
-pub const IDENTITY: &str = "prjbureau-bench-pico 1";
+pub const IDENTITY: &str = "prjbureau-bench-pico 2";
 
 /// The GPIOs that are wired to the CPLD (tests/bscan/bench.json).
 pub const FIRST_GPIO: u8 = 8;
@@ -37,7 +39,9 @@ pub enum Command {
     Identify,
     Input { gpio: u8 },
     Output { gpio: u8, high: bool },
+    Pull { gpio: u8, up: bool },
     Read,
+    State,
     Clock { gpio: u8, hz: u32 },
     Pulses { gpio: u8, count: u32, hz: u32 },
     Count { gpio: u8, microseconds: u32 },
@@ -54,6 +58,7 @@ pub enum ParseError {
     NotANumber,
     NotAWiredPin,
     NotALevel,
+    NotAPull,
     OutOfRange,
 }
 
@@ -68,6 +73,7 @@ impl ParseError {
             ParseError::NotANumber => "not a number",
             ParseError::NotAWiredPin => "not a pin that is wired to the CPLD (GPIO8 to GPIO19)",
             ParseError::NotALevel => "a level is 0 or 1",
+            ParseError::NotAPull => "a pull is up or down",
             ParseError::OutOfRange => "out of range",
         }
     }
@@ -92,7 +98,16 @@ pub fn parse(line: &str) -> Result<Command, ParseError> {
                 _ => return Err(ParseError::NotALevel),
             },
         },
+        "pull" => Command::Pull {
+            gpio: gpio(&mut words)?,
+            up: match words.next().ok_or(ParseError::MissingArgument)? {
+                "up" => true,
+                "down" => false,
+                _ => return Err(ParseError::NotAPull),
+            },
+        },
         "read" => Command::Read,
+        "state" => Command::State,
         "clock" => Command::Clock { gpio: gpio(&mut words)?, hz: positive(&mut words)? },
         "pulses" => Command::Pulses { gpio: gpio(&mut words)?, count: positive(&mut words)?, hz: positive(&mut words)? },
         "count" => {
@@ -168,6 +183,9 @@ mod tests {
         assert_eq!(parse("out 19 1"), Ok(Command::Output { gpio: 19, high: true }));
         assert_eq!(parse("out 9 0"), Ok(Command::Output { gpio: 9, high: false }));
         assert_eq!(parse("read"), Ok(Command::Read));
+        assert_eq!(parse("state"), Ok(Command::State));
+        assert_eq!(parse("pull 17 up"), Ok(Command::Pull { gpio: 17, up: true }));
+        assert_eq!(parse("pull 17 down"), Ok(Command::Pull { gpio: 17, up: false }));
         assert_eq!(parse("clock 18 1000000"), Ok(Command::Clock { gpio: 18, hz: 1_000_000 }));
         assert_eq!(parse("pulses 18 5 100000"), Ok(Command::Pulses { gpio: 18, count: 5, hz: 100_000 }));
         assert_eq!(parse("count 16 100000"), Ok(Command::Count { gpio: 16, microseconds: 100_000 }));
@@ -183,6 +201,9 @@ mod tests {
         assert_eq!(parse("in"), Err(ParseError::MissingArgument));
         assert_eq!(parse("out 8"), Err(ParseError::MissingArgument));
         assert_eq!(parse("out 8 2"), Err(ParseError::NotALevel));
+        assert_eq!(parse("pull 8"), Err(ParseError::MissingArgument));
+        assert_eq!(parse("pull 8 sideways"), Err(ParseError::NotAPull));
+        assert_eq!(parse("pull 20 up"), Err(ParseError::NotAWiredPin));
         assert_eq!(parse("in eight"), Err(ParseError::NotANumber));
         assert_eq!(parse("in -1"), Err(ParseError::NotANumber));
         assert_eq!(parse("id 1"), Err(ParseError::TooManyArguments));

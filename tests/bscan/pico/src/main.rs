@@ -5,7 +5,7 @@
 //! Twelve GPIOs, 8 to 19, are wired to pins of the CPLD (tests/bscan/bench.json). After a reset
 //! every one of them is an input without a pull, and they return to that on `release`, when the
 //! host closes the port, and when it has sent nothing for ten seconds: the idle state is one in
-//! which the Pico drives nothing, so that the boundary register and the designs have those pins
+//! which the Pico drives nothing and pulls nothing, so that the boundary register and the designs have those pins
 //! to themselves whenever the runner is not using the Pico.
 
 #![no_std]
@@ -19,7 +19,7 @@ use panic_halt as _;
 use rp2040_hal as hal;
 
 use hal::clocks::Clock;
-use hal::gpio::{DynPinId, FunctionPio0, FunctionSio, Pin, PullNone, SioInput, SioOutput};
+use hal::gpio::{DynPinId, FunctionPio0, FunctionSio, Pin, PullDown, PullNone, PullUp, SioInput, SioOutput};
 use hal::pac;
 use hal::pio::{
     InstalledProgram, PIOBuilder, PIOExt, PinDir, Running, Rx, StateMachine, StateMachineIndex, Tx, UninitStateMachine, PIO0SM2, SM0, SM1,
@@ -42,9 +42,11 @@ const PULSE_CYCLES: u32 = 4;
 
 type Wired<F> = Pin<DynPinId, F, PullNone>;
 
-/// One of the twelve wired pins, in the one of its three uses that it has now.
+/// One of the twelve wired pins, in the one of its uses that it has now.
 enum Wire {
     Input(Wired<FunctionSio<SioInput>>),
+    PulledUp(Pin<DynPinId, FunctionSio<SioInput>, PullUp>),
+    PulledDown(Pin<DynPinId, FunctionSio<SioInput>, PullDown>),
     Output(Wired<FunctionSio<SioOutput>>),
     Generator(Wired<FunctionPio0>),
 }
@@ -55,6 +57,8 @@ impl Wire {
     fn released(self) -> Wire {
         match self {
             Wire::Input(pin) => Wire::Input(pin),
+            Wire::PulledUp(pin) => Wire::Input(pin.into_pull_type()),
+            Wire::PulledDown(pin) => Wire::Input(pin.into_pull_type()),
             Wire::Output(pin) => match pin.try_into_function() {
                 Ok(pin) => Wire::Input(pin),
                 Err(pin) => Wire::Output(pin),
@@ -63,6 +67,15 @@ impl Wire {
                 Ok(pin) => Wire::Input(pin),
                 Err(pin) => Wire::Generator(pin),
             },
+        }
+    }
+
+    /// The pin as an input with one of the RP2040's pulls: a load on the pin, not a driver.
+    fn pulled(self, up: bool) -> Wire {
+        match self.released() {
+            Wire::Input(pin) if up => Wire::PulledUp(pin.into_pull_type()),
+            Wire::Input(pin) => Wire::PulledDown(pin.into_pull_type()),
+            other => other,
         }
     }
 
@@ -93,10 +106,28 @@ impl Wire {
         }
     }
 
+    /// Whether the pin is what it is when the firmware is idle: an input without a pull.
+    fn is_released(&self) -> bool {
+        matches!(self, Wire::Input(_))
+    }
+
+    /// The letter of the pin's use in the answer to `state`.
+    fn letter(&self) -> char {
+        match self {
+            Wire::Input(_) => 'i',
+            Wire::PulledUp(_) => 'u',
+            Wire::PulledDown(_) => 'd',
+            Wire::Output(_) => 'o',
+            Wire::Generator(_) => 'g',
+        }
+    }
+
     fn is_high(&mut self) -> bool {
         // reading a pin's input cannot fail
         match self {
             Wire::Input(pin) => pin.as_input().is_high(),
+            Wire::PulledUp(pin) => pin.as_input().is_high(),
+            Wire::PulledDown(pin) => pin.as_input().is_high(),
             Wire::Output(pin) => pin.as_input().is_high(),
             Wire::Generator(pin) => pin.as_input().is_high(),
         }
@@ -240,9 +271,9 @@ impl Bench {
         }
     }
 
-    /// Whether anything is driven: an output, or a generator's pin.
-    fn drives(&self) -> bool {
-        self.wires.iter().any(|wire| !matches!(wire, Some(Wire::Input(_)) | None))
+    /// Whether any pin is something else than an input without a pull.
+    fn holds_a_pin(&self) -> bool {
+        !self.wires.iter().flatten().all(Wire::is_released)
     }
 
     fn execute(&mut self, command: Command, host: &mut Host<'_>, reply: &mut Reply) {
@@ -256,6 +287,11 @@ impl Bench {
                 self.change(gpio, Wire::released);
                 let _ = write!(reply, "ok");
             }
+            Command::Pull { gpio, up } => {
+                self.quiet(gpio);
+                self.change(gpio, |wire| wire.pulled(up));
+                let _ = write!(reply, "ok");
+            }
             Command::Output { gpio, high } => {
                 self.quiet(gpio);
                 self.change(gpio, |wire| wire.driving(high));
@@ -265,6 +301,12 @@ impl Bench {
                 let _ = write!(reply, "ok ");
                 for wire in self.wires.iter_mut().flatten() {
                     let _ = write!(reply, "{}", u8::from(wire.is_high()));
+                }
+            }
+            Command::State => {
+                let _ = write!(reply, "ok ");
+                for wire in self.wires.iter().flatten() {
+                    let _ = write!(reply, "{}", wire.letter());
                 }
             }
             Command::Clock { gpio, hz } => {
@@ -340,18 +382,28 @@ impl Bench {
     fn send_pulses(&mut self, gpio: u8, count: u32, divider: Divider, microseconds: u64, host: &mut Host<'_>) -> bool {
         self.pulses = self.pulses.take().map(|pulses| pulses.started(gpio, divider));
         let deadline = self.now() + 2 * microseconds + 10_000;
-        let Some(Generator::Running { machine, tx, .. }) = self.pulses.as_mut() else {
+        let Some(Generator::Running { tx, .. }) = self.pulses.as_mut() else {
             return false;
         };
-        // the program takes the number of pulses less one, sends them, and waits for the next
+        // The program takes the number of pulses less one, sends them, and waits for the next
+        // number: it has taken this one when the queue is empty, and it has sent the pulses
+        // when it then stalls on the empty queue. The flag of that stall stays set once set
+        // (it is set from the waiting before this number), so it is cleared when the number
+        // has been taken; a state machine that is already waiting again sets it again.
         tx.write(count - 1);
-        while !tx.is_empty() || !machine.stalled() {
+        let mut taken = false;
+        loop {
+            if !taken && tx.is_empty() {
+                tx.clear_stalled_flag();
+                taken = true;
+            } else if taken && tx.has_stalled() {
+                return true;
+            }
             if self.timer.get_counter().ticks() > deadline {
                 return false;
             }
             host.poll();
         }
-        true
     }
 
     /// The rising edges on a pin in a window. The pin's use is not changed: the PIO block sees
@@ -502,7 +554,7 @@ fn main() -> ! {
             }
         }
         // nobody there, or nobody talking: drive nothing
-        if bench.drives() && (!host.serial.dtr() || bench.now() - last_command > IDLE_MICROSECONDS) {
+        if bench.holds_a_pin() && (!host.serial.dtr() || bench.now() - last_command > IDLE_MICROSECONDS) {
             bench.release();
         }
     }
