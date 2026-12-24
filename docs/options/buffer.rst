@@ -60,7 +60,7 @@ Output slew rate
 
 On ATF15xx CPLDs, every macrocell output buffer features individual slew rate control, which may be used to reduce :wiki:`EMI <Electromagnetic interference>` in designs without fast-switching signals. Setting the macrocell configuration option :fuse:`slew_rate` to ``fast`` selects high strength output drivers for maximum performance; setting it to ``slow`` selects low strength output drivers for reducing noise.
 
-On a chip (an ATF1508AS-10 with its I/O supply at 3.3 V, 2026-12-23): of two ring oscillators that differ in nothing but this option, three outputs each in a loop through their own pads, the one with ``slow`` was the slower, by 0.6 ns a stage, on pins that carry no load but the board's traces (:ref:`the rings <timing-rings>`; the datasheet's table has 3.5 ns between the two at its 35 pF).
+On a chip (an ATF1508AS-10 with its I/O supply at 3.3 V, 2026-12-23): of two ring oscillators that differ in nothing but this option, three outputs each in a loop through their own pads, the one with ``slow`` was the slower, by 0.6 ns a stage, on pins that carry no load but the board's traces (:ref:`the rings <timing-rings>`; the datasheets' tables have 3.5 ns between the two at their 35 pF in the document of 2005, and 2.5 ns in that of 2022).
 
 .. _hysteresis:
 

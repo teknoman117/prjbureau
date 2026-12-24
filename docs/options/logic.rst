@@ -293,7 +293,7 @@ All of the above was read through the boundary register, which gives a design on
 
 The state of the storage elements when the device starts, and how each part of it is known:
 
-* *External* (the vendor's datasheets, each in its section "Power-up Reset"). All six documents of the AS series say the same and name no value: "At a point delayed slightly from VCC crossing VRST, all registers will be initialized, and the state of each output will depend on the polarity of its buffer."
+* *External* (the vendor's datasheets, each in its section "Power-up Reset"). All six documents of the AS series say the same and name no value: "At a point delayed slightly from VCC crossing VRST, all registers will be initialized, and the state of each output will depend on the polarity of its buffer." The three later revisions of the 5 V parts' documents (2021 and 2022; :doc:`../timing`) have the same sentence, without the comma, on pages 6, 7 and 8.
 
   * Atmel, "ATF1502AS and ATF1502ASL", Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014, section 7, page 8
   * Atmel, "ATF1504AS and ATF1504ASL", Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014, section 7, page 8
