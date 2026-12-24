@@ -149,6 +149,16 @@ pin 81 on pin 12, half of the clock on pin 24, a sixteenth on pin 15):
     counter's limit is between 41.67 MHz and 50 MHz. Windows of 1 ms, 10 ms
     and 1 s at 1 MHz: right to one edge. No clock: 0.
 
+One more limit, found by the ring oscillator cases and not by the check: a
+count is the pin's own only where the wires beside it are quiet. With six
+outputs of the chip switching at 17 to 30 MHz on six of the Pico's pins at
+once, each on its own time, the counts were up to twice what the signals
+had (../pico_ring_direct against ../pico_ring_single, where one signal
+changes at a time and the counts are right to 16.00 in 16; docs/timing.rst).
+That the wires disturb each other is the likely reason and was not shown
+(how the twelve wires run on the bench was not looked at); what was shown is
+that the excess goes away with one signal at a time.
+
 What the checks and the first case found, and what was changed for it:
 
   * The first image (version 1) answered every `pulses` with "the pulses did
@@ -220,8 +230,11 @@ The directories:
                     drives and lets go, a level on a pad whose output is off,
                     an input register with the level there before the edge,
                     the pin keeper against a pull
-    ../pico_ring    ring oscillators through a feedback, a cascade, a foldback
-                    and a pin, counted, against timing.json
+    ../pico_keeper, ../pico_highz
+                    a pad that nothing drives, with the keeper and without
+    ../pico_ring, ../pico_ring_direct, ../pico_ring_single
+                    ring oscillators through a feedback, a cascade, a foldback
+                    and a pin, counted three ways, against timing.json
 
 The cases that the boundary register can do alone stay its own: the global
 clock cases and the output enable values on pins 81, 6, 8, 9, 15 and 33

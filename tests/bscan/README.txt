@@ -176,7 +176,7 @@ build`.
                 at once: does it run alone, and is the one count sixteen times
                 the other
 
-The bench session (about twelve minutes):
+The bench session (about fifteen minutes):
 
   1. Before it starts: the chip powered, and the Pico (its I/O supply) with its
      firmware (python3 -m util.benchpico answers prjbureau-bench-pico 3); the

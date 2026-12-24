@@ -465,6 +465,154 @@ reset, one pulse; the counter reset, one pulse more), twelve times:
 With the third image the same twelve read 1 and 1 (9 times high, 3 low: in
 the check above), and the case, unchanged, reads its outcome A (below).
 
+The session with the Pico (python3 -m util.bscancase session), 2026-12-23, the
+third image on the Pico, 3.3 V I/O: 287 of 287 PASS, none waits, 14 min 28 s.
+The bridges and the self-test read as above.
+
+Of the 217 cases of the session before, 216 read what they read then. The one
+reading that differs is the pad of pin 31 in oe_pt5_in_sum_func_oe, which that
+case does not judge (its finding is that the output is never enabled, so
+nothing drives the pin):
+
+  PASS  B    oe_pt5_in_sum_func_oe                40(control):10 31 enable:00 40 pad(control):01 31 pad:11
+
+It read 0 twice in every session before and 1 twice in this one. Between the
+two sessions pin 31 was an output of pico_clock (the highest bit of its
+counter, last left by a free-running clock) and was driven by nothing after
+that; a pad that nothing drives reads what it was left at (the keeper cases
+below).
+
+The 22 cases that waited while the Pico's pins were not to be driven at all
+(the boundary register drives pins 81, 6, 8, 9, 15 and 33 in them, the Pico
+released). They were run on their own first (22 of 22 PASS, the readings
+those of the session). The sixteen global clock cases read what they read on
+the bench as it was before the Pico (above); the six output enable cases
+were arranged anew when the bench changed and had not been read:
+
+  PASS  A    gclk_fourth_oscillator               40:0
+  PASS  A    gclk_fourth_pin2                     40(control):0 40:0
+  PASS  B    gclk_fourth_pin81                    40(control):0 40:1
+  PASS  A    gclk2_off_edge                       40(control):10 40:111
+  PASS  A    gclk3_off_edge                       39(control):10 39:111
+  PASS  B    gclk2_on_edge                        40(control):10 40:000
+  PASS  B    gclk3_on_edge                        39(control):10 39:000
+  PASS  A    gclk1_c1_pad                         41:010
+  PASS  A    gclk2_c2_pad                         40(control):0 40:01
+  PASS  A    gclk3_m128_pad                       39(control):0 39:01
+  PASS  A    gclk1_c2_pad                         41(control):0 41:01
+  PASS  A    gclk2_m128_pad                       40(control):0 40:01
+  PASS  A    gclk3_c1_pad                         39:010
+  PASS  A    gclk1_m128_pad                       41(control):0 41:01
+  PASS  A    gclk2_c1_pad                         40:010
+  PASS  A    gclk3_c2_pad                         39(control):0 39:01
+  PASS  A    goe2_m13_pad                         64 enable(control):0 65 enable(control):00 68 enable(control):00 69 enable(control):00 73 enable(control):00 64 enable:10
+  PASS  A    goe3_m11_pad                         64 enable(control):00 65 enable(control):0 68 enable(control):00 69 enable(control):00 73 enable(control):00 65 enable:10
+  PASS  A    goe4_m64_pad                         64 enable(control):00 65 enable(control):00 68 enable(control):0 69 enable(control):00 73 enable(control):00 68 enable:10
+  PASS  A    goe5_m128_pad                        64 enable(control):00 65 enable(control):00 68 enable(control):00 69 enable(control):0 73 enable(control):00 69 enable:10
+  PASS  A    goe6_m8_pad                          64 enable(control):00 65 enable(control):00 68 enable(control):00 69 enable(control):00 73 enable(control):0 73 enable:10
+  PASS  A    goe3_m29_pad                         65 enable(control):0 65 enable:10
+
+The 48 cases with the Pico. Readings marked `pico` are the Pico's of the pin;
+`edges` is the count of rising edges on the pin in 100 ms; `edges over` two
+counts, each of 100 ms, one after the other, and their quotient. Each
+directory was committed with its outcomes before it was first run, and run on
+its own then: pico_clock (below: its first run of all failed in one case, with
+the second image, and is kept above), pico_pins, pico_ring, then
+pico_ring_direct, pico_keeper and pico_highz, then pico_ring_single; 48 of
+48 PASS. In the session 22 of the 48 read exactly what they read first; the
+others are counts, which are never twice the same (the first readings follow
+the list).
+
+  PASS  A    pico_pulses_1                        41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:1 40:0 39:0 37:0 36:0 35:0 34:0 31:0
+  PASS  A    pico_pulses_5                        41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:1 40:0 39:1 37:0 36:0 35:0 34:0 31:0
+  PASS  A    pico_pulses_200                      41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:0 40:0 39:0 37:1 36:0 35:0 34:1 31:1
+  PASS  A    pico_pulses_1000_10mhz               41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:0 40:0 39:0 37:1 36:0 35:1 34:1 31:1
+  PASS  A    pico_pulses_100001_20mhz             41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:1 40:0 39:0 37:0 36:0 35:1 34:0 31:1
+  PASS  A    pico_pulses_250003_31mhz             41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:1 40:1 39:0 37:0 36:1 35:0 34:0 31:1
+  PASS  A    pico_ff_edge                         30(control):00 30:10
+  PASS  A    pico_clock_seen_1mhz                 12 edges(control):0 12 edges:100001
+  PASS  A    pico_clock_seen_10mhz                12 edges(control):0 12 edges:999995
+  PASS  A    pico_clock_halved_10mhz              24 edges(control):0 24 edges:499997
+  PASS  A    pico_clock_sixteenth_31mhz           15 edges(control):0 15 edges:195315
+  PASS  B    highz_keeps_1                        15 pico(control):1 15 pico:0 15 pad:0
+  PASS  A    highz_keeps_0                        15 pico(control):0 15 pico:0 15 pad:0
+  PASS  B    highz_pull_down                      15 pico(control):1 15 pico:0 15 pad:0
+  PASS  B    highz_pull_up                        15 pico(control):0 15 pico:1 15 pad:1
+  PASS  A    keeper_keeps_1                       15 pico(control):1 15 pico:1 15 pad:1
+  PASS  A    keeper_keeps_0                       15 pico(control):0 15 pico:0 15 pad:0
+  PASS  A    pico_output_from_outside             5 pico:101
+  PASS  A    pico_output_released                 5 pico(control):10 5 pico:10
+  PASS  A    pico_pad_input_running               10 pico:101
+  PASS  A    pico_input_register_running          12 pico(control):11 12 pico:001
+  PASS  A    pico_pad_let_go                      15 pico:10 15 pad:10
+  PASS  B    pico_keeper_high                     15 pico(control):1 15 pico:0 15 pad:0
+  PASS  B    pico_keeper_low                      15 pico(control):0 15 pico:1 15 pad:1
+  PASS  A    ring_feedback                        63(control):11 64(control):00 65(control):11 5 edges(control):0,0 5 edges:167977
+  PASS  A    ring_feedback_five                   73(control):11 74(control):00 75(control):11 76(control):00 77(control):11 8 edges(control):0,0 8 edges:102902
+  PASS  A    ring_cascade                         46(control):11 50(control):00 51(control):11 9 edges(control):0,0 9 edges:159203
+  PASS  A    ring_foldback                        31(control):11 30(control):00 29(control):11 10 edges(control):0,0 10 edges:119026
+  PASS  A    ring_pin                             41 pad(control):11 40 pad(control):00 39 pad(control):11 11 edges(control):0,0 11 edges:185543
+  PASS  A    ring_pin_slow                        37 pad(control):11 36 pad(control):00 35 pad(control):11 12 edges(control):0,0 12 edges:167604
+  PASS  A    ring_direct_feedback                 63(control):11 64(control):00 65(control):11 5 edges(control):0,0 5 edges:3098285
+  PASS  A    ring_direct_feedback_five            73(control):11 74(control):00 75(control):11 76(control):00 77(control):11 8 edges(control):0,0 8 edges:3325814
+  PASS  A    ring_direct_cascade                  46(control):11 50(control):00 51(control):11 9 edges(control):0,0 9 edges:2583249
+  PASS  A    ring_direct_foldback                 31(control):11 30(control):00 29(control):11 10 edges(control):0,0 10 edges:3442941
+  PASS  A    ring_direct_pin                      41 pad(control):11 40 pad(control):00 39 pad(control):11 11 edges(control):0,0 11 edges:3735090
+  PASS  A    ring_direct_pin_slow                 37 pad(control):11 36 pad(control):00 35 pad(control):11 12 edges(control):0,0 12 edges:3557870
+  PASS  A    ring_single_feedback                 63(control):1 64(control):0 65(control):1 5 edges(control):0 10 edges(control):0,0 10 edges:168037
+  PASS  A    ring_ratio_feedback                  63(control):1 64(control):0 65(control):1 5 edges(control):0 10 edges(control):0,167866,0 5 edges over 10 edges:2685051/167778=16.004
+  PASS  A    ring_single_feedback_five            73(control):1 74(control):0 75(control):1 76(control):0 77(control):1 5 edges(control):0 10 edges(control):0,0 10 edges:102849
+  PASS  A    ring_ratio_feedback_five             73(control):1 74(control):0 75(control):1 76(control):0 77(control):1 5 edges(control):0 10 edges(control):0,102810,0 5 edges over 10 edges:1644657/102775=16.003
+  PASS  A    ring_single_cascade                  46(control):1 50(control):0 51(control):1 8 edges(control):0 11 edges(control):0,0 11 edges:159294
+  PASS  A    ring_ratio_cascade                   46(control):1 50(control):0 51(control):1 8 edges(control):0 11 edges(control):0,159250,0 8 edges over 11 edges:2547388/159197=16.001
+  PASS  A    ring_single_foldback                 31(control):1 30(control):0 29(control):1 8 edges(control):0 11 edges(control):0,0 11 edges:119122
+  PASS  A    ring_ratio_foldback                  31(control):1 30(control):0 29(control):1 8 edges(control):0 11 edges(control):0,119098,0 8 edges over 11 edges:1905260/119068=16.001
+  PASS  A    ring_single_pin                      41 pad(control):1 40 pad(control):0 39 pad(control):1 9 edges(control):0 12 edges(control):0,0 12 edges:185395
+  PASS  A    ring_ratio_pin                       41 pad(control):1 40 pad(control):0 39 pad(control):1 9 edges(control):0 12 edges(control):0,185358,0 9 edges over 12 edges:2964769/185269=16.003
+  PASS  A    ring_single_pin_slow                 37 pad(control):1 36 pad(control):0 35 pad(control):1 9 edges(control):0 12 edges(control):0,0 12 edges:167096
+  PASS  A    ring_ratio_pin_slow                  37 pad(control):1 36 pad(control):0 35 pad(control):1 9 edges(control):0 12 edges(control):0,167072,0 9 edges over 12 edges:2672509/167014=16.002
+
+Read first, where the session's line is another (all of them counts; the six
+rings ran 0.8 to 1.1 % faster in their first runs, some twenty minutes before
+the session reached them):
+
+  PASS  A    pico_clock_seen_1mhz                 12 edges(control):0 12 edges:100000
+  PASS  A    pico_clock_halved_10mhz              24 edges(control):0 24 edges:500006
+  PASS  A    ring_feedback                        63(control):11 64(control):00 65(control):11 5 edges(control):0,0 5 edges:169106
+  PASS  A    ring_feedback_five                   73(control):11 74(control):00 75(control):11 76(control):00 77(control):11 8 edges(control):0,0 8 edges:103573
+  PASS  A    ring_cascade                         46(control):11 50(control):00 51(control):11 9 edges(control):0,0 9 edges:160241
+  PASS  A    ring_foldback                        31(control):11 30(control):00 29(control):11 10 edges(control):0,0 10 edges:119794
+  PASS  A    ring_pin                             41 pad(control):11 40 pad(control):00 39 pad(control):11 11 edges(control):0,0 11 edges:186761
+  PASS  A    ring_pin_slow                        37 pad(control):11 36 pad(control):00 35 pad(control):11 12 edges(control):0,0 12 edges:168660
+  PASS  A    ring_direct_feedback                 63(control):11 64(control):00 65(control):11 5 edges(control):0,0 5 edges:3193128
+  PASS  A    ring_direct_feedback_five            73(control):11 74(control):00 75(control):11 76(control):00 77(control):11 8 edges(control):0,0 8 edges:3290519
+  PASS  A    ring_direct_cascade                  46(control):11 50(control):00 51(control):11 9 edges(control):0,0 9 edges:2643228
+  PASS  A    ring_direct_foldback                 31(control):11 30(control):00 29(control):11 10 edges(control):0,0 10 edges:3385758
+  PASS  A    ring_direct_pin                      41 pad(control):11 40 pad(control):00 39 pad(control):11 11 edges(control):0,0 11 edges:3748404
+  PASS  A    ring_direct_pin_slow                 37 pad(control):11 36 pad(control):00 35 pad(control):11 12 edges(control):0,0 12 edges:3640742
+  PASS  A    ring_single_feedback                 63(control):1 64(control):0 65(control):1 5 edges(control):0 10 edges(control):0,0 10 edges:169629
+  PASS  A    ring_ratio_feedback                  63(control):1 64(control):0 65(control):1 5 edges(control):0 10 edges(control):0,169430,0 5 edges over 10 edges:2709943/169328=16.004
+  PASS  A    ring_single_feedback_five            73(control):1 74(control):0 75(control):1 76(control):0 77(control):1 5 edges(control):0 10 edges(control):0,0 10 edges:103782
+  PASS  A    ring_ratio_feedback_five             73(control):1 74(control):0 75(control):1 76(control):0 77(control):1 5 edges(control):0 10 edges(control):0,103735,0 5 edges over 10 edges:1659394/103692=16.003
+  PASS  A    ring_single_cascade                  46(control):1 50(control):0 51(control):1 8 edges(control):0 11 edges(control):0,0 11 edges:160709
+  PASS  A    ring_ratio_cascade                   46(control):1 50(control):0 51(control):1 8 edges(control):0 11 edges(control):0,160647,0 8 edges over 11 edges:2569828/160590=16.002
+  PASS  A    ring_single_foldback                 31(control):1 30(control):0 29(control):1 8 edges(control):0 11 edges(control):0,0 11 edges:120161
+  PASS  A    ring_ratio_foldback                  31(control):1 30(control):0 29(control):1 8 edges(control):0 11 edges(control):0,120130,0 8 edges over 11 edges:1921724/120100=16.001
+  PASS  A    ring_single_pin                      41 pad(control):1 40 pad(control):0 39 pad(control):1 9 edges(control):0 12 edges(control):0,0 12 edges:187445
+  PASS  A    ring_ratio_pin                       41 pad(control):1 40 pad(control):0 39 pad(control):1 9 edges(control):0 12 edges(control):0,187391,0 9 edges over 12 edges:2997225/187288=16.003
+  PASS  A    ring_single_pin_slow                 37 pad(control):1 36 pad(control):0 35 pad(control):1 9 edges(control):0 12 edges(control):0,0 12 edges:168477
+  PASS  A    ring_ratio_pin_slow                  37 pad(control):1 36 pad(control):0 35 pad(control):1 9 edges(control):0 12 edges(control):0,168453,0 9 edges over 12 edges:2694605/168388=16.002
+
+What the keeper cases say together: with termination bus_keeper a pad keeps
+1 and keeps 0 for five seconds with nothing on it; with high_z it keeps 0 and
+loses 1; with either, the RP2040's pull-down takes a 1 away and its pull-up a
+0, within half a second. What the ring cases say together is in
+docs/timing.rst: the rings run at 45 % to 77 % of the period that the
+datasheet's maxima give; one ring at a time, the count on the ring's own pin
+is 16.00 times the count of its sixteenth; with all six running, the counts on
+the rings' own pins (pico_ring_direct) are 1.01 to 2.02 times too high, and
+are not to be taken for the rings'.
+
 Of 2026-12-23, after the database got d_mux, dfast_mux and low_power of the
 macrocells without a pin from the layout rule (fuzzers/037-layout; the
 `derived` node):
