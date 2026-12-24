@@ -122508,8 +122508,11 @@
             "M56_PAD": 134216703,
             "M72_PAD": 134213631,
             "GND1": 134217727,
+            "MC112_FB": 134217726,
             "MC123_FB": 134217725,
             "MC11_FB": 134217711,
+            "GND0": 134217695,
+            "MC32_FB": 134217663,
             "MC43_FB": 134217599,
             "MC64_FB": 134217215,
             "MC80_FB": 134215679,
@@ -122566,6 +122569,7 @@
             "GND1": 134217727,
             "MC19_FB": 134217726,
             "MC8_FB": 134217725,
+            "GND0": 134217723,
             "MC120_FB": 134217719,
             "MC99_FB": 134217695,
             "MC88_FB": 134217599,
@@ -122622,6 +122626,7 @@
             "M61_PAD": 117440511,
             "M77_PAD": 130023423,
             "GND1": 134217727,
+            "GND0": 134217725,
             "MC3_FB": 134217723,
             "MC35_FB": 134217663,
             "MC115_FB": 134184959,
@@ -122684,6 +122689,7 @@
             "MC21_FB": 134217723,
             "MC35_FB": 134217663,
             "MC115_FB": 134152191,
+            "GND0": 134086655,
             "MC101_FB": 133955583,
             "MC83_FB": 133169151,
             "MC69_FB": 130023423,
@@ -122740,6 +122746,7 @@
             "GND1": 134217727,
             "MC19_FB": 134217726,
             "MC5_FB": 134217725,
+            "GND0": 134217723,
             "MC117_FB": 134217711,
             "MC99_FB": 134217663,
             "MC85_FB": 134217599,
@@ -122794,12 +122801,15 @@
             "MC16_FB": 134184959,
             "GND1": 134217727,
             "MC128_FB": 134217723,
+            "GND0": 134217719,
             "M120_PAD": 134086655,
             "MC27_FB": 133955583,
+            "MC48_FB": 133693439,
             "M40_PAD": 133169151,
             "MC59_FB": 132120575,
             "MC75_FB": 130023423,
             "M88_PAD": 125829119,
+            "MC96_FB": 117440511,
             "M99_PAD": 100663295,
             "MC107_FB": 67108863
           }
@@ -125394,8 +125404,11 @@
       "globals": {
         "GOE1": {
           "mux": {
+            "MC112_FB": "tests/bscan/goe_survey",
             "MC123_FB": "tests/bscan/goe_survey",
             "MC11_FB": "tests/bscan/goe_survey",
+            "GND0": "tests/bscan/goe_survey",
+            "MC32_FB": "tests/bscan/goe_survey",
             "MC43_FB": "tests/bscan/goe_survey",
             "MC64_FB": "tests/bscan/goe_survey",
             "MC80_FB": "tests/bscan/goe_survey",
@@ -125406,6 +125419,7 @@
           "mux": {
             "MC19_FB": "tests/bscan/goe_survey",
             "MC8_FB": "tests/bscan/goe_survey",
+            "GND0": "tests/bscan/goe_survey",
             "MC120_FB": "tests/bscan/goe_survey",
             "MC99_FB": "tests/bscan/goe_survey",
             "MC88_FB": "tests/bscan/goe_survey",
@@ -125416,6 +125430,7 @@
         },
         "GOE3": {
           "mux": {
+            "GND0": "tests/bscan/goe_survey",
             "MC3_FB": "tests/bscan/goe_survey",
             "MC35_FB": "tests/bscan/goe_survey",
             "MC115_FB": "tests/bscan/goe_survey",
@@ -125432,6 +125447,7 @@
             "MC21_FB": "tests/bscan/goe_survey",
             "MC35_FB": "tests/bscan/goe_survey",
             "MC115_FB": "tests/bscan/goe_survey",
+            "GND0": "tests/bscan/goe_survey",
             "MC101_FB": "tests/bscan/goe_survey",
             "MC83_FB": "tests/bscan/goe_survey",
             "MC69_FB": "tests/bscan/goe_survey",
@@ -125442,6 +125458,7 @@
           "mux": {
             "MC19_FB": "tests/bscan/goe_survey",
             "MC5_FB": "tests/bscan/goe_survey",
+            "GND0": "tests/bscan/goe_survey",
             "MC117_FB": "tests/bscan/goe_survey",
             "MC99_FB": "tests/bscan/goe_survey",
             "MC85_FB": "tests/bscan/goe_survey",
@@ -125453,12 +125470,15 @@
         "GOE6": {
           "mux": {
             "MC128_FB": "tests/bscan/goe_survey",
+            "GND0": "tests/bscan/goe_survey",
             "M120_PAD": "tests/bscan/goe_survey",
             "MC27_FB": "tests/bscan/goe_survey",
+            "MC48_FB": "tests/bscan/goe_survey",
             "M40_PAD": "tests/bscan/goe_survey",
             "MC59_FB": "tests/bscan/goe_survey",
             "MC75_FB": "tests/bscan/goe_survey",
             "M88_PAD": "tests/bscan/goe_survey",
+            "MC96_FB": "tests/bscan/goe_survey",
             "M99_PAD": "tests/bscan/goe_survey",
             "MC107_FB": "tests/bscan/goe_survey"
           }

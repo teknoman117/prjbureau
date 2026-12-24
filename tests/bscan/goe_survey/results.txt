@@ -4,7 +4,7 @@ What the positions of the ATF1508AS's global output enable muxes select: the rea
 Device: an ATF1508AS in PLCC84 on the bench of ../bench.json. Computed from readings.json
 by python3 -m util.goesurvey table --write; the method is in README.txt.
 
-Designs read: round 1 controls: 6, round 1 survey: 27, round 2 controls: 5, round 2 survey: 27.
+Designs read: round 1 controls: 6, round 1 survey: 27, round 2 controls: 5, round 2 survey: 27, round 6 ground: 1, round 7 extra: 1, round 7 ground: 1, round 8 jtag: 2, round 9 jtag: 2.
 Controls (the positions that the database names): every one that the bench can move was found as named.
 
 Position by position. `-`: the fuse does not program (it read back 1 where 0 was
@@ -12,13 +12,13 @@ written, in both rounds); `never`, `always`: the enable was 0, or 1, in all 176 
 of both rounds; `*`: the database has a name for the position.
 
   pos  GOE1                GOE2                GOE3                GOE4                GOE5                GOE6                
-    0  always              MC19_FB             -                   -                   MC19_FB             -
-    1  MC123_FB            MC8_FB              never               MC3_FB              MC5_FB              -
-    2  -                   never               MC3_FB              MC21_FB             never               MC128_FB
-    3  -                   MC120_FB            -                   -                   M128_PAD*           never
+    0  MC112_FB            MC19_FB             -                   -                   MC19_FB             -
+    1  MC123_FB            MC8_FB              GND0 (never)        MC3_FB              MC5_FB              -
+    2  -                   GND0 (never)        MC3_FB              MC21_FB             GND0 (never)        MC128_FB
+    3  -                   MC120_FB            -                   -                   M128_PAD*           GND0 (never)
     4  MC11_FB             M125_PAD*           -                   -                   MC117_FB            -
-    5  never               MC99_FB             -                   -                   M16_PAD* (never)    -
-    6  always              M13_PAD*            MC35_FB             MC35_FB             MC99_FB             -
+    5  GND0 (never)        MC99_FB             -                   -                   M16_PAD* (never)    -
+    6  MC32_FB             M13_PAD*            MC35_FB             MC35_FB             MC99_FB             -
     7  MC43_FB             MC88_FB             -                   -                   MC85_FB             -
     8  M24_PAD*            MC67_FB             -                   -                   M96_PAD* (always)   -
     9  MC64_FB             M93_PAD*            -                   -                   MC67_FB             -
@@ -29,43 +29,43 @@ of both rounds; `*`: the database has a name for the position.
    14  M104_PAD*           M27_PAD*            -                   -                   -                   -
    15  -                   -                   MC115_FB            C2_PAD*             -                   MC16_FB*
    16  -                   -                   MC104_FB            MC115_FB            -                   M8_PAD*
-   17  -                   -                   M11_PAD*            never               -                   M120_PAD
+   17  -                   -                   M11_PAD*            GND0 (never)        -                   M120_PAD
    18  -                   -                   MC83_FB             MC101_FB            -                   MC27_FB
-   19  -                   -                   M109_PAD*           M112_PAD* (always)  -                   always
+   19  -                   -                   M109_PAD*           M112_PAD* (always)  -                   MC48_FB
    20  -                   -                   MC72_FB             MC83_FB             -                   M40_PAD
    21  -                   -                   MC56_FB             M80_PAD*            -                   MC59_FB
    22  -                   -                   M77_PAD*            MC69_FB             -                   MC75_FB
    23  -                   -                   M29_PAD*            M64_PAD*            -                   M88_PAD
-   24  -                   -                   M61_PAD*            MC53_FB             -                   always
+   24  -                   -                   M61_PAD*            MC53_FB             -                   MC96_FB
    25  -                   -                   MC24_FB             M32_PAD* (never)    -                   M99_PAD
    26  E1_PAD*             -                   -                   -                   -                   MC107_FB
 
 Counts (what the chip read, whatever the database names):
 
                       feedback                   pad  pad or dedicated pin                 never                always      does not program        not identified
-  GOE1                       6                     4                     1                     1                     2                    13                     0
+  GOE1                       8                     4                     1                     1                     0                    13                     0
   GOE2                       8                     5                     0                     1                     0                    13                     0
   GOE3                       8                     5                     0                     1                     0                    13                     0
   GOE4                       8                     2                     1                     2                     1                    13                     0
   GOE5                       8                     2                     0                     3                     1                    13                     0
-  GOE6                       6                     5                     0                     1                     2                    13                     0
-  all                       44                    23                     2                     9                     6                    78                     0
+  GOE6                       8                     5                     0                     1                     0                    13                     0
+  all                       48                    23                     2                     9                     2                    78                     0
 
 Every reading (round, design: finding):
 
-  GOE1  0  always               read 2 times  [1 position 0: always; 2 position 0: always]
+  GOE1  0  MC112_FB             read 4 times  [1 position 0: always; 2 position 0: always; 8 always 0: MC112_FB; 9 always 0: MC112_FB]
   GOE1  1  MC123_FB             read 2 times  [1 position 1: MC123_FB; 2 position 1: MC123_FB]
   GOE1  2  does not program     read 2 times  [1 position 2: does not program; 2 position 2: does not program]
   GOE1  3  does not program     read 2 times  [1 position 3: does not program; 2 position 3: does not program]
   GOE1  4  MC11_FB              read 2 times  [1 position 4: MC11_FB; 2 position 4: MC11_FB]
-  GOE1  5  never                read 2 times  [1 position 5: never; 2 position 5: never]
-  GOE1  6  always               read 2 times  [1 position 6: always; 2 position 6: always]
+  GOE1  5  never                read 4 times  [1 position 5: never; 2 position 5: never; 6 never, polarity on: never; 7 never, polarity on: never]
+  GOE1  6  MC32_FB              read 4 times  [1 position 6: always; 2 position 6: always; 8 always 1: MC32_FB; 9 always 1: MC32_FB]
   GOE1  7  MC43_FB              read 2 times  [1 position 7: MC43_FB; 2 position 7: MC43_FB]
   GOE1  8  M24_PAD              read 4 times  [1 named 0: M24_PAD; 2 named 0: M24_PAD; 1 position 8: M24_PAD; 2 position 8: M24_PAD]
   GOE1  9  MC64_FB              read 2 times  [1 position 9: MC64_FB; 2 position 9: MC64_FB]
   GOE1 10  M56_PAD              read 4 times  [1 named 1: M56_PAD; 2 named 1: M56_PAD; 1 position 10: M56_PAD; 2 position 10: M56_PAD]
   GOE1 11  MC80_FB              read 2 times  [1 position 11: MC80_FB; 2 position 11: MC80_FB]
-  GOE1 12  M72_PAD              read 4 times  [1 named 2: M72_PAD; 2 named 2: M72_PAD; 1 position 12: M72_PAD; 2 position 12: M72_PAD]
+  GOE1 12  M72_PAD              read 5 times  [1 named 2: M72_PAD; 2 named 2: M72_PAD; 1 position 12: M72_PAD; 2 position 12: M72_PAD; 7 once GOE6 25: M72_PAD]
   GOE1 13  MC91_FB              read 2 times  [1 position 13: MC91_FB; 2 position 13: MC91_FB]
   GOE1 14  M104_PAD             read 4 times  [1 named 3: M104_PAD; 2 named 3: M104_PAD; 1 position 14: M104_PAD; 2 position 14: M104_PAD]
   GOE1 15  does not program     read 2 times  [1 position 15: does not program; 2 position 15: does not program]
@@ -82,18 +82,18 @@ Every reading (round, design: finding):
   GOE1 26  M86_PAD or E1_PAD    read 5 times  [1 named 4: M86_PAD or E1_PAD; 1 named 4: M86_PAD or E1_PAD; 2 named 4: M86_PAD or E1_PAD; 1 position 26: M86_PAD or E1_PAD; 2 position 26: M86_PAD or E1_PAD]
   GOE2  0  MC19_FB              read 2 times  [1 position 0: MC19_FB; 2 position 0: MC19_FB]
   GOE2  1  MC8_FB               read 2 times  [1 position 1: MC8_FB; 2 position 1: MC8_FB]
-  GOE2  2  never                read 2 times  [1 position 2: never; 2 position 2: never]
+  GOE2  2  never                read 4 times  [1 position 2: never; 2 position 2: never; 6 never, polarity on: never; 7 never, polarity on: never]
   GOE2  3  MC120_FB             read 2 times  [1 position 3: MC120_FB; 2 position 3: MC120_FB]
-  GOE2  4  M125_PAD             read 4 times  [1 named 0: M125_PAD; 2 named 0: M125_PAD; 1 position 4: M125_PAD; 2 position 4: M125_PAD]
+  GOE2  4  M125_PAD             read 6 times  [1 named 0: M125_PAD; 2 named 0: M125_PAD; 1 position 4: M125_PAD; 2 position 4: M125_PAD; 8 always 0: M125_PAD; 9 always 0: M125_PAD]
   GOE2  5  MC99_FB              read 2 times  [1 position 5: MC99_FB; 2 position 5: MC99_FB]
   GOE2  6  M13_PAD              read 4 times  [1 named 1: M13_PAD; 2 named 1: M13_PAD; 1 position 6: M13_PAD; 2 position 6: M13_PAD]
   GOE2  7  MC88_FB              read 2 times  [1 position 7: MC88_FB; 2 position 7: MC88_FB]
   GOE2  8  MC67_FB              read 2 times  [1 position 8: MC67_FB; 2 position 8: MC67_FB]
-  GOE2  9  M93_PAD              read 4 times  [1 named 2: M93_PAD; 2 named 2: M93_PAD; 1 position 9: M93_PAD; 2 position 9: M93_PAD]
+  GOE2  9  M93_PAD              read 6 times  [1 named 2: M93_PAD; 2 named 2: M93_PAD; 1 position 9: M93_PAD; 2 position 9: M93_PAD; 8 always 1: M93_PAD; 9 always 1: M93_PAD]
   GOE2 10  does not program     read 2 times  [1 position 10: does not program; 2 position 10: does not program]
   GOE2 11  MC51_FB              read 2 times  [1 position 11: MC51_FB; 2 position 11: MC51_FB]
   GOE2 12  MC40_FB              read 2 times  [1 position 12: MC40_FB; 2 position 12: MC40_FB]
-  GOE2 13  M45_PAD              read 4 times  [1 named 3: M45_PAD; 2 named 3: M45_PAD; 1 position 13: M45_PAD; 2 position 13: M45_PAD]
+  GOE2 13  M45_PAD              read 5 times  [1 named 3: M45_PAD; 2 named 3: M45_PAD; 1 position 13: M45_PAD; 2 position 13: M45_PAD; 7 once GOE6 25: M45_PAD]
   GOE2 14  M27_PAD              read 5 times  [1 named 4: M27_PAD; 1 named 4: M27_PAD; 2 named 4: M27_PAD; 1 position 14: M27_PAD; 2 position 14: M27_PAD]
   GOE2 15  does not program     read 2 times  [1 position 15: does not program; 2 position 15: does not program]
   GOE2 16  does not program     read 2 times  [1 position 16: does not program; 2 position 16: does not program]
@@ -108,7 +108,7 @@ Every reading (round, design: finding):
   GOE2 25  does not program     read 2 times  [1 position 25: does not program; 2 position 25: does not program]
   GOE2 26  does not program     read 2 times  [1 position 26: does not program; 2 position 26: does not program]
   GOE3  0  does not program     read 2 times  [1 position 0: does not program; 2 position 0: does not program]
-  GOE3  1  never                read 2 times  [1 position 1: never; 2 position 1: never]
+  GOE3  1  never                read 4 times  [1 position 1: never; 2 position 1: never; 6 never, polarity on: never; 7 never, polarity on: never]
   GOE3  2  MC3_FB               read 2 times  [1 position 2: MC3_FB; 2 position 2: MC3_FB]
   GOE3  3  does not program     read 2 times  [1 position 3: does not program; 2 position 3: does not program]
   GOE3  4  does not program     read 2 times  [1 position 4: does not program; 2 position 4: does not program]
@@ -126,12 +126,12 @@ Every reading (round, design: finding):
   GOE3 16  MC104_FB             read 2 times  [1 position 16: MC104_FB; 2 position 16: MC104_FB]
   GOE3 17  M11_PAD              read 4 times  [1 named 0: M11_PAD; 2 named 0: M11_PAD; 1 position 17: M11_PAD; 2 position 17: M11_PAD]
   GOE3 18  MC83_FB              read 2 times  [1 position 18: MC83_FB; 2 position 18: MC83_FB]
-  GOE3 19  M109_PAD             read 4 times  [1 named 1: M109_PAD; 2 named 1: M109_PAD; 1 position 19: M109_PAD; 2 position 19: M109_PAD]
+  GOE3 19  M109_PAD             read 6 times  [1 named 1: M109_PAD; 2 named 1: M109_PAD; 1 position 19: M109_PAD; 2 position 19: M109_PAD; 8 always 0: M109_PAD; 9 always 0: M109_PAD]
   GOE3 20  MC72_FB              read 2 times  [1 position 20: MC72_FB; 2 position 20: MC72_FB]
   GOE3 21  MC56_FB              read 2 times  [1 position 21: MC56_FB; 2 position 21: MC56_FB]
-  GOE3 22  M77_PAD              read 4 times  [1 named 2: M77_PAD; 2 named 2: M77_PAD; 1 position 22: M77_PAD; 2 position 22: M77_PAD]
+  GOE3 22  M77_PAD              read 6 times  [1 named 2: M77_PAD; 2 named 2: M77_PAD; 1 position 22: M77_PAD; 2 position 22: M77_PAD; 8 always 1: M77_PAD; 9 always 1: M77_PAD]
   GOE3 23  M29_PAD              read 4 times  [1 named 3: M29_PAD; 2 named 3: M29_PAD; 1 position 23: M29_PAD; 2 position 23: M29_PAD]
-  GOE3 24  M61_PAD              read 5 times  [1 named 4: M61_PAD; 1 named 4: M61_PAD; 2 named 4: M61_PAD; 1 position 24: M61_PAD; 2 position 24: M61_PAD]
+  GOE3 24  M61_PAD              read 6 times  [1 named 4: M61_PAD; 1 named 4: M61_PAD; 2 named 4: M61_PAD; 1 position 24: M61_PAD; 2 position 24: M61_PAD; 7 once GOE6 25: M61_PAD]
   GOE3 25  MC24_FB              read 2 times  [1 position 25: MC24_FB; 2 position 25: MC24_FB]
   GOE3 26  does not program     read 2 times  [1 position 26: does not program; 2 position 26: does not program]
   GOE4  0  does not program     read 2 times  [1 position 0: does not program; 2 position 0: does not program]
@@ -149,13 +149,13 @@ Every reading (round, design: finding):
   GOE4 12  does not program     read 2 times  [1 position 12: does not program; 2 position 12: does not program]
   GOE4 13  does not program     read 2 times  [1 position 13: does not program; 2 position 13: does not program]
   GOE4 14  does not program     read 2 times  [1 position 14: does not program; 2 position 14: does not program]
-  GOE4 15  M85_PAD or C2_PAD    read 4 times  [1 named 0: M85_PAD or C2_PAD; 2 named 0: M85_PAD or C2_PAD; 1 position 15: M85_PAD or C2_PAD; 2 position 15: M85_PAD or C2_PAD]
+  GOE4 15  M85_PAD or C2_PAD    read 7 times  [1 named 0: M85_PAD or C2_PAD; 2 named 0: M85_PAD or C2_PAD; 1 position 15: M85_PAD or C2_PAD; 2 position 15: M85_PAD or C2_PAD; 8 always 0: M85_PAD or C2_PAD; 9 always 0: M85_PAD or C2_PAD; 7 once GOE6 25: M85_PAD or C2_PAD]
   GOE4 16  MC115_FB             read 2 times  [1 position 16: MC115_FB; 2 position 16: MC115_FB]
-  GOE4 17  never                read 2 times  [1 position 17: never; 2 position 17: never]
+  GOE4 17  never                read 4 times  [1 position 17: never; 2 position 17: never; 6 never, polarity on: never; 7 never, polarity on: never]
   GOE4 18  MC101_FB             read 2 times  [1 position 18: MC101_FB; 2 position 18: MC101_FB]
   GOE4 19  always               read 4 times  [1 named 1: always; 2 named 1: always; 1 position 19: always; 2 position 19: always]
   GOE4 20  MC83_FB              read 2 times  [1 position 20: MC83_FB; 2 position 20: MC83_FB]
-  GOE4 21  M80_PAD              read 4 times  [1 named 2: M80_PAD; 2 named 2: M80_PAD; 1 position 21: M80_PAD; 2 position 21: M80_PAD]
+  GOE4 21  M80_PAD              read 6 times  [1 named 2: M80_PAD; 2 named 2: M80_PAD; 1 position 21: M80_PAD; 2 position 21: M80_PAD; 8 always 1: M80_PAD; 9 always 1: M80_PAD]
   GOE4 22  MC69_FB              read 2 times  [1 position 22: MC69_FB; 2 position 22: MC69_FB]
   GOE4 23  M64_PAD              read 4 times  [1 named 3: M64_PAD; 2 named 3: M64_PAD; 1 position 23: M64_PAD; 2 position 23: M64_PAD]
   GOE4 24  MC53_FB              read 2 times  [1 position 24: MC53_FB; 2 position 24: MC53_FB]
@@ -163,7 +163,7 @@ Every reading (round, design: finding):
   GOE4 26  does not program     read 2 times  [1 position 26: does not program; 2 position 26: does not program]
   GOE5  0  MC19_FB              read 2 times  [1 position 0: MC19_FB; 2 position 0: MC19_FB]
   GOE5  1  MC5_FB               read 2 times  [1 position 1: MC5_FB; 2 position 1: MC5_FB]
-  GOE5  2  never                read 2 times  [1 position 2: never; 2 position 2: never]
+  GOE5  2  never                read 4 times  [1 position 2: never; 2 position 2: never; 6 never, polarity on: never; 7 never, polarity on: never]
   GOE5  3  M128_PAD             read 4 times  [1 named 0: M128_PAD; 2 named 0: M128_PAD; 1 position 3: M128_PAD; 2 position 3: M128_PAD]
   GOE5  4  MC117_FB             read 2 times  [1 position 4: MC117_FB; 2 position 4: MC117_FB]
   GOE5  5  never                read 4 times  [1 named 1: never; 2 named 1: never; 1 position 5: never; 2 position 5: never]
@@ -172,7 +172,7 @@ Every reading (round, design: finding):
   GOE5  8  always               read 4 times  [1 named 2: always; 2 named 2: always; 1 position 8: always; 2 position 8: always]
   GOE5  9  MC67_FB              read 2 times  [1 position 9: MC67_FB; 2 position 9: MC67_FB]
   GOE5 10  MC51_FB              read 2 times  [1 position 10: MC51_FB; 2 position 10: MC51_FB]
-  GOE5 11  M59_PAD              read 4 times  [1 named 3: M59_PAD; 2 named 3: M59_PAD; 1 position 11: M59_PAD; 2 position 11: M59_PAD]
+  GOE5 11  M59_PAD              read 9 times  [1 named 3: M59_PAD; 2 named 3: M59_PAD; 1 position 11: M59_PAD; 2 position 11: M59_PAD; 8 always 0: M59_PAD; 8 always 1: M59_PAD; 9 always 0: M59_PAD; 9 always 1: M59_PAD; 7 once GOE6 25: M59_PAD]
   GOE5 12  never                read 5 times  [1 named 4: never; 1 named 4: never; 2 named 4: never; 1 position 12: never; 2 position 12: never]
   GOE5 13  MC37_FB              read 2 times  [1 position 13: MC37_FB; 2 position 13: MC37_FB]
   GOE5 14  does not program     read 2 times  [1 position 14: does not program; 2 position 14: does not program]
@@ -191,7 +191,7 @@ Every reading (round, design: finding):
   GOE6  0  does not program     read 2 times  [1 position 0: does not program; 2 position 0: does not program]
   GOE6  1  does not program     read 2 times  [1 position 1: does not program; 2 position 1: does not program]
   GOE6  2  MC128_FB             read 2 times  [1 position 2: MC128_FB; 2 position 2: MC128_FB]
-  GOE6  3  never                read 2 times  [1 position 3: never; 2 position 3: never]
+  GOE6  3  never                read 4 times  [1 position 3: never; 2 position 3: never; 6 never, polarity on: never; 7 never, polarity on: never]
   GOE6  4  does not program     read 2 times  [1 position 4: does not program; 2 position 4: does not program]
   GOE6  5  does not program     read 2 times  [1 position 5: does not program; 2 position 5: does not program]
   GOE6  6  does not program     read 2 times  [1 position 6: does not program; 2 position 6: does not program]
@@ -207,20 +207,20 @@ Every reading (round, design: finding):
   GOE6 16  M8_PAD               read 4 times  [1 named 1: M8_PAD; 2 named 1: M8_PAD; 1 position 16: M8_PAD; 2 position 16: M8_PAD]
   GOE6 17  M120_PAD             read 2 times  [1 position 17: M120_PAD; 2 position 17: M120_PAD]
   GOE6 18  MC27_FB              read 2 times  [1 position 18: MC27_FB; 2 position 18: MC27_FB]
-  GOE6 19  always               read 2 times  [1 position 19: always; 2 position 19: always]
+  GOE6 19  MC48_FB              read 4 times  [1 position 19: always; 2 position 19: always; 8 always 0: MC48_FB; 9 always 0: MC48_FB]
   GOE6 20  M40_PAD              read 2 times  [1 position 20: M40_PAD; 2 position 20: M40_PAD]
   GOE6 21  MC59_FB              read 2 times  [1 position 21: MC59_FB; 2 position 21: MC59_FB]
   GOE6 22  MC75_FB              read 2 times  [1 position 22: MC75_FB; 2 position 22: MC75_FB]
   GOE6 23  M88_PAD              read 2 times  [1 position 23: M88_PAD; 2 position 23: M88_PAD]
-  GOE6 24  always               read 2 times  [1 position 24: always; 2 position 24: always]
-  GOE6 25  M99_PAD              read 2 times  [1 position 25: M99_PAD; 2 position 25: never]
+  GOE6 24  MC96_FB              read 4 times  [1 position 24: always; 2 position 24: always; 8 always 1: MC96_FB; 9 always 1: MC96_FB]
+  GOE6 25  M99_PAD              read 3 times  [1 position 25: M99_PAD; 2 position 25: never; 7 once GOE6 25: M99_PAD]
   GOE6 26  MC107_FB             read 2 times  [1 position 26: MC107_FB; 2 position 26: MC107_FB]
 
 The pattern. Feedbacks and pads of a network by the place of their macrocell in its
 logic block (macrocell 1 to 16), with the block and, in brackets, the position:
 
   GOE1  feedback of macrocell 11 of block  H [1]  A [4]  C [7]  F [13]
-  GOE1  feedback of macrocell 16 of block  D [9]  E [11]
+  GOE1  feedback of macrocell 16 of block  G [0]  B [6]  D [9]  E [11]
   GOE1  pad      of macrocell  8 of block  B [8]  D [10]  E [12]  G [14]
   GOE2  feedback of macrocell  3 of block  B [0]  G [5]  E [8]  D [11]
   GOE2  feedback of macrocell  8 of block  A [1]  H [3]  F [7]  C [12]
@@ -238,26 +238,21 @@ logic block (macrocell 1 to 16), with the block and, in brackets, the position:
   GOE5  pad      of macrocell 11 of block  D [11]
   GOE5  pad      of macrocell 16 of block  H [3]  A [5]  F [8]  C [12]
   GOE6  feedback of macrocell 11 of block  B [18]  D [21]  E [22]  G [26]
-  GOE6  feedback of macrocell 16 of block  H [2]  A [15]
+  GOE6  feedback of macrocell 16 of block  H [2]  A [15]  C [19]  F [24]
   GOE6  pad      of macrocell  3 of block  G [25]
   GOE6  pad      of macrocell  8 of block  A [16]  H [17]  C [20]  F [23]
 
-Of the 74 positions that are one feedback or one pad, 61 are at a position at which a line of the
-interconnect has the same signal, and 13 next to one (0 neither).
+Of the 78 positions that are one feedback or one pad, 64 are at a position at which a line of the
+interconnect has the same signal, and 14 next to one (0 neither).
 
 What these regularities say of the positions that the readings do not identify (a
 prediction, not a reading):
 
-  GOE1  0  always  MC112_FB   (the feedback that its group lacks, at its interconnect position)
-  GOE1  6  always  MC32_FB    (the feedback that its group lacks, at its interconnect position)
-  GOE1  5  never   GND0       (the network's one position without a signal)
-  GOE2  2  never   GND0       (the network's one position without a signal)
-  GOE3  1  never   GND0       (the network's one position without a signal)
-  GOE4 17  never   GND0       (the network's one position without a signal)
-  GOE5  2  never   GND0       (the network's one position without a signal)
-  GOE6 19  always  MC48_FB    (the feedback that its group lacks, at its interconnect position)
-  GOE6 24  always  MC96_FB    (the feedback that its group lacks, at its interconnect position)
-  GOE6  3  never   GND0       (the network's one position without a signal)
+  nothing: every position is a source, a ground or a fuse that does not program
 
-From these readings the step of the database's build (fuzzers/038-goe_survey) names 47
+GND0: the network's one position that never enables with the polarity option off was
+read with the option on as well, in two rounds, and the output was then always
+enabled: GOE1 5, GOE2 2, GOE3 1, GOE4 17, GOE5 2, GOE6 3.
+
+From these readings the step of the database's build (fuzzers/038-goe_survey) names 57
 mux values and lists 78 fuses that do not program (python3 -m util.goesurvey database).

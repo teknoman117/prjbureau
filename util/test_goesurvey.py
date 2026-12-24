@@ -369,9 +369,9 @@ class RecordedTestCase(unittest.TestCase):
             self.assertEqual(counts[network, 'does not program'], 13, network)
         total = lambda kind: sum(count for (_, k), count in counts.items() if k == kind)
         self.assertEqual(total('pad'), 25)
-        self.assertGreaterEqual(total('feedback'), 44)
-        self.assertEqual(total('feedback') + total('always'), 50)
-        self.assertEqual(total('never'), 9)
+        self.assertEqual(total('feedback'), 48)
+        self.assertEqual(total('always'), 2)        # the pads of TDO and TCK
+        self.assertEqual(total('never'), 9)         # three pads that cannot be moved; six grounds
 
     def test_the_database_is_the_fitted_database_and_the_step(self):
         committed = database.load()[bench['device']]
@@ -389,6 +389,13 @@ class RecordedTestCase(unittest.TestCase):
         # only the device that was read has the node
         self.assertEqual([name for name, entry in database.load().items() if 'measured' in entry],
                          [bench['device']])
+
+    def before(self):
+        """The readings of the survey proper, without the designs that it called for."""
+        readings = copy.deepcopy(self.readings)
+        readings['records'] = [r for r in readings['records']
+                               if r['kind'] in ('controls', 'survey')]
+        return readings
 
     def test_what_the_step_adds(self):
         added = goesurvey.database_step(device, self.readings, bench)
@@ -410,16 +417,25 @@ class RecordedTestCase(unittest.TestCase):
             for value in list(names.values()) + list(mux['values'].values()):
                 if value != erased:
                     self.assertNotIn(mux['fuses'][(erased ^ value).bit_length() - 1], absent)
-            # nothing predicted: no ground, no feedback of a macrocell of a JTAG pin, until
-            # readings that show them are recorded
-            if not any(r['kind'] in ('jtag', 'ground') for r in self.readings['records']):
-                self.assertNotIn('GND0', names)
-                self.assertFalse({'MC32_FB', 'MC48_FB', 'MC96_FB', 'MC112_FB'} & set(names))
-        if not any(r['kind'] in ('jtag', 'ground', 'extra') for r in self.readings['records']):
-            self.assertEqual(sum(len(names) for names in added['values'].values()), 47)
+            # every fuse of the mux is now a value's or absent: 14 positions and 13
+            self.assertEqual(len(names) + len(mux['values']) - 1 + len(absent), 27, network)
+            self.assertIn('GND0', names)
+        # 47 from the survey proper; 4 feedbacks of the macrocells of the JTAG pins and 6
+        # grounds from the designs that it called for
+        self.assertEqual(sum(len(names) for names in added['values'].values()), 57)
+        self.assertEqual({network: sorted(set(names) & {'MC32_FB', 'MC48_FB', 'MC96_FB', 'MC112_FB'})
+                          for network, names in added['values'].items() if network in ('GOE1', 'GOE6')},
+                         {'GOE1': ['MC112_FB', 'MC32_FB'], 'GOE6': ['MC48_FB', 'MC96_FB']})
+        # and nothing of that from the survey proper alone: no reading showed it
+        before = goesurvey.database_step(device, self.before(), bench)
+        self.assertEqual(sum(len(names) for names in before['values'].values()), 47)
+        self.assertEqual(before['absent'], added['absent'])
+        for names in before['values'].values():
+            self.assertNotIn('GND0', names)
+            self.assertFalse({'MC32_FB', 'MC48_FB', 'MC96_FB', 'MC112_FB'} & set(names))
 
     def with_records(self, *records):
-        readings = copy.deepcopy(self.readings)
+        readings = self.before()
         for record in records:
             arrangement = Arrangement(record['round'], bench)
             readings['rounds'][str(record['round'])] = {
@@ -455,7 +471,7 @@ class RecordedTestCase(unittest.TestCase):
         positions = {**positions, 'GOE1': 1}
         refused(self.with_records(self.made_up(5, 'survey', positions, truth)))
         # a position that one round did not read
-        fewer = copy.deepcopy(self.readings)
+        fewer = self.before()
         fewer['records'] = [r for r in fewer['records']
                             if not (r['round'] == 2 and r['label'] == 'position 7')]
         refused(fewer)
@@ -466,7 +482,7 @@ class RecordedTestCase(unittest.TestCase):
         truth = {'GOE1': 'MC112_FB', 'GOE2': 'M125_PAD', 'GOE3': 'M11_PAD',
                  'GOE4': 'M85_PAD or C2_PAD', 'GOE5': 'M128_PAD', 'GOE6': 'MC48_FB'}
         base = sum(len(names) for names in
-                   goesurvey.database_step(device, self.readings, bench)['values'].values())
+                   goesurvey.database_step(device, self.before(), bench)['values'].values())
         one = self.with_records(self.made_up(3, 'jtag', positions, truth))
         added = goesurvey.database_step(device, one, bench)['values']
         self.assertEqual(sum(len(names) for names in added.values()), base)
@@ -493,17 +509,24 @@ class RecordedTestCase(unittest.TestCase):
                 self.made_up(1, 'ground', positions, truth, 'on')), bench)
 
     def test_pattern(self):
-        more = any(r['kind'] in ('jtag', 'ground', 'extra') for r in self.readings['records'])
-        if not more:
-            self.assertEqual(goesurvey.agreement(device, self.verdicts), (61, 13, 74))
-            not_signed = self.readings['rounds']['1']['not_signed']
-            predicted = {(network, position): name for network, position, name, _ in
-                         goesurvey.predictions(device, self.verdicts, not_signed)}
-            self.assertEqual(predicted, {
-                ('GOE1', 0): 'MC112_FB', ('GOE1', 6): 'MC32_FB', ('GOE6', 19): 'MC48_FB',
-                ('GOE6', 24): 'MC96_FB', ('GOE1', 5): 'GND0', ('GOE2', 2): 'GND0',
-                ('GOE3', 1): 'GND0', ('GOE4', 17): 'GND0', ('GOE5', 2): 'GND0',
-                ('GOE6', 3): 'GND0'})
+        # what the survey proper predicted, before the designs that it called for were read
+        before = goesurvey.verdicts(self.before(), bench)
+        self.assertEqual(goesurvey.agreement(device, before), (61, 13, 74))
+        not_signed = self.readings['rounds']['1']['not_signed']
+        predicted = {(network, position): name for network, position, name, _ in
+                     goesurvey.predictions(device, before, not_signed)}
+        self.assertEqual(predicted, {
+            ('GOE1', 0): 'MC112_FB', ('GOE1', 6): 'MC32_FB', ('GOE6', 19): 'MC48_FB',
+            ('GOE6', 24): 'MC96_FB', ('GOE1', 5): 'GND0', ('GOE2', 2): 'GND0',
+            ('GOE3', 1): 'GND0', ('GOE4', 17): 'GND0', ('GOE5', 2): 'GND0',
+            ('GOE6', 3): 'GND0'})
+        # and what they then read: every prediction, with the feedbacks at their positions
+        for (network, position), name in predicted.items():
+            if name != 'GND0':
+                self.assertEqual(self.verdicts[network, position][0], name)
+        self.assertEqual(goesurvey.ground_positions(device, self.readings, bench),
+                         {place for place, name in predicted.items() if name == 'GND0'})
+        self.assertEqual(goesurvey.agreement(device, self.verdicts), (64, 14, 78))
         for network, found in goesurvey.groups(device, self.verdicts).items():
             for (kind, index), members in found.items():
                 if len(members) > 1:

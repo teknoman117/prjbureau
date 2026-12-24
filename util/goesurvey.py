@@ -892,6 +892,18 @@ def _orders(items):
             yield [item] + rest
 
 
+def ground_positions(device, readings, bench=None):
+    """{(network, position)} that the step names GND0: read as never enabling, and as always
+    enabling with the polarity option on, in two rounds."""
+    out = set()
+    for network, names in database_step(device, readings, bench)['values'].items():
+        if 'GND0' in names:
+            mux = device['globals'][network]['mux']
+            erased = (1 << len(mux['fuses'])) - 1
+            out.add((network, (erased ^ names['GND0']).bit_length() - 1))
+    return out
+
+
 def results_text(device, readings, bench=None):
     """tests/bscan/goe_survey/results.txt, from the readings."""
     found = findings(readings, bench)
@@ -920,11 +932,14 @@ def results_text(device, readings, bench=None):
     out("")
     out("  pos  " + "".join(f"{network:20s}" for network in NETWORKS))
     width = len(device['globals']['GOE1']['mux']['fuses'])
+    grounds = ground_positions(device, readings, bench)
     for position in range(width):
         row = f"  {position:3d}  "
         for network in NETWORKS:
             verdict = verdicts_[network, position][0]
             text = '-' if verdict == 'does not program' else verdict
+            if (network, position) in grounds:
+                text = 'GND0 (never)'
             if (network, position) in named:
                 text = named[network, position] + '*' + \
                     ('' if named[network, position] in verdict.split(' or ') else f" ({verdict})")
@@ -974,9 +989,19 @@ def results_text(device, readings, bench=None):
     out("What these regularities say of the positions that the readings do not identify (a")
     out("prediction, not a reading):")
     out("")
-    for network, position, name, why in predictions(device, verdicts_, not_signed):
+    left = [item for item in predictions(device, verdicts_, not_signed)
+            if (item[0], item[1]) not in grounds]
+    for network, position, name, why in left:
         out(f"  {network} {position:2d}  {verdicts_[network, position][0]:7s} {name:10s} ({why})")
+    if not left:
+        out("  nothing: every position is a source, a ground or a fuse that does not program")
     out("")
+    if grounds:
+        out("GND0: the network's one position that never enables with the polarity option off was")
+        out("read with the option on as well, in two rounds, and the output was then always")
+        out("enabled: " + ", ".join(f"{network} {position}" for network, position in sorted(grounds))
+            + ".")
+        out("")
     added = database_step(device, readings, bench)
     out(f"From these readings the step of the database's build (fuzzers/038-goe_survey) names "
         f"{sum(len(v) for v in added['values'].values())}")
@@ -990,6 +1015,7 @@ def rst_table(device, readings, bench=None):
     verdicts_ = verdicts(readings, bench)
     named = {(network, position): name for network, places in named_positions(device).items()
              for position, name in places}
+    grounds = ground_positions(device, readings, bench)
     lines = [".. list-table::", "   :header-rows: 1", "", "   * - Position"]
     lines += [f"     - ``{network}``" for network in NETWORKS]
     for position in range(len(device['globals']['GOE1']['mux']['fuses'])):
@@ -999,6 +1025,8 @@ def rst_table(device, readings, bench=None):
             if (network, position) in named:
                 name = named[network, position]
                 text = f"``{name}`` *" + ('' if name in verdict.split(' or ') else f" ({verdict})")
+            elif (network, position) in grounds:
+                text = "``GND0``"
             elif verdict == 'does not program':
                 text = "—"
             elif verdict in ('never', 'always', 'not identified'):
