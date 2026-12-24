@@ -7,7 +7,7 @@ import shutil
 import unittest
 
 from . import root_dir, database
-from . import bscan, bscancase
+from . import bscan, bscancase, benchpico
 from .fuseconv import read_jed, write_jed
 
 
@@ -93,22 +93,65 @@ class GuardTestCase(unittest.TestCase):
             bscan.program(openocd, path, bench)
         self.assertEqual(stand_in.log, [])
 
+    @staticmethod
+    def enable(pin, value):
+        """A change of a fuse map: the output of a pin enabled."""
+        def change(fuses, device):
+            for macrocell in device['macrocells'].values():
+                if device['pins'][bench['package']].get(macrocell['pad']) == pin:
+                    option = macrocell['oe_mux']
+                    for n, fuse in enumerate(option['fuses']):
+                        fuses[fuse] = (option['values'][value] >> n) & 1
+        return change
+
     def test_a_design_that_drives_a_bench_pin_is_refused(self):
-        # the LED's pin, the twelve pins that go to the bench's Pico, and the pins that start
-        # a bridge: a design that enables the output of any one of them is not programmed
-        pico = ['4', '5', '6', '8', '9', '10', '11', '12', '15', '24', '33', '81']
-        self.assertEqual(sorted(bench['do_not_drive'], key=int), sorted(pico, key=int))
-        for pin in pico + [str(bridge['from']) for bridge in bench['bridges']]:
+        # the LED's pin and the pins that start a bridge: a design that enables the output of
+        # any one of them is not programmed
+        self.assertEqual(list(bench['do_not_drive']), ['4'])
+        for pin in ['4'] + [str(bridge['from']) for bridge in bench['bridges']]:
             for value in ('VCC_pt5', 'GOE1'):
-                def drive(fuses, device):
-                    for macrocell in device['macrocells'].values():
-                        if device['pins'][bench['package']].get(macrocell['pad']) == pin:
-                            option = macrocell['oe_mux']
-                            for n, fuse in enumerate(option['fuses']):
-                                fuses[fuse] = (option['values'][value] >> n) & 1
                 with self.assertRaises(bscan.Refused, msg=pin):
-                    bscan.checked_fuse_map(self.changed(f'_test_drives_{pin}_{value}.jed', drive),
-                                           bench)
+                    bscan.checked_fuse_map(self.changed(f'_test_drives_{pin}_{value}.jed',
+                                                        self.enable(pin, value)), bench)
+
+    def test_a_design_that_drives_a_pin_of_the_pico(self):
+        # the eleven other pins that are wired to the bench's Pico: a design that can enable
+        # the output of one is programmed only after the Pico is released and has said so
+        shared = sorted(set(bench['pico']['gpio_of_pin']) - set(bench['do_not_drive']), key=int)
+        self.assertEqual(shared, ['5', '6', '8', '9', '10', '11', '12', '15', '24', '33', '81'])
+        bsdl = bscan.find_bsdl(bench['part'], bench['package'])
+        for pin in shared:
+            path = self.changed(f'_test_drives_{pin}.jed', self.enable(pin, 'VCC_pt5'))
+            fuses = bscan.checked_fuse_map(path, bench)
+            self.assertEqual(bscan.outputs_of(fuses, bench, shared), [pin])
+            stand_in = bscancase.StandIn(bsdl)
+            openocd = stand_in.connect()
+            self.addCleanup(openocd.close)
+            # without the Pico: refused, nothing sent
+            with self.assertRaises(bscan.Refused):
+                bscan.program(openocd, path, bench)
+            self.assertEqual(stand_in.log, [])
+            # with the Pico, which is driving a pin: released first, asked, then programmed
+            board = benchpico.StandIn()
+            pico = benchpico.Pico(board, bench)
+            pico.attach(bscancase.Design(bench), bscan.Chip(openocd, bsdl))
+            pico.drive(pin, 1)
+            bscan.program(openocd, path, bench, pico=pico)
+            self.assertEqual(board.log[-2:], ['release', 'state'])
+            self.assertEqual((board.outputs, pico.driven), ({}, set()))
+            self.assertTrue(stand_in.log[0].startswith('svf '))
+        # a Pico that does not let go: nothing is programmed, whatever the design
+        class Stuck(benchpico.StandIn):
+            def _answer(self, words):
+                return 'ok' if words == ['release'] else super()._answer(words)
+        pico = benchpico.Pico(Stuck(), bench)
+        pico.attach(bscancase.Design(bench), bscan.Chip(openocd, bsdl))
+        pico.drive(12, 1)
+        stand_in.log.clear()
+        for name in (path, os.path.join(bscancase.cases_dir, 'base.jed')):
+            with self.assertRaises(RuntimeError):
+                bscan.program(openocd, name, bench, pico=pico)
+        self.assertEqual(stand_in.log, [])
 
     def test_another_device_is_refused(self):
         path = os.path.join(bscancase.cases_dir, '_test_1502.jed')
@@ -165,15 +208,61 @@ class ChipTestCase(unittest.TestCase):
             with self.assertRaises(bscan.Refused):
                 chip.sequence([{'44': 0}, {'44': 1, pin: 1}])
         self.assertEqual(self.stand_in.log, [])            # nothing was sent
-        chip.drive({44: 1, 12: None})                      # releasing one is nothing
+        chip.drive({44: 1, 4: None})                       # releasing one is nothing
         chip.release()
         # the probe is the one place that drives such a pin: one pin, one scan a level
         self.stand_in.log.clear()
-        seen = bscan.pin_probe(chip, 12)
+        seen = bscan.pin_probe(chip, 4)
         self.assertEqual(seen, [(0, 0), (1, 1)])            # the stand-in's pads follow
         self.assertIsNone(chip.driven)
         with self.assertRaises(bscan.Refused):
-            chip.drive({12: 1})
+            chip.drive({4: 1})
+
+    def test_a_pin_of_the_pico_is_driven_only_while_the_pico_is_released(self):
+        shared = bench['pico']['gpio_of_pin']
+        # no Pico given: it is not known to be released, and the pin is not driven
+        chip = bscan.Chip(self.openocd, self.bsdl, forbidden=bench['do_not_drive'], shared=shared)
+        for pin in shared:
+            with self.assertRaises(bscan.Refused):
+                chip.drive({pin: 0})
+            with self.assertRaises(bscan.Refused):
+                chip.sequence([{'44': 0}, {pin: 1}])
+        self.assertEqual(self.stand_in.log, [])
+        chip.drive({44: 1})                                 # any other pin is free
+        chip.release()
+        # the Pico given and released: the firmware is asked, and the pin is driven
+        board = benchpico.StandIn()
+        pico = benchpico.Pico(board, bench)
+        chip = bscan.Chip(self.openocd, self.bsdl, forbidden=bench['do_not_drive'], shared=shared,
+                          pico=pico)
+        chip.drive({81: 1})
+        self.assertEqual(board.log[-1], 'state')
+        self.assertEqual(chip.read()['81']['pad'], 1)
+        chip.release()
+        with self.assertRaises(bscan.Refused):
+            chip.drive({4: 1})                              # the LED's pin stays as it was
+        # the Pico drives one of its pins: the boundary register drives none of them
+        pico.attach(bscancase.Design(bench), chip)
+        pico.drive(12, 1)
+        self.stand_in.log.clear()
+        for pin in (12, 81):
+            with self.assertRaises(bscan.Refused):
+                chip.drive({pin: 0})
+            with self.assertRaises(bscan.Refused):
+                chip.pulse(pin)
+        self.assertEqual(self.stand_in.log, [])
+        chip.drive({44: 0})                                 # another pin is free
+        chip.release()
+        # it is the firmware's word that counts: it lets go by itself after ten quiet seconds
+        board.outputs.clear()
+        chip.drive({12: 0})
+        self.assertEqual(pico.driven, set())
+        # and the other way round: what the boundary register drives, the Pico does not
+        with self.assertRaises(bscan.Refused):
+            pico.drive(12, 1)
+        pico.drive(11, 1)
+        chip.release()
+        pico.release()
 
     def test_sequence(self):
         states = [{'44': 0, '45': 1}, {'44': 1}, {'46': 1}]

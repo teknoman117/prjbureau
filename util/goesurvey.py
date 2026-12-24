@@ -79,6 +79,14 @@ ROUNDS = {
 JTAG_OPTIONS = {'pt_power': 'on', 'xor_a_mux': 'sum', 'cas_mux': 'GND'}
 
 
+def apart(bench):
+    """The pins of the bench that the survey leaves alone: those that are not to be driven,
+    and those wired to the bench's Pico (the survey runs without it, and the boundary register
+    drives such a pin only while a Pico is known to be released)."""
+    return set(bench['do_not_drive']) | \
+        {str(pin) for pin in bench.get('pico', {}).get('gpio_of_pin', ())}
+
+
 class Arrangement:
     def __init__(self, number, bench=None):
         self.number = number
@@ -202,8 +210,8 @@ class Arrangement:
     def bench_problems(self):
         """Why the round cannot be run on the bench as it is now: the pins that it would drive,
         from the boundary register or from an output, and that the bench says are not to be."""
-        return sorted((set(self.drivable) | set(self.probes.values()))
-                      & set(self.bench['do_not_drive']), key=int)
+        return sorted((set(self.drivable) | set(self.probes.values())) & apart(self.bench),
+                      key=int)
 
     def problems(self, d):
         """What is wrong with a design of this survey, beyond what util.bscan's guard checks."""
@@ -326,7 +334,7 @@ def designs(kind, device, readings=None):
     fixed = {f"{device['specials'][name]}_PAD" for name in ('TDI', 'TMS', 'TCK', 'TDO')}
     bench = bscan.load_bench()
     fixed |= {f"{pad}_PAD" for pad, pin in device['pins'][bench['package']].items()
-              if pin in bench['do_not_drive']}
+              if pin in apart(bench)}
     movable = {network: [position for position, name in named[network] if name not in fixed]
                for network in NETWORKS}
     control = lambda network, k: movable[network][k % len(movable[network])]

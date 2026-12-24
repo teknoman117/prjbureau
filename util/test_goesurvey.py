@@ -75,7 +75,7 @@ class DesignTestCase(unittest.TestCase):
             self.assertEqual(d._get(device['macrocells'][d.mc(arrangement.probes[network])]
                                     ['oe_mux']), network)
         # nothing drives a pin that a state drives, the LED's pin or a bridge's
-        for pin in arrangement.drivable + list(bench['do_not_drive']):
+        for pin in arrangement.drivable + sorted(goesurvey.apart(bench)):
             self.assertEqual(d._get(device['macrocells'][d.mc(pin)]['oe_mux']), 'GND', pin)
         self.assertNotIn('4', arrangement.drivable)
         self.assertEqual(set(Arrangement(6, bench).code_pins + list(Arrangement(6, bench).probes.values()))
@@ -159,7 +159,7 @@ class DesignTestCase(unittest.TestCase):
     def test_rounds_and_the_bench(self):
         # the rounds of the bench as it was drive pins that go to its Pico now: not run again
         pico = set(goesurvey.PICO)
-        self.assertEqual(pico, set(bench['do_not_drive']))
+        self.assertEqual(pico, goesurvey.apart(bench))
         for number in goesurvey.ROUNDS:
             arrangement = Arrangement(number, bench)
             used = set(arrangement.drivable) | set(arrangement.probes.values())

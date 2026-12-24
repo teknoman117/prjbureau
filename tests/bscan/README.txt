@@ -29,24 +29,38 @@ Since 2026-12-23 a Raspberry Pi Pico is wired to the board (the owner's wiring):
   while the Pico has no power. The sessions before that date ran on the bench
   as it was then (results.txt says which readings are of which bench).
 
-  These twelve pins are in bench.json's `do_not_drive`: what the Pico does
-  with its GPIOs is whatever firmware it has, and until that is one that this
-  repository put there, nothing on the chip's side drives them. So:
-    * util.bscan refuses a fuse map that enables the output of one of them,
-      and the boundary register does not drive one (util.bscan.Chip refuses);
-    * a case that needs one of them driven WAITS: it is listed and reported as
-      waiting, and is not run (22 cases: the global clocks, which all have pin
-      81 in them, and the six values of the global output enable muxes whose
-      pad is such a pin: goe_sel6 and goe_sel7);
-    * the cases that only happened to use one of them were moved to other pins
-      on 2026-12-23 (cascade, cascade_ends, oe, pt5_oe, pt5_oe_goe, goe_off,
-      goe_on, xor_sum, xor_flb, tff_all, ground, predicted, predicted_uim,
-      goe_src1 to goe_src9). All eight pins of logic block A are among the
-      twelve: a macrocell of block A is shown by a macrocell of another block
-      that has its feedback as its only term (Design.show).
-  python3 -m util.bscan ... has no command that drives them; the one place
-  that does is util.bscan.pin_probe, one pin for one scan at each level, to
-  see whether something else drives the pin at that moment.
+  The Pico has this repository's firmware (pico/README.txt: what it does, how
+  it is built and flashed, what was measured of it on the board), and
+  util/benchpico.py commands it: an outside driver for those pins, which a
+  case uses where its question needs one. The pins have two sides, and each
+  keeps off while the other has them:
+    * the Pico drives or pulls a pin only where the design that the chip holds
+      cannot enable an output and the boundary register is not driving
+      (util.benchpico.Pico refuses otherwise);
+    * the boundary register drives one of these pins only while the Pico is
+      released (every one of its pins an input without a pull, by its
+      firmware's own word, asked each time), and a design that can drive one
+      is programmed only then; the runner releases the Pico before every
+      programming and every case (util.bscan.Chip, util.bscan.program);
+    * without the Pico (not plugged in, another firmware, or --no-pico) the
+      cases that need it, and those in which the boundary register drives one
+      of its pins, WAIT: listed and reported as waiting, not run;
+    * pin 4 keeps the board's LED and stays in bench.json's `do_not_drive`:
+      the chip's side never drives it.
+  Until the firmware was on the board and checked there (2026-12-23), all
+  twelve were in `do_not_drive`, and 22 cases waited (the global clocks, which
+  all have pin 81 in them, and the six values of the global output enable
+  muxes whose pad is such a pin). The cases that only happened to use one of
+  the twelve were moved to other pins then (cascade, cascade_ends, oe, pt5_oe,
+  pt5_oe_goe, goe_off, goe_on, xor_sum, xor_flb, tff_all, ground, predicted,
+  predicted_uim, goe_src1 to goe_src9), and stay there. All eight pins of
+  logic block A are among the twelve: a macrocell of block A is shown by a
+  macrocell of another block that has its feedback as its only term
+  (Design.show).
+  python3 -m util.bscan ... knows no Pico, so it drives none of these pins;
+  util.bscan.pin_probe drives one pin for one scan at each level, to see
+  whether something else drives it at that moment (it is how pin 4 can be
+  asked).
 
 Bridges. The dedicated inputs have no boundary cell that drives them, so three
 wires on the breakout bring a driven I/O pin to each (fitted once, for all
@@ -134,15 +148,21 @@ build`.
   goe_gnd0_off/_on  GND0 of those muxes, by name, both polarities
   goe_jtag_fb1/2  the four values that are the feedback of a macrocell of a JTAG
                 pin, by name, with that macrocell untouched (always enabled)
-  goe_sel6/7    WAIT: the six values of those muxes whose pad is a pin of the
-                bench's Pico
+  goe_sel6/7    the six values of those muxes whose pad is a pin of the
+                bench's Pico (the boundary register drives the pad, the Pico
+                released)
+  pico_clock    with the Pico: a counter and a flip-flop on the third global
+                clock with exact numbers of pulses at up to 31.25 MHz; the clock,
+                its half and its sixteenth counted as they come out of the
+                running design
 
-The bench session (about eleven minutes):
+The bench session (about twelve minutes):
 
-  1. Before it starts: the chip powered, and the Pico (its I/O supply); the
+  1. Before it starts: the chip powered, and the Pico (its I/O supply) with its
+     firmware (python3 -m util.benchpico answers prjbureau-bench-pico 2); the
      adapter on USB; no other OpenOCD running; the three bridges fitted (or use
-     --no-bridges in step 3); the Pico not driving its GPIOs (in its boot ROM
-     it does not).
+     --no-bridges in step 3). After any change to the Pico's wiring or
+     firmware: python3 -m util.benchpico check.
   2. python3 -m util.bscancase check          # no chip: must print no problem
   3. python3 -m util.bscancase session        # bridges, self-test, every case
      It stops if a bridge is missing. It prints the self-test's readings, then

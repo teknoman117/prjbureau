@@ -257,16 +257,33 @@ class Chip:
     the pins given are driven to their levels and every other pin is released, until
     `release()`. `read()` reads while the pins are taken over."""
 
-    def __init__(self, openocd, bsdl, tap='cpld.tap', forbidden=()):
+    def __init__(self, openocd, bsdl, tap='cpld.tap', forbidden=(), shared=(), pico=None):
         self.openocd, self.bsdl, self.tap = openocd, bsdl, tap
         self.driven = None          # {pin: level} while the pins are taken over
         # the pins that the bench does not let the boundary register drive (bench.json)
         self.forbidden = {str(pin) for pin in forbidden}
+        # the pins that are wired to the bench's Pico, and the Pico (util.benchpico.Pico), if
+        # it is there: the boundary register drives such a pin only while the Pico does not
+        self.shared = {str(pin) for pin in shared}
+        self.pico = pico
 
     def _allowed(self, levels, allow=()):
-        for pin, level in levels.items():
-            if level is not None and str(pin) in self.forbidden and str(pin) not in allow:
-                raise Refused(f"pin {pin} is not to be driven on this bench")
+        wanted = {str(pin) for pin, level in levels.items() if level is not None} \
+            - {str(pin) for pin in allow}
+        for pin in sorted(wanted & self.forbidden, key=int):
+            raise Refused(f"pin {pin} is not to be driven on this bench")
+        shared = sorted(wanted & self.shared, key=int)
+        if shared:
+            # The boundary register drives a pin that is wired to the bench's Pico only while
+            # the Pico is released: all of it, by its firmware's word, asked each time (the
+            # firmware lets go by itself, so what this side remembers is not what it does).
+            if self.pico is None:
+                raise Refused(f"pin {', '.join(shared)}: wired to the bench's Pico, which is "
+                              f"not known to be released (no Pico was given)")
+            held = self.pico.held()
+            if held:
+                raise Refused(f"pin {', '.join(shared)}: wired to the bench's Pico, which is "
+                              f"not released (it holds pin {', '.join(sorted(held, key=int))})")
 
     def _instruction(self, name):
         self.openocd.command(f"irscan {self.tap} 0x{self.bsdl.instructions[name]:x}")
@@ -381,24 +398,47 @@ def checked_fuse_map(path, bench):
 
     if value(device['config']['jtag_pin_func']) != 'jtag':
         raise Refused(f"{path}: it makes the JTAG pins user I/O (jtag_pin_func is not jtag)")
-    pad_of = {pin: pad for pad, pin in device['pins'][bench['package']].items()}
     quiet = {**bench['do_not_drive'],
              **{str(bridge['from']): f"bridge to pin {bridge['to']}" for bridge in bench['bridges']}}
-    for pin, why in quiet.items():
-        for macrocell_name, macrocell in device['macrocells'].items():
-            if macrocell['pad'] == pad_of.get(str(pin)):
-                if value(macrocell['oe_mux']) != 'GND':
-                    raise Refused(f"{path}: it drives pin {pin} ({why})")
+    for pin in outputs_of(fuses, bench, quiet):
+        raise Refused(f"{path}: it drives pin {pin} ({quiet[pin]})")
     return fuses
 
 
-def program(openocd, path, bench, part=None):
+def outputs_of(fuses, bench, pins):
+    """Those of `pins` whose output a fuse map can enable (oe_mux is not GND)."""
+    device = database.load()[bench['device']]
+    pin_of = device['pins'][bench['package']]
+    wanted = {str(pin) for pin in pins}
+    enabled = []
+    for macrocell in device['macrocells'].values():
+        pin = pin_of.get(macrocell['pad'])
+        if pin in wanted:
+            option = macrocell['oe_mux']
+            if sum(fuses[fuse] << n for n, fuse in enumerate(option['fuses'])) \
+                    != option['values']['GND']:
+                enabled.append(pin)
+    return sorted(enabled, key=int)
+
+
+def program(openocd, path, bench, part=None, pico=None):
     """Program and verify the fuse map of `path` (the vendor software's sequence, as
-    util.fuseconv writes it), after `checked_fuse_map`."""
+    util.fuseconv writes it), after `checked_fuse_map`.
+
+    The pins that are wired to the bench's Pico: with the Pico (`pico`, a util.benchpico.Pico)
+    it is released first, and has to say that it drives nothing; without it a fuse map that
+    can enable an output on one of those pins is refused."""
     from .device import AS_DEVICES
     from .fuseconv import write_svf
 
     fuses = checked_fuse_map(path, bench)       # before anything is sent
+    if pico is not None:
+        pico.release()                          # (an error if it still drives a pin)
+    else:
+        shared = outputs_of(fuses, bench, bench.get('pico', {}).get('gpio_of_pin', ()))
+        if shared:
+            raise Refused(f"{path}: it can drive pin {', '.join(shared)}, wired to the bench's "
+                          f"Pico, which is not known to be released (no Pico was given)")
     device = AS_DEVICES[part or bench['part']]
     words = device.jed_to_svf(fuses)
     # the same check on what will be shifted: the cell of jtag_pin_func in its word
@@ -521,12 +561,13 @@ def arg_parser():
     return parser
 
 
-def connect(bench, running=False):
+def connect(bench, running=False, pico=None):
     bsdl = find_bsdl(bench['part'], bench['package'])
     idcode = database.load()[bench['device']]['idcodes'][bench['part']]
     idcode = int(idcode['value'], 16) & int(idcode['mask'], 16)
     openocd = OpenOCD() if running else OpenOCD.start(bench, idcode, bsdl.ir_length)
-    return openocd, Chip(openocd, bsdl, forbidden=bench['do_not_drive'])
+    return openocd, Chip(openocd, bsdl, forbidden=bench['do_not_drive'],
+                         shared=bench.get('pico', {}).get('gpio_of_pin', ()), pico=pico)
 
 
 def main():

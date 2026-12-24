@@ -354,6 +354,92 @@ The predictions of util.layout (python3 -m util.bscancase run predicted):
   PASS  A    predicted_mc88_fb                    8:101
   PASS  A    predicted_spare                      9(control):11 6:11
 
+The Pico's firmware on the board (pico/README.txt), 2026-12-23. Before it was
+flashed the chip held base.jed and no OpenOCD ran; after it the board answered
+`id` with its name, `read` gave 0 on the twelve pins, SAMPLE read the twelve
+pins undriven (pad 0, enable 0) as before, and the chain's IDCODE was
+0150803f. The first image (protocol 1) never ended a `pulses`; the second
+(protocol 2: that mended, `state` and `pull` added) is the one checked here
+and used by the cases. What `python3 -m util.benchpico check` printed with it
+(the chip an ATF1508AS-10, I/O supply 3.3 V; a run before this one found that
+closing the port did not release the pins, pico/README.txt has what that was):
+
+  the Pico drives a pin, SAMPLE reads the chip's pins (the pins that read 1; then 0):
+    GPIO8 at 1: pin 4; at 0: none   as wired
+    GPIO9 at 1: pin 5; at 0: none   as wired
+    GPIO10 at 1: pin 6; at 0: none   as wired
+    GPIO11 at 1: pin 8; at 0: none   as wired
+    GPIO12 at 1: pin 9; at 0: none   as wired
+    GPIO13 at 1: pin 10; at 0: none   as wired
+    GPIO14 at 1: pin 11; at 0: none   as wired
+    GPIO15 at 1: pin 12; at 0: none   as wired
+    GPIO17 at 1: pin 15; at 0: none   as wired
+    GPIO16 at 1: pin 24; at 0: none   as wired
+    GPIO19 at 1: pin 33; at 0: none   as wired
+    GPIO18 at 1: pin 81; at 0: none   as wired
+  the boundary register drives a pin for one scan (0, 1, 0), the Pico reads it:
+    pin 4: not driven (the board's LED is on it (and GPIO8 of the Pico))
+    pin 5: (pad, GPIO9) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 6: (pad, GPIO10) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 8: (pad, GPIO11) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 9: (pad, GPIO12) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 10: (pad, GPIO13) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 11: (pad, GPIO14) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 12: (pad, GPIO15) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 15: (pad, GPIO17) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 24: (pad, GPIO16) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 33: (pad, GPIO19) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 81: (pad, GPIO18) read [(0, 0), (1, 1), (0, 0)]   follows
+  idle: pin 5 driven to 1 by the Pico, then
+    `release`: read 1 while driven; then [(0, 0), (1, 1), (0, 0)]   let go
+    the port closed, and opened again half a second later: the firmware says it holds nothing; the pin read 1 (kept), and driven to 0 for one scan it read 0   let go
+    11 s without a command: the firmware says it holds nothing; the pin read 1 (kept), and driven to 0 for one scan it read 0   let go
+  pin 4 (the board's LED is on it (and GPIO8 of the Pico)) beside pin 5: driven by the Pico, then let go; (chip, Pico) while driven, 0.3 s after, 5 s after:
+    pin 4 at 1: (1, 1), (1, 1), (1, 1)
+    pin 4 at 0: (0, 0), (0, 0), (0, 0)
+    pin 5 at 1: (1, 1), (1, 1), (1, 1)
+    pin 5 at 0: (0, 0), (0, 0), (0, 0)
+  `pulses` on pin 81, counted by the chip's counter (read by the boundary register):
+    1 at 477 Hz: the counter 0 -> 1   every pulse
+    1 at 1000 Hz: the counter 0 -> 1   every pulse
+    1 at 31250000 Hz: the counter 0 -> 1   every pulse
+    2 at 31250000 Hz: the counter 0 -> 2   every pulse
+    3 at 1000 Hz: the counter 0 -> 3   every pulse
+    255 at 100000 Hz: the counter 0 -> 255   every pulse
+    256 at 100000 Hz: the counter 0 -> 0   every pulse
+    1000 at 1000000 Hz: the counter 0 -> 232   every pulse
+    77 at 5000000 Hz: the counter 0 -> 77   every pulse
+    100001 at 10000000 Hz: the counter 0 -> 161   every pulse
+    200003 at 15625000 Hz: the counter 0 -> 67   every pulse
+    500007 at 20833333 Hz: the counter 0 -> 39   every pulse
+    1000005 at 31250000 Hz: the counter 0 -> 69   every pulse
+    1 at 476 Hz: 'err no divider gives that frequency'
+  `clock` on pin 81, seen by SAMPLE on the pin and by the chip's counter:
+    953 Hz: 'err no divider gives that frequency'
+    954 Hz: pin 81 in 24 samples 001100110000111100001000; the counter 121, then 172   edges
+    released at 0: pin 81 in 12 samples 000000000000; the counter stands   no edges
+  `count`, 100 ms, of the Pico's own clock: on pin 81 itself, on pin 12 (through the chip), pin 24 (the chip's counter: half), pin 15 (a sixteenth)
+         954 Hz:      96      95      47       5   every edge
+       10000 Hz:    1000    1000     500      62   every edge
+     1000000 Hz:  100001   99999   50000    6250   every edge
+     5000000 Hz:  499998  500006  249998   31249   every edge
+    10000000 Hz:  999994 1000012  500006   62500   every edge
+    12500000 Hz: 1250015 1250015  625007   78125   every edge
+    15625000 Hz: 1562518 1562491  781246   97657   every edge
+    17857143 Hz: 1785735 1785736  892868  111609   every edge
+    20833333 Hz: 2083359 2083358 1041661  130210   every edge
+    25000000 Hz: 2500030 2500030 1249993  156252   every edge
+    31250000 Hz: 3124983 3125038 1562492  195311   every edge
+    41666667 Hz: 4166644 4166667 2083322  260415   every edge
+    50000000 Hz: 2499987 2500030 2500030  312504   not every edge on the fast pins; the chip's sixteenth is right
+    62500000 Hz: 3125038 3124983 3125038  390630   not every edge on the fast pins; the chip's sixteenth is right
+    a window of 1000 us at 1000000 Hz, pin 12: [1000, 1001, 1000]   right
+    a window of 10000 us at 1000000 Hz, pin 12: [10000, 10001, 10001]   right
+    a window of 1000000 us at 1000000 Hz, pin 12: [999999, 1000000, 1000000]   right
+    no clock: [0, 0, 0, 0]   no edges
+  the chip holds tests/bscan/base.jed
+  the board is as bench.json has it, and the firmware does what it says
+
 Of 2026-12-23, after the database got d_mux, dfast_mux and low_power of the
 macrocells without a pin from the layout rule (fuzzers/037-layout; the
 `derived` node):

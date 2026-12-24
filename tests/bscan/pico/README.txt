@@ -12,9 +12,11 @@ a vendor's or a third party's binary, and no built image is kept.
                   tested on the host
     src/main.rs   the firmware: the pins, the PIO programs, USB
 
-NOT YET ON THE BOARD (2026-12-23): it builds and its protocol is tested, but it
-has not been flashed, so nothing of it has run on the Pico, and no case uses it
-yet. Until it has, the twelve pins stay in bench.json's `do_not_drive`.
+On the board since 2026-12-23 (flashed with picotool, as below), and checked
+there before any case used it: `python3 -m util.benchpico check`, whose
+readings are in ../results.txt and summed up under "Checked on the board".
+The version that `id` answers is the protocol's: 2 since the first check (the
+first image, version 1, never ended a `pulses`: see there).
 
 What it does
 ------------
@@ -22,29 +24,38 @@ What it does
 At power-up and after every reset GPIO8 to GPIO19 are inputs without a pull
 (made so before the clocks are started; in the RP2040's own reset state, and in
 its boot ROM, the pads have their weak pull-downs). They return to that on
-`release`, when the host closes the port (DTR), and when it has sent nothing
-for ten seconds. So whenever the runner is not using the Pico, it drives
-nothing, and the boundary register and the designs have the pins.
+`release`, when the host closes the port (it drops DTR: util/benchpico.py
+opens the port with HUPCL, so that a close, and the end of the process, do),
+and when the host has sent nothing for ten seconds. So whenever the runner is
+not using the Pico, it drives nothing and pulls nothing, and the boundary
+register and the designs have the pins.
 
 One line a command, one line an answer (`ok`, with a value where there is one,
 or `err` and the reason). Only GPIO8 to GPIO19 are accepted.
 
-    id                      ok prjbureau-bench-pico 1
+    id                      ok prjbureau-bench-pico 2
     in GPIO                 the pin an input without a pull
+    pull GPIO up|down       the pin an input with the RP2040's pull-up or
+                            pull-down (50 to 80 kilohms in its datasheet): a
+                            load on the pin, not a driver
     out GPIO LEVEL          the pin drives 0 or 1
     read                    ok and twelve digits: the levels of GPIO8 .. GPIO19
+    state                   ok and twelve letters, GPIO8 first: i an input
+                            without a pull, u and d pulled up or down, o an
+                            output, g a clock or pulses. All i: released.
     clock GPIO HZ           a clock on the pin until it is released; ok and
                             the frequency it has (954 Hz to 62.5 MHz: 125 MHz
                             through a divider of 1 to 65536 in steps of 1/256,
-                            two cycles a period)
+                            two cycles a period; a divider that is not a whole
+                            number gives periods of unequal length)
     pulses GPIO COUNT HZ    exactly COUNT pulses, the pin driven low before and
                             after (477 Hz to 31.25 MHz; at most a second)
     count GPIO MICROSECONDS ok and the rising edges on the pin in that time (at
                             most a second; the window is closed by the
-                            processor, to a few microseconds; a PIO state
-                            machine counts, three of its 8 ns cycles an edge
-                            at least: some 40 MHz at most, not measured)
-    release                 every pin an input, nothing running
+                            processor; a PIO state machine counts, three of
+                            its 8 ns cycles an edge at least). Any of the
+                            twelve pins, also one that the Pico drives.
+    release                 every pin an input without a pull, nothing running
     bootsel                 release, then restart in the boot ROM (no answer):
                             to take new firmware without the button
 
@@ -91,47 +102,118 @@ away: the chip's outputs and pin keepers lose their supply while its core
 (the board's 5 V) and the JTAG adapter keep theirs. Never during a
 programming; after it, sample the chain before going on.
 
+Checked on the board
+--------------------
+
+`python3 -m util.benchpico check` (2026-12-23; the chip an ATF1508AS-10, its
+I/O supply the Pico's 3.3 V), every command with its effect seen from the
+chip's side. First with tests/bscan/base.jed, which drives none of the pins:
+
+  * The wiring, pin by pin: each GPIO driven to 1 alone, SAMPLE reads 1 on the
+    one pin that bench.json has for it and 0 on the eleven others, and 0 when
+    it is driven to 0. GPIO8 to GPIO15 are pins 4, 5, 6, 8, 9, 10, 11, 12;
+    GPIO16 pin 24, GPIO17 pin 15, GPIO18 pin 81, GPIO19 pin 33.
+  * The other way: each pin but pin 4 driven by the boundary register for one
+    scan at 0, 1, 0 reads that at its pad cell and at the Pico's `read`.
+  * Idle: a pin that the Pico drives to 1 follows the boundary register again
+    after `release`, after the port is closed, and after eleven seconds
+    without a command; each time `state` says that nothing is held first.
+  * Pin 4, where the board's LED is: driven by the Pico to 1 and to 0, the
+    chip's pad cell and the Pico read that level, and still read it 0.3 s and
+    5 s after the Pico has let go, as pin 5 does beside it. These are logic
+    levels read by two inputs, not voltages: what the LED does to the voltage
+    on the pin has not been measured, and with it the pin is no place to ask
+    about the pin keeper. As a stimulus that the Pico drives, the readings say
+    it would serve; no case uses it, and the chip's side still never drives
+    it (bench.json's `do_not_drive`).
+
+Then with the design of ../pico_clock (an eight-bit counter on pin 81, the
+third global clock, reset and read by the boundary register; the complement of
+pin 81 on pin 12, half of the clock on pin 24, a sixteenth on pin 15):
+
+  * `pulses`: 1, 2, 3, 77, 255, 256, 1000, 100001, 200003, 500007 and 1000005
+    pulses at 477 Hz to 31.25 MHz: the chip's counter holds the number, modulo
+    256, every time. 476 Hz is refused.
+  * `clock`: at 954 Hz, SAMPLE sees pin 81 at both levels and the counter
+    moves; released at 0, neither. 953 Hz is refused. At 62.5 MHz the chip
+    still divides: its sixteenth is counted right (390630 edges in 100 ms).
+  * `count` against the Pico's own clock, on the clock's pin itself and
+    through the chip on pin 12, 100 ms: every edge from 954 Hz to 41.67 MHz
+    (125 MHz / 3), the count off by no more than 38 edges (1.2 us of the
+    window at 31.25 MHz). At 50 MHz and at 62.5 MHz it reads half: the
+    counter's limit is between 41.67 MHz and 50 MHz. Windows of 1 ms, 10 ms
+    and 1 s at 1 MHz: right to one edge. No clock: 0.
+
+What the first check found, and what was changed for it:
+
+  * The first image (version 1) answered every `pulses` with "the pulses did
+    not end in time": it waited for a flag of the state machine that is not
+    the one for a stall on the empty queue. Version 2 asks the right one.
+    Nothing else of version 1 was used by a case.
+  * Closing the port did not release the pins: util/benchpico.py had opened
+    it without HUPCL, so DTR stayed up, and only the ten seconds would have
+    released them. The first run of the check did not see that: it drove the
+    pin from the chip's side for one scan to see whether the Pico had let
+    go, the pin read 0, and it said "let go" while the Pico was still driving
+    1 against it: a contention of some milliseconds on pin 5, and a wrong
+    verdict. The check now asks the firmware (`state`) first and moves the
+    pin only if the firmware says it holds nothing; that is how the second
+    run found it.
+
 The runner's side
 -----------------
 
-util/benchpico.py: `find()` opens the serial ports in turn and takes the one
-that answers `id` as above (anything else is refused); `Pico.drive`, `read`,
-`clock`, `pulses`, `count`, `release` take the CPLD's pin numbers. The Pico
-drives a pin only after `attach(design, chip)` and only if the design cannot
-enable that pin's output and the boundary register is not driving it.
+util/benchpico.py: `find()` takes the serial port that is the firmware's USB
+device (16c0:27dd) and answers `id` as above (anything else is refused, and a
+port that is another device is not written to); `Pico.drive`, `pull`, `read`,
+`state`, `clock`, `pulses`, `count`, `release` take the CPLD's pin numbers.
 `StandIn` is the firmware's behaviour without a board, for the tests
 (util/test_benchpico.py).
 
-The cases proposed for it (none written yet)
---------------------------------------------
+The twelve pins have two sides, and the rule is the runner's
+(bench.json: `pico`):
 
-Each asks something that the boundary register and the three bridges cannot:
+  * The Pico drives or pulls a pin only after `attach(design, chip)`, and only
+    if the design that the chip holds cannot enable that pin's output and the
+    boundary register is not driving it (util.benchpico.Pico).
+  * The boundary register drives one of these pins only while the Pico is
+    released: all twelve inputs without a pull, by the firmware's `state`,
+    asked before every such drive (util.bscan.Chip). Without a Pico to ask,
+    it does not drive them.
+  * Before every programming the Pico is released and has to say so; a design
+    that can enable an output on one of these pins is not programmed without
+    a Pico to ask (util.bscan.program). The cases that need the Pico, and
+    those in which the boundary register drives one of its pins, wait when
+    it is not there (util.bscancase).
+  * Pin 4 keeps its LED and stays in `do_not_drive`: the chip's side never
+    drives it.
 
-  1. A flip-flop and a counter clocked at speed. GCLK3 from pin 81 with
-     `pulses`: N edges at 1 MHz, 10 MHz, 30 MHz have to count N. Boundary scan
-     gives one edge per scan; whether the macrocell counts at speed it cannot
-     ask.
-  2. The same on GCLK3 as the 16 global clock cases that wait now (pin 81 is in
-     every one): the Pico holds or pulses pin 81 where the boundary register
-     did.
-  3. The six values of the output enable muxes whose pad is a Pico pin
-     (goe_sel6, goe_sel7): the Pico drives the pad.
-  4. A running design's pins, seen from outside: outputs that drive and
-     release while the design, not the boundary register, has the pins
-     (the boundary register's readings are of its own cells; this is the pin).
-  5. A level put on a released pad from outside while the design runs: the
-     disabled-output case and the fast input register in normal mode, with a
-     real setup before a real clock edge.
-  6. Ring oscillators through a feedback, through a cascade, through a
-     foldback and through a pin, counted with `count`: periods to hold against
-     the sums of timing.json (tPD, tLAD, tSEXP, tPEXP), which nothing has
-     checked on a chip. The counter's own limit has to be measured first, with
-     a `clock` of the Pico looped to `count`.
-  7. The pin keepers at 3.3 V: a pad driven, released by everything, and read
-     again later by the Pico (which has no pull) and by SAMPLE.
-  8. Open collector at speed and slew rate: an edge of an output timed by
-     `count` windows is too coarse; left out unless a use is found.
+The cases that use it
+---------------------
 
-A cold power-up of the chip is not among them: the Pico can take the I/O
+Steps of a case for the Pico are in util/bscancase.py (`pico_drive`,
+`pico_pull`, `pico_pulses`, `pico_clock`, `pico_read`, `pico_count`, ...).
+The directories:
+
+    ../pico_clock   a counter and a flip-flop on the third global clock, with
+                    exact numbers of pulses at up to 31.25 MHz, and the clock
+                    seen coming back out of a running design
+    ../pico_pins    a running design's pins from outside: an output that
+                    drives and lets go, a level on a pad whose output is off,
+                    an input register with the level there before the edge,
+                    the pin keeper against a pull
+    ../pico_ring    ring oscillators through a feedback, a cascade, a foldback
+                    and a pin, counted, against timing.json
+
+The cases that the boundary register can do alone stay its own: the global
+clock cases and the output enable values on pins 81, 6, 8, 9, 15 and 33
+waited while those pins were not to be driven at all; they run now with the
+boundary register driving those pins and the Pico released.
+
+Not done: open collector and slew rate as edges (a `count` window is too
+coarse for an edge; the slew rate shows in the pin rings), and a setup or hold
+time (two commands are milliseconds apart).
+
+A cold power-up of the chip is not to be had from it: the Pico can take the I/O
 supply away only by losing its own power, and it does not switch the chip's
 core supply.

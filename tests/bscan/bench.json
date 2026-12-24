@@ -2,7 +2,12 @@
   "device": "ATF1508AS",
   "part": "ATF1508AS",
   "package": "PLCC84",
-  "openocd": {"config": ["interface/ftdi/um232h.cfg"], "speed_khz": 400},
+  "openocd": {
+    "config": [
+      "interface/ftdi/um232h.cfg"
+    ],
+    "speed_khz": 400
+  },
   "supply": {
     "VCCIO": "3.3 V, from the on-board regulator of the Raspberry Pi Pico (since 2026-12-23): the chip's I/O has no supply while the Pico has none. The sessions of 2026-12-22 and of 2026-12-23 before the Pico ran on the bench as it was then; its I/O supply was not recorded."
   },
@@ -23,27 +28,28 @@
     "33": "GPIO19 of the Raspberry Pi Pico"
   },
   "pico": {
-    "identity": "prjbureau-bench-pico 1",
-    "gpio_of_pin": {"4": 8, "5": 9, "6": 10, "8": 11, "9": 12, "10": 13, "11": 14, "12": 15, "24": 16, "15": 17, "81": 18, "33": 19}
+    "identity": "prjbureau-bench-pico 2",
+    "gpio_of_pin": {"4": 8, "5": 9, "6": 10, "8": 11, "9": 12, "10": 13, "11": 14, "12": 15, "24": 16, "15": 17, "81": 18, "33": 19},
+    "rule": "The pins of gpio_of_pin are wired to the Pico. The chip's side (a design's output, the boundary register) drives one only while the Pico does not, and the Pico drives one only where no design output is enabled and the boundary register is not driving: util.bscan.Chip and util.benchpico.Pico each refuse the other way round, and the runner releases the Pico before every programming and every case."
   },
   "do_not_drive": {
-    "4": "the board's LED is on it, and GPIO8 of the Pico",
-    "5": "GPIO9 of the Pico is on it",
-    "6": "GPIO10 of the Pico is on it",
-    "8": "GPIO11 of the Pico is on it",
-    "9": "GPIO12 of the Pico is on it",
-    "10": "GPIO13 of the Pico is on it",
-    "11": "GPIO14 of the Pico is on it",
-    "12": "GPIO15 of the Pico is on it",
-    "15": "GPIO17 of the Pico is on it",
-    "24": "GPIO16 of the Pico is on it",
-    "33": "GPIO19 of the Pico is on it",
-    "81": "GPIO18 of the Pico is on it"
+    "4": "the board's LED is on it (and GPIO8 of the Pico)"
   },
-  "do_not_drive_why": "A Raspberry Pi Pico (RP2040) was wired to these twelve pins on 2026-12-23. Its GPIOs are 3.3 V and may be driving; the CPLD is a 5 V part. Until the board's levels and the Pico's firmware are known, nothing on the CPLD's side drives them: no design enables their outputs and the boundary register does not drive them.",
   "bridges": [
-    {"from": 54, "to": 1, "for": "the global clear pin (GCLR)"},
-    {"from": 55, "to": 2, "for": "the second global clock and output enable pin (GCLK2/OE2)"},
-    {"from": 56, "to": 84, "for": "the first output enable pin (OE1)"}
+    {
+      "from": 54,
+      "to": 1,
+      "for": "the global clear pin (GCLR)"
+    },
+    {
+      "from": 55,
+      "to": 2,
+      "for": "the second global clock and output enable pin (GCLK2/OE2)"
+    },
+    {
+      "from": 56,
+      "to": 84,
+      "for": "the first output enable pin (OE1)"
+    }
   ]
 }

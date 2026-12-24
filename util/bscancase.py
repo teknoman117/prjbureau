@@ -19,6 +19,22 @@ A step is a tuple:
 ``('read', {pin: {'A': v, 'B': v}}, kind)`` what each outcome reads: 0, 1, 'ANY' (it does not
                                             say) or 'SAME' (what this pin read last time)
 
+and, with the bench's Pico (util.benchpico) as the outside driver of the pins it is wired to:
+
+``('pico_drive', {pin: level})``            the Pico drives these pins (None: an input again)
+``('pico_pull', {pin: 'up' or 'down'})``    the Pico's pins are inputs with that pull (None:
+                                            without one): a load on the pin, not a driver
+``('pico_pulses', pin, count, hz)``         exactly that many pulses on the pin, then low
+``('pico_clock', pin, hz)``                 a clock on the pin until it is released
+``('pico_release',)``                       the Pico drives nothing
+``('pico_check', {pin: value})``            a control: what the Pico reads on the pin
+``('pico_read', {pin: {'A': v, 'B': v}})``  what each outcome has the Pico read on the pin
+``('pico_count', pin, microseconds, {'A': (low, high), 'B': (low, high)})``
+                                            the rising edges that the Pico counts on the pin in
+                                            that time: an outcome fits a count in its range
+``('pico_count_check', pin, microseconds, (low, high))``    the same as a control
+``('wait', seconds)``                       let that time pass
+
 `kind` says which reading of the pin is meant (util.bscan): 'core' (the default), 'pad' or
 'enable'. A case PASSES if every control holds and the readings fit exactly one outcome, which
 is reported; it FAILS if a control fails (the stimulus did not arrive, or the design is not
@@ -31,6 +47,7 @@ import os
 import re
 import sys
 import json
+import time
 import socket
 import argparse
 import textwrap
@@ -237,6 +254,7 @@ class Case:
         self.bridges = tuple(bridges)       # the dedicated pins that have to be bridged
 
     def driven_pins(self):
+        """The pins that the boundary register drives."""
         pins = set()
         for step in self.steps:
             if step[0] == 'drive':
@@ -245,12 +263,39 @@ class Case:
                 pins.add(str(step[1]))
         return pins
 
+    def pico_driven_pins(self):
+        """The pins that the Pico drives or pulls."""
+        pins = set()
+        for step in self.steps:
+            if step[0] in ('pico_drive', 'pico_pull'):
+                pins.update(str(pin) for pin, level in step[1].items() if level is not None)
+            elif step[0] in ('pico_pulses', 'pico_clock'):
+                pins.add(str(step[1]))
+        return pins
 
-def waiting(case, bench):
-    """Why a case cannot be run on this bench: it drives pins that the bench does not let the
-    boundary register drive ({pin: the bench's reason}). Such a case waits; it is not wrong."""
-    return {pin: bench['do_not_drive'][pin] for pin in sorted(case.driven_pins(), key=int)
-            if pin in bench['do_not_drive']}
+    def uses_pico(self):
+        return any(step[0].startswith('pico_') for step in self.steps)
+
+    def tells_apart(self):
+        """Whether the two outcomes differ in a reading (a case whose outcomes read the same
+        asks whether the readings are those at all)."""
+        return any(step[1][pin]['A'] != step[1][pin]['B'] for step in self.steps
+                   if step[0] in ('read', 'pico_read') for pin in step[1]) or \
+            any(step[3]['A'] != step[3]['B'] for step in self.steps if step[0] == 'pico_count')
+
+
+def waiting(case, bench, pico=True):
+    """Why a case cannot be run on this bench ({pin or 'pico': the reason}): it drives a pin
+    that the bench does not let the boundary register drive, or it needs the bench's Pico (it
+    has steps for it, or it drives a pin that is wired to it, which the boundary register does
+    only while the Pico is known to be released) and there is none (`pico` false). Such a case
+    waits; it is not wrong."""
+    reasons = {pin: bench['do_not_drive'][pin] for pin in sorted(case.driven_pins(), key=int)
+               if pin in bench['do_not_drive']}
+    shared = {str(pin) for pin in bench.get('pico', {}).get('gpio_of_pin', ())}
+    if not pico and (case.uses_pico() or case.driven_pins() & shared):
+        reasons['pico'] = "the bench's Pico is not there"
+    return reasons
 
 
 def load(directory):
@@ -302,6 +347,9 @@ def static_check(directory, bench):
                 problems.append(f"{case.name}: pin {pin} cannot be driven")
             elif pin in bench['do_not_drive']:
                 pass        # the case waits (`waiting`): it is not run on this bench
+            elif pin in case.pico_driven_pins():
+                problems.append(f"{case.name}: pin {pin} is driven by the boundary register and "
+                                f"by the Pico")
             elif design._get(design.device['macrocells'][design.mc(pin)]['oe_mux']) != 'GND':
                 problems.append(f"{case.name}: the design drives pin {pin} too")
             elif pin in bridged and bridged[pin] not in map(str, case.bridges):
@@ -310,14 +358,86 @@ def static_check(directory, bench):
         for pin in map(str, case.bridges):
             if pin not in bridged.values():
                 problems.append(f"{case.name}: the bench has no bridge to pin {pin}")
+        wired = {str(pin) for pin in bench.get('pico', {}).get('gpio_of_pin', ())}
+        for pin in case.pico_driven_pins():
+            if pin not in wired:
+                problems.append(f"{case.name}: pin {pin} is not wired to the Pico")
+            elif pin in bench['do_not_drive']:
+                problems.append(f"{case.name}: pin {pin} is not to be driven "
+                                f"({bench['do_not_drive'][pin]})")
+            elif design._get(design.device['macrocells'][design.mc(pin)]['oe_mux']) != 'GND':
+                problems.append(f"{case.name}: the Pico and the design both drive pin {pin}")
     return problems
 
 
-def run_case(chip, case, before=None):
-    """Do the steps of a case. (verdict, outcome, lines): verdict is 'PASS' or 'FAIL'."""
+def run_case(chip, case, before=None, pico=None, sleep=time.sleep):
+    """Do the steps of a case. (verdict, outcome, lines): verdict is 'PASS' or 'FAIL'. With
+    the bench's Pico (`pico`): it drives nothing before the case and nothing after it."""
+    if pico is not None:
+        pico.release()
+    try:
+        return _run_steps(chip, case, before, pico, sleep)
+    finally:
+        if pico is not None:
+            pico.release()
+
+
+def _run_steps(chip, case, before, pico, sleep):
     lines, fits, controls, sampling, last = [], {'A': True, 'B': True}, True, False, {}
     for index, step in enumerate(case.steps):
-        if step[0] == 'drive':
+        if step[0] == 'wait':
+            sleep(step[1])
+        elif step[0] == 'pico_drive':
+            for pin, level in step[1].items():
+                pico.drive(pin, level)
+        elif step[0] == 'pico_pull':
+            for pin, direction in step[1].items():
+                pico.pull(pin, direction)
+        elif step[0] == 'pico_pulses':
+            pico.pulses(*step[1:])
+        elif step[0] == 'pico_clock':
+            pico.clock(*step[1:])
+        elif step[0] == 'pico_release':
+            pico.release()
+        elif step[0] in ('pico_check', 'pico_read'):
+            if before is not None:
+                before(case, index)
+            readings = pico.read()
+            for pin, expected in step[1].items():
+                value = readings[str(pin)]
+                if step[0] == 'pico_check':
+                    ok = value == expected
+                    controls &= ok
+                    lines.append(f"    control pin {pin} as the Pico reads it: {value}, "
+                                 f"{'as it has to be' if ok else f'has to be {expected}'}")
+                else:
+                    for outcome in 'AB':
+                        want = expected[outcome]
+                        if want == 'SAME':
+                            want = last[pin, 'pico']
+                        fits[outcome] &= want == 'ANY' or value == want
+                    last[pin, 'pico'] = value
+                    lines.append(f"    pin {pin} as the Pico reads it: {value} "
+                                 f"(A: {expected['A']}, B: {expected['B']})")
+        elif step[0] in ('pico_count', 'pico_count_check'):
+            if before is not None:
+                before(case, index)
+            pin, microseconds, expected = step[1:]
+            edges = pico.count(pin, microseconds)
+            if step[0] == 'pico_count_check':
+                ok = expected[0] <= edges <= expected[1]
+                controls &= ok
+                lines.append(f"    control pin {pin}: {edges} edges in {microseconds} us, "
+                             f"{'as it has to be' if ok else 'has to be'} {expected[0]} to "
+                             f"{expected[1]}")
+            else:
+                for outcome in 'AB':
+                    low, high = expected[outcome]
+                    fits[outcome] &= low <= edges <= high
+                lines.append(f"    pin {pin}: {edges} edges in {microseconds} us "
+                             f"(A: {expected['A'][0]} to {expected['A'][1]}, "
+                             f"B: {expected['B'][0]} to {expected['B'][1]})")
+        elif step[0] == 'drive':
             chip.drive(step[1])
             sampling = False
         elif step[0] == 'pulse':
@@ -352,17 +472,19 @@ def run_case(chip, case, before=None):
         return 'FAIL', None, lines + ["    a control failed: the readings say nothing"]
     fitting = [outcome for outcome in 'AB' if fits[outcome]]
     if len(fitting) == 2:
-        same = all(step[1][pin]['A'] == step[1][pin]['B'] for step in case.steps
-                   if step[0] == 'read' for pin in step[1])
+        same = not case.tells_apart()
         return ('PASS', 'A=B', lines) if same else ('FAIL', None, lines + ["    both outcomes fit"])
     if not fitting:
         return 'FAIL', None, lines + ["    neither outcome fits"]
     return 'PASS', fitting[0], lines
 
 
-def run_design(openocd, chip, directory, bench, names=None, expect={}, before=None, out=print):
+def run_design(openocd, chip, directory, bench, names=None, expect={}, before=None, out=print,
+               pico=None):
     """Program the design of a directory and run its cases. {case name: (verdict, outcome)}.
-    `expect` ({case name: outcome}) makes a case FAIL when its outcome is another."""
+    `expect` ({case name: outcome}) makes a case FAIL when its outcome is another. With the
+    bench's Pico (`pico`): it is released before the design is programmed, and told what the
+    design is, so that it drives no pin whose output the design can enable."""
     problems = static_check(directory, bench)
     _, cases = load(directory)
     if problems:
@@ -373,18 +495,24 @@ def run_design(openocd, chip, directory, bench, names=None, expect={}, before=No
     wanted = [case for case in cases
               if not (names and case.name not in names and directory not in names)]
     for case in wanted:
-        if waiting(case, bench):
-            pins = ', '.join(waiting(case, bench))
-            out(f"WAIT {case.name}: it needs pin {pins} driven, which this bench does not let "
-                f"the boundary register do")
+        reasons = waiting(case, bench, pico is not None)
+        if reasons:
+            pins = ', '.join(pin for pin in reasons if pin != 'pico')
+            out(f"WAIT {case.name}: "
+                + (f"it needs pin {pins} driven, which this bench does not let the boundary "
+                   f"register do" if pins else reasons['pico']))
             results[case.name] = ('WAIT', None)
     if all(case.name in results for case in wanted):
         return results              # nothing to run: the design is not programmed
-    bscan.program(openocd, os.path.join(cases_dir, directory, 'design.jed'), bench)
+    # (with the Pico: it is released first and says that it drives nothing; then it is told
+    # what the chip holds, so that it drives no pin whose output the design can enable)
+    bscan.program(openocd, os.path.join(cases_dir, directory, 'design.jed'), bench, pico=pico)
+    if pico is not None:
+        pico.attach(build(directory, bench), chip)
     for case in wanted:
         if case.name in results:
             continue
-        verdict, outcome, lines = run_case(chip, case, before)
+        verdict, outcome, lines = run_case(chip, case, before, pico)
         if verdict == 'PASS' and case.name in expect and expect[case.name] != outcome:
             verdict = 'FAIL'
             lines.append(f"    expected outcome {expect[case.name]}")
@@ -482,6 +610,8 @@ def arg_parser():
                         help='leave out the cases that need a bridge')
     parser.add_argument('--expect', metavar='CASE=OUTCOME', action='append', default=[],
                         help='fail the case if its outcome is another (to see a case fail)')
+    parser.add_argument('--no-pico', action='store_true',
+                        help="do not look for the bench's Pico: the cases that need it wait")
     return parser
 
 
@@ -497,7 +627,7 @@ def main():
         for directory in chosen:
             for case in load(directory)[1]:
                 bridges = ', '.join(f"pin {pin}" for pin in case.bridges) or 'none'
-                waits = f"; WAITS for pin {', '.join(waiting(case, bench))}" \
+                waits = f"; WAITS for {', '.join(waiting(case, bench))}" \
                     if waiting(case, bench) else ''
                 print(f"{directory}/{case.name} (bridges: {bridges}{waits}): {case.question}")
         return
@@ -515,7 +645,17 @@ def main():
         raise SystemExit(1 if failed else 0)
 
     expect = dict(item.split('=') for item in args.expect)
-    openocd, chip = bscan.connect(bench)
+    # the bench's Pico, if it is there with this repository's firmware: without it the cases
+    # that need it, and those that drive a pin wired to it, wait
+    from . import benchpico
+    pico = None
+    if not args.no_pico and 'pico' in bench:
+        try:
+            pico = benchpico.find(bench)
+            print(f"the bench's Pico is there ({bench['pico']['identity']})")
+        except benchpico.NotThere as problem:
+            print(f"without the bench's Pico: {problem}")
+    openocd, chip = bscan.connect(bench, pico=pico)
     results = {}
     try:
         if args.command == 'session':
@@ -525,21 +665,25 @@ def main():
                           f"{'there' if ok else 'MISSING OR WRONG'} {seen}")
                     if not ok:
                         raise SystemExit("fit the bridge, or run with --no-bridges")
-            bscan.program(openocd, os.path.join(cases_dir, 'selftest', 'design.jed'), bench)
+            bscan.program(openocd, os.path.join(cases_dir, 'selftest', 'design.jed'), bench,
+                          pico=pico)
             print('\n'.join(bscan.selftest(chip, bench)))
         for directory in chosen:
             names = [case.name for case in load(directory)[1]
                      if not (args.no_bridges and case.bridges)
                      and (not args.names or directory in args.names or case.name in args.names)]
             if names:
-                results.update(run_design(openocd, chip, directory, bench, names, expect))
+                results.update(run_design(openocd, chip, directory, bench, names, expect,
+                                          pico=pico))
     finally:
         try:
             chip.release()
-            bscan.program(openocd, os.path.join(cases_dir, 'base.jed'), bench)
+            bscan.program(openocd, os.path.join(cases_dir, 'base.jed'), bench, pico=pico)
             print("the chip holds tests/bscan/base.jed")
         finally:
             openocd.close()
+            if pico is not None:
+                pico.close()
     passed = sum(verdict == 'PASS' for verdict, _ in results.values())
     waits = sum(verdict == 'WAIT' for verdict, _ in results.values())
     print(f"{passed} of {len(results) - waits} cases PASS"
