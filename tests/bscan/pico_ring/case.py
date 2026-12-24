@@ -37,7 +37,9 @@ from util.bscancase import Case
 RUN = 6
 WINDOW = 100_000
 DIVIDED = 16
-PART, GRADE = 'ATF1508AS', '-10'
+# the datasheet whose table the outcomes were written from (timing.json has a later revision of
+# it since, with other numbers for the output buffer at this grade: docs/timing.rst)
+PART, GRADE, REVISION = 'ATF1508AS', '-10', '0784P'
 RINGS = {
     # name: (the parameters of one stage, the macrocells or pins whose outputs are the stages,
     #        the Pico's pin, the three dividers before that pin)
@@ -143,7 +145,7 @@ def design(d):
 
 def stage_ns(parameters):
     """The delay of one stage as the datasheet's table has it for this part and grade."""
-    entry = timing.document(timing.load(), PART)
+    entry = timing.document(timing.load(), PART, revision=REVISION)
     return sum(timing.number(entry, parameter, GRADE) for parameter in parameters)
 
 

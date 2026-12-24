@@ -1,5 +1,5 @@
 {
- "about": "Timing numbers of the ATF15xxAS family, transcribed by hand from the manufacturer's datasheets (`documents[].source`). They are not measured and not the output of a fuzzer. See docs/timing.rst.",
+ "about": "Timing numbers of the ATF15xxAS family, transcribed by hand from the manufacturer's datasheets (`documents[].source`), and the manufacturer's timing equations (`notes`, `model`). The numbers are not measured and not the output of a fuzzer. See docs/timing.rst.",
  "documents": [
   {
    "device": "ATF1502AS",
@@ -11,6 +11,7 @@
     "publisher": "Atmel",
     "title": "ATF1502AS and ATF1502ASL",
     "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
+    "date": "2014-03",
     "obtained": "a copy identified by its own footer; the manufacturer's server refused https://ww1.microchip.com/downloads/en/DeviceDoc/doc0995.pdf on 2026-12-23"
    },
    "conditions": {
@@ -94,6 +95,10 @@
      "For slow slew outputs, add tSSO.",
      "Pin or product term."
     ]
+   },
+   "figures": {
+    "normalized_delay": [],
+    "remark": "The document has no figures of device characteristics."
    },
    "parameters": [
     {
@@ -1214,6 +1219,7 @@
     "publisher": "Atmel",
     "title": "ATF1504AS and ATF1504ASL",
     "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
+    "date": "2014-03",
     "obtained": "supplied by the project owner on 2026-12-23, identified by its own footer; the manufacturer's server refused https://ww1.microchip.com/downloads/en/DeviceDoc/doc0950.pdf"
    },
    "conditions": {
@@ -1303,6 +1309,10 @@
      "Pin or product term.",
      "Includes tRPA due to reduced power bit enabled."
     ]
+   },
+   "figures": {
+    "normalized_delay": [],
+    "remark": "The document has no figures of device characteristics."
    },
    "parameters": [
     {
@@ -2524,6 +2534,7 @@
     "publisher": "Atmel",
     "title": "ATF1508AS / ATF1508ASL",
     "revision": "0784P-PLD-7/05",
+    "date": "2005-07",
     "obtained": "https://ww1.microchip.com/downloads/en/DeviceDoc/doc0784.pdf, 2026-12-22"
    },
    "conditions": {
@@ -2640,6 +2651,199 @@
      "For slow slew outputs, add tSSO.",
      "Pin or product term."
     ]
+   },
+   "figures": {
+    "normalized_delay": [
+     {
+      "title": "Normalized tPD vs. Supply Voltage (TA = 25°C)",
+      "page": 17,
+      "plots": "tPD",
+      "against": "supply",
+      "unit": "V",
+      "fixed": "TA = 25°C",
+      "points": [
+       {
+        "at": 4.5,
+        "value": 1.145
+       },
+       {
+        "at": 4.75,
+        "value": 1.053
+       },
+       {
+        "at": 5.0,
+        "value": 1.0
+       },
+       {
+        "at": 5.25,
+        "value": 0.96
+       },
+       {
+        "at": 5.5,
+        "value": 0.939
+       }
+      ],
+      "read": "Where the curve's outline in the page's vector drawing crosses the ticks of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "title": "Normalized tCO vs. Supply Voltage (TA = 25°C)",
+      "page": 17,
+      "plots": "tCO",
+      "against": "supply",
+      "unit": "V",
+      "fixed": "TA = 25°C",
+      "points": [
+       {
+        "at": 4.5,
+        "value": 1.116
+       },
+       {
+        "at": 4.75,
+        "value": 1.053
+       },
+       {
+        "at": 5.0,
+        "value": 1.0
+       },
+       {
+        "at": 5.25,
+        "value": 0.961
+       },
+       {
+        "at": 5.5,
+        "value": 0.933
+       }
+      ],
+      "read": "Where the curve's outline in the page's vector drawing crosses the ticks of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "title": "Normalized tSU vs. Supply Voltage (TA = 25°C)",
+      "page": 17,
+      "plots": "tSU",
+      "against": "supply",
+      "unit": "V",
+      "fixed": "TA = 25°C",
+      "points": [
+       {
+        "at": 4.5,
+        "value": 1.101
+       },
+       {
+        "at": 4.75,
+        "value": 1.043
+       },
+       {
+        "at": 5.0,
+        "value": 1.0
+       },
+       {
+        "at": 5.25,
+        "value": 0.96
+       },
+       {
+        "at": 5.5,
+        "value": 0.93
+       }
+      ],
+      "read": "Where the curve's outline in the page's vector drawing crosses the ticks of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "title": "Normalized tPD vs. Temperature (VCC = 5.0V)",
+      "page": 17,
+      "plots": "tPD",
+      "against": "temperature",
+      "unit": "°C",
+      "fixed": "VCC = 5.0V",
+      "points": [
+       {
+        "at": -40,
+        "value": 0.878
+       },
+       {
+        "at": 0,
+        "value": 0.912
+       },
+       {
+        "at": 25,
+        "value": 0.999
+       },
+       {
+        "at": 75,
+        "value": 1.105
+       }
+      ],
+      "read": "Where the curve's outline in the page's vector drawing crosses the ticks of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "title": "Normalized tCO vs. Temperature (VCC = 5.0V)",
+      "page": 17,
+      "plots": "tCO",
+      "against": "temperature",
+      "unit": "°C",
+      "fixed": "VCC = 5.0V",
+      "points": [
+       {
+        "at": -40,
+        "value": 0.898
+       },
+       {
+        "at": 0,
+        "value": 0.941
+       },
+       {
+        "at": 25,
+        "value": 0.999
+       },
+       {
+        "at": 75,
+        "value": 1.089
+       }
+      ],
+      "read": "Where the curve's outline in the page's vector drawing crosses the ticks of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "title": "Normalized tSU vs. Temperature (VCC = 5.0V)",
+      "page": 18,
+      "plots": "tSU",
+      "against": "temperature",
+      "unit": "°C",
+      "fixed": "VCC = 5.0V",
+      "points": [
+       {
+        "at": -40,
+        "value": 0.886
+       },
+       {
+        "at": 0,
+        "value": 0.923
+       },
+       {
+        "at": 25,
+        "value": 0.999
+       },
+       {
+        "at": 75,
+        "value": 1.086
+       }
+      ],
+      "read": "Where the curve's outline in the page's vector drawing crosses the ticks of the horizontal axis.",
+      "uncertainty": 0.005
+     }
+    ],
+    "other": {
+     "pages": [
+      16,
+      17
+     ],
+     "figures": "eleven figures without numbers",
+     "plot": "supply current against supply voltage and against frequency; output source and sink current; input current and input clamp current"
+    },
+    "remark": "The figures have no numbers. The vertical axis of \"Normalized TCO vs. Supply Voltage\" is labelled \"NORMALIZED TPD\"."
    },
    "parameters": [
     {
@@ -4145,6 +4349,7 @@
     "publisher": "Atmel",
     "title": "ATF1502ASV",
     "revision": "1615J-PLD-01/06",
+    "date": "2006-01",
     "obtained": "https://ww1.microchip.com/downloads/en/DeviceDoc/doc1615.pdf, 2026-12-23"
    },
    "conditions": {
@@ -4231,6 +4436,17 @@
      "For slow slew outputs, add tSSO.",
      "Pin or product term."
     ]
+   },
+   "figures": {
+    "normalized_delay": [],
+    "other": {
+     "pages": [
+      19,
+      20
+     ],
+     "figures": "figures without numbers",
+     "plot": "supply current against supply voltage and against frequency; output source and sink current; input current and input clamp current"
+    }
    },
    "parameters": [
     {
@@ -5188,6 +5404,7 @@
     "publisher": "Atmel",
     "title": "ATF1504ASV / ATF1504ASVL",
     "revision": "1409J-PLD-6/05",
+    "date": "2005-06",
     "obtained": "https://ww1.microchip.com/downloads/en/DeviceDoc/doc1409.pdf, 2026-12-23"
    },
    "conditions": {
@@ -5276,6 +5493,17 @@
      "Pin or product term.",
      "Includes tRPA for reduced-power bit enabled."
     ]
+   },
+   "figures": {
+    "normalized_delay": [],
+    "other": {
+     "pages": [
+      20,
+      21
+     ],
+     "figures": "figures without numbers",
+     "plot": "supply current against supply voltage and against frequency; output source and sink current; input current and input clamp current"
+    }
    },
    "parameters": [
     {
@@ -6269,6 +6497,7 @@
     "publisher": "Atmel",
     "title": "ATF1508ASV / ATF1508ASVL",
     "revision": "1408H-PLD-7/05",
+    "date": "2005-07",
     "obtained": "https://ww1.microchip.com/downloads/en/DeviceDoc/doc1408.pdf, 2026-12-23"
    },
    "conditions": {
@@ -6356,6 +6585,17 @@
      "For slow slew outputs, add tSSO.",
      "Pin or product term."
     ]
+   },
+   "figures": {
+    "normalized_delay": [],
+    "other": {
+     "pages": [
+      20,
+      21
+     ],
+     "figures": "figures without numbers",
+     "plot": "supply current against supply voltage and against frequency; output source and sink current; input current and input clamp current"
+    }
    },
    "parameters": [
     {
@@ -7339,10 +7579,4352 @@
      }
     }
    ]
+  },
+  {
+   "device": "ATF1502AS",
+   "parts": [
+    "ATF1502AS",
+    "ATF1502ASL"
+   ],
+   "source": {
+    "publisher": "Microchip",
+    "title": "ATF1502AS/ATF1502ASL: ATF1502AS 5V 32-Macrocell CPLD Data Sheet",
+    "revision": "DS20006619A",
+    "date": "2021-11",
+    "obtained": "supplied by the project owner on 2026-12-23, identified by its own footer",
+    "replaces": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
+    "replaces_printed": "DS20006619A replaces Atmel document 0995."
+   },
+   "conditions": {
+    "operating": {
+     "temperature": {
+      "commercial": [
+       0,
+       70
+      ],
+      "industrial": [
+       -40,
+       85
+      ],
+      "unit": "°C"
+     },
+     "supply": [
+      {
+       "name": "VCC Power Supply",
+       "commercial": "5V ± 5%",
+       "industrial": "5V ± 10%"
+      }
+     ],
+     "table": "Table 1-1: DC and AC Operating Conditions",
+     "page": 8
+    },
+    "output_load": {
+     "supply": "3.0V",
+     "R1": "464Ω",
+     "R2": "250Ω",
+     "CL": "35 pF",
+     "note": "As printed: 3.0V over the resistors that the revision before has under 5.0V (the page's text layer has only \".0V\"; the figure shows 3.0V).",
+     "figure": "Figure 1-2: Output AC Test Loads",
+     "page": 11
+    },
+    "input": {
+     "driving_levels": [
+      "0.0V",
+      "3.0V"
+     ],
+     "measurement_level": "1.5V",
+     "rise_fall": "1.5ns typical",
+     "figure": "Figure 1-1: Input Test Waveforms and Measurement Levels",
+     "page": 11
+    }
+   },
+   "grades": [
+    "-7",
+    "-10",
+    "-25"
+   ],
+   "ordering": {
+    "codes": [
+     {
+      "part": "ATF1502AS",
+      "grade": "-7",
+      "range": "commercial"
+     },
+     {
+      "part": "ATF1502AS",
+      "grade": "-10",
+      "range": "industrial"
+     },
+     {
+      "part": "ATF1502ASL",
+      "grade": "-25",
+      "range": "industrial"
+     }
+    ],
+    "table": "Ordering Information: ATF1502AS(L) Green Package Options (Pb/Halide-Free/RoHS Compliant)",
+    "page": 30
+   },
+   "model": {
+    "figure": "Timing Model",
+    "page": 9
+   },
+   "notes": {
+    "AC Characteristics": [
+     "The tRPA parameter must be added to the tLAD, tLAC, tIC, tACL or tACH, tEN and tSEXP parameters for macrocells running in the Reduced-Power mode."
+    ],
+    "Power-down AC Characteristics": [
+     "For slow slew outputs, add tSSO.",
+     "Pin or product term."
+    ]
+   },
+   "figures": {
+    "normalized_delay": [
+     {
+      "figure": "Figure 3-12",
+      "title": "Normalized tPD vs. Supply Voltage (TA = +25°C)",
+      "page": 19,
+      "plots": "tPD",
+      "against": "supply",
+      "unit": "V",
+      "fixed": "TA = 25°C",
+      "points": [
+       {
+        "at": 4.5,
+        "value": 1.145
+       },
+       {
+        "at": 4.75,
+        "value": 1.053
+       },
+       {
+        "at": 5.0,
+        "value": 1.0
+       },
+       {
+        "at": 5.25,
+        "value": 0.96
+       },
+       {
+        "at": 5.5,
+        "value": 0.94
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 3-13",
+      "title": "Normalized tPD vs. Temperature (VCC = 5.0V)",
+      "page": 20,
+      "plots": "tPD",
+      "against": "temperature",
+      "unit": "°C",
+      "fixed": "VCC = 5.0V",
+      "points": [
+       {
+        "at": -40,
+        "value": 0.878
+       },
+       {
+        "at": 0,
+        "value": 0.912
+       },
+       {
+        "at": 25,
+        "value": 1.0
+       },
+       {
+        "at": 75,
+        "value": 1.105
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 3-14",
+      "title": "Normalized tCO vs. Supply Voltage (TA = +25°C)",
+      "page": 20,
+      "plots": "tCO",
+      "against": "supply",
+      "unit": "V",
+      "fixed": "TA = 25°C",
+      "points": [
+       {
+        "at": 4.5,
+        "value": 1.116
+       },
+       {
+        "at": 4.75,
+        "value": 1.053
+       },
+       {
+        "at": 5.0,
+        "value": 1.0
+       },
+       {
+        "at": 5.25,
+        "value": 0.961
+       },
+       {
+        "at": 5.5,
+        "value": 0.933
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 3-15",
+      "title": "Normalized tCO vs. Temperature (VCC = 5.0V)",
+      "page": 20,
+      "plots": "tCO",
+      "against": "temperature",
+      "unit": "°C",
+      "fixed": "VCC = 5.0V",
+      "points": [
+       {
+        "at": -40,
+        "value": 0.899
+       },
+       {
+        "at": 0,
+        "value": 0.941
+       },
+       {
+        "at": 25,
+        "value": 1.0
+       },
+       {
+        "at": 75,
+        "value": 1.089
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 3-16",
+      "title": "Normalized tSU vs. Supply Voltage (TA = +25°C)",
+      "page": 20,
+      "plots": "tSU",
+      "against": "supply",
+      "unit": "V",
+      "fixed": "TA = 25°C",
+      "points": [
+       {
+        "at": 4.5,
+        "value": 1.1
+       },
+       {
+        "at": 4.75,
+        "value": 1.043
+       },
+       {
+        "at": 5.0,
+        "value": 1.0
+       },
+       {
+        "at": 5.25,
+        "value": 0.96
+       },
+       {
+        "at": 5.5,
+        "value": 0.929
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 3-17",
+      "title": "Normalized tSU vs. Temperature (VCC = 5.0V)",
+      "page": 20,
+      "plots": "tSU",
+      "against": "temperature",
+      "unit": "°C",
+      "fixed": "VCC = 5.0V",
+      "points": [
+       {
+        "at": -40,
+        "value": 0.886
+       },
+       {
+        "at": 0,
+        "value": 0.923
+       },
+       {
+        "at": 25,
+        "value": 1.0
+       },
+       {
+        "at": 75,
+        "value": 1.086
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     }
+    ],
+    "other": {
+     "pages": [
+      18,
+      19
+     ],
+     "figures": "Figures 3-1 to 3-11",
+     "plot": "supply current against supply voltage and against frequency; output source and sink current; input current and input clamp current"
+    }
+   },
+   "parameters": [
+    {
+     "id": "tPD1",
+     "symbol": "tPD1",
+     "name": "Input or Feedback to Non-Registered Output",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "max": 7.5
+      },
+      "-10": {
+       "max": 10
+      },
+      "-25": {
+       "max": 25
+      }
+     }
+    },
+    {
+     "id": "tPD2",
+     "symbol": "tPD2",
+     "name": "I/O Input or Feedback to Non-Registered Feedback",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "max": 7
+      },
+      "-10": {
+       "max": 9
+      },
+      "-25": {
+       "max": 25
+      }
+     }
+    },
+    {
+     "id": "tSU",
+     "symbol": "tSU",
+     "name": "Global Clock Setup Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "min": 6
+      },
+      "-10": {
+       "min": 7
+      },
+      "-25": {
+       "min": 20
+      }
+     }
+    },
+    {
+     "id": "tH",
+     "symbol": "tH",
+     "name": "Global Clock Hold Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "min": 0
+      },
+      "-10": {
+       "min": 0
+      },
+      "-25": {
+       "min": 0
+      }
+     }
+    },
+    {
+     "id": "tFSU",
+     "symbol": "tFSU",
+     "name": "Global Clock Setup Time of Fast Input",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 5
+      }
+     }
+    },
+    {
+     "id": "tFH",
+     "symbol": "tFH",
+     "name": "Global Clock Hold Time of Fast Input",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "min": 0.5
+      },
+      "-10": {
+       "min": 0.5
+      },
+      "-25": {
+       "min": 2
+      }
+     }
+    },
+    {
+     "id": "tCOP",
+     "symbol": "tCOP",
+     "name": "Global Clock to Output Delay",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "max": 4.5
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 13
+      }
+     }
+    },
+    {
+     "id": "tCH",
+     "symbol": "tCH",
+     "name": "Global Clock High Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 4
+      },
+      "-25": {
+       "min": 7
+      }
+     }
+    },
+    {
+     "id": "tCL",
+     "symbol": "tCL",
+     "name": "Global Clock Low Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 4
+      },
+      "-25": {
+       "min": 7
+      }
+     }
+    },
+    {
+     "id": "tASU",
+     "symbol": "tASU",
+     "name": "Array Clock Setup Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 5
+      }
+     }
+    },
+    {
+     "id": "tAH",
+     "symbol": "tAH",
+     "name": "Array Clock Hold Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "min": 2
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 6
+      }
+     }
+    },
+    {
+     "id": "tACOP",
+     "symbol": "tACOP",
+     "name": "Array Clock Output Delay",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "max": 7.5
+      },
+      "-10": {
+       "max": 10
+      },
+      "-25": {
+       "max": 25
+      }
+     }
+    },
+    {
+     "id": "tACH",
+     "symbol": "tACH",
+     "name": "Array Clock High Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 4
+      },
+      "-25": {
+       "min": 10
+      }
+     }
+    },
+    {
+     "id": "tACL",
+     "symbol": "tACL",
+     "name": "Array Clock Low Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 4
+      },
+      "-25": {
+       "min": 10
+      }
+     }
+    },
+    {
+     "id": "tCNT",
+     "symbol": "tCNT",
+     "name": "Minimum Clock Global Period",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 8
+      },
+      "-10": {
+       "max": 10
+      },
+      "-25": {
+       "max": 22
+      }
+     }
+    },
+    {
+     "id": "fCNT",
+     "symbol": "fCNT",
+     "name": "Maximum Internal Global Clock Frequency",
+     "kind": "external",
+     "unit": "MHz",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 125
+      },
+      "-10": {
+       "min": 100
+      },
+      "-25": {
+       "min": 50
+      }
+     }
+    },
+    {
+     "id": "tACNT",
+     "symbol": "tACNT",
+     "name": "Minimum Array Clock Period",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 8
+      },
+      "-10": {
+       "max": 10
+      },
+      "-25": {
+       "max": 22
+      }
+     }
+    },
+    {
+     "id": "fACNT",
+     "symbol": "fACNT",
+     "name": "Maximum Internal Array Clock Frequency",
+     "kind": "external",
+     "unit": "MHz",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 125
+      },
+      "-10": {
+       "min": 100
+      },
+      "-25": {
+       "min": 50
+      }
+     }
+    },
+    {
+     "id": "fMAX",
+     "symbol": "fMAX",
+     "name": "Maximum Clock Frequency",
+     "kind": "external",
+     "unit": "MHz",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 166.7
+      },
+      "-10": {
+       "min": 125
+      },
+      "-25": {
+       "min": 60
+      }
+     }
+    },
+    {
+     "id": "tIN",
+     "symbol": "tIN",
+     "name": "Input Pad and Buffer Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 0.5
+      },
+      "-10": {
+       "max": 0.5
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tIO",
+     "symbol": "tIO",
+     "name": "I/O Input Pad and Buffer Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 0.5
+      },
+      "-10": {
+       "max": 0.5
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tFIN",
+     "symbol": "tFIN",
+     "name": "Fast Input Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tSEXP",
+     "symbol": "tSEXP",
+     "name": "Foldback Term Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 4
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 12
+      }
+     }
+    },
+    {
+     "id": "tPEXP",
+     "symbol": "tPEXP",
+     "name": "Cascade Logic Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 0.8
+      },
+      "-10": {
+       "max": 0.8
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tLAD",
+     "symbol": "tLAD",
+     "name": "Logic Array Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 3
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tLAC",
+     "symbol": "tLAC",
+     "name": "Logic Control Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 3
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tIOE",
+     "symbol": "tIOE",
+     "name": "Internal Output Enable Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 2
+      },
+      "-10": {
+       "max": 2
+      },
+      "-25": {
+       "max": 4
+      }
+     }
+    },
+    {
+     "id": "tOD1",
+     "symbol": "tOD1",
+     "name": "Output Buffer and Pad Delay",
+     "conditions": "Slow slew rate = OFF; VCC = 5.0V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 2
+      },
+      "-10": {
+       "max": 1.5
+      },
+      "-25": {
+       "max": 6
+      }
+     }
+    },
+    {
+     "id": "tZX1",
+     "symbol": "tZX1",
+     "name": "Output Buffer Enable Delay",
+     "conditions": "Slow slew rate = OFF; VCCIO = 5.0V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 4.0
+      },
+      "-10": {
+       "max": 5.0
+      },
+      "-25": {
+       "max": 10
+      }
+     }
+    },
+    {
+     "id": "tZX2",
+     "symbol": "tZX2",
+     "name": "Output Buffer Enable Delay",
+     "conditions": "Slow slew rate = OFF; VCCIO = 3.3V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 4.5
+      },
+      "-10": {
+       "max": 5.5
+      },
+      "-25": {
+       "max": 10
+      }
+     }
+    },
+    {
+     "id": "tZX3",
+     "symbol": "tZX3",
+     "name": "Output Buffer Enable Delay",
+     "conditions": "Slow slew rate = ON; VCCIO = 5.0V/3.3V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 9
+      },
+      "-10": {
+       "max": 9
+      },
+      "-25": {
+       "max": 12
+      }
+     }
+    },
+    {
+     "id": "tXZ",
+     "symbol": "tXZ",
+     "name": "Output Buffer Disable Delay",
+     "conditions": "CL = 5 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 4
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tSU_reg",
+     "symbol": "tSU",
+     "name": "Register Setup Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 6
+      }
+     }
+    },
+    {
+     "id": "tH_reg",
+     "symbol": "tH",
+     "name": "Register Hold Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 2
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 6
+      }
+     }
+    },
+    {
+     "id": "tFSU_reg",
+     "symbol": "tFSU",
+     "name": "Register Setup Time of Fast Input",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 3
+      }
+     }
+    },
+    {
+     "id": "tFH_reg",
+     "symbol": "tFH",
+     "name": "Register Hold Time of Fast Input",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 0.5
+      },
+      "-10": {
+       "min": 0.5
+      },
+      "-25": {
+       "min": 5
+      }
+     }
+    },
+    {
+     "id": "tRD",
+     "symbol": "tRD",
+     "name": "Register Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 2
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tCOMB",
+     "symbol": "tCOMB",
+     "name": "Combinatorial Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 2
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tIC",
+     "symbol": "tIC",
+     "name": "Array Clock Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 3
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tEN",
+     "symbol": "tEN",
+     "name": "Register Enable Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 3
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tGLOB",
+     "symbol": "tGLOB",
+     "name": "Global Control Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    },
+    {
+     "id": "tPRE",
+     "symbol": "tPRE",
+     "name": "Register Preset Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 2
+      },
+      "-10": {
+       "max": 3
+      },
+      "-25": {
+       "max": 6
+      }
+     }
+    },
+    {
+     "id": "tCLR",
+     "symbol": "tCLR",
+     "name": "Register Clear Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 2
+      },
+      "-10": {
+       "max": 3
+      },
+      "-25": {
+       "max": 6
+      }
+     }
+    },
+    {
+     "id": "tUIM",
+     "symbol": "tUIM",
+     "name": "Switch Matrix Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tRPA",
+     "symbol": "tRPA",
+     "name": "Reduced-Power Adder",
+     "kind": "adder",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 10
+      },
+      "-10": {
+       "max": 11
+      },
+      "-25": {
+       "max": 15
+      }
+     }
+    },
+    {
+     "id": "tIVDH",
+     "symbol": "tIVDH",
+     "name": "Valid I, I/O before PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 7
+      },
+      "-10": {
+       "min": 10
+      },
+      "-25": {
+       "min": 25
+      }
+     }
+    },
+    {
+     "id": "tGVDH",
+     "symbol": "tGVDH",
+     "name": "Valid OE before PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 7
+      },
+      "-10": {
+       "min": 10
+      },
+      "-25": {
+       "min": 25
+      }
+     }
+    },
+    {
+     "id": "tCVDH",
+     "symbol": "tCVDH",
+     "name": "Valid Clock before PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 7
+      },
+      "-10": {
+       "min": 10
+      },
+      "-25": {
+       "min": 25
+      }
+     }
+    },
+    {
+     "id": "tDHIX",
+     "symbol": "tDHIX",
+     "name": "I, I/O Don’t Care after PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 12
+      },
+      "-10": {
+       "max": 15
+      },
+      "-25": {
+       "max": 35
+      }
+     }
+    },
+    {
+     "id": "tDHGX",
+     "symbol": "tDHGX",
+     "name": "OE Don’t Care after PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 12
+      },
+      "-10": {
+       "max": 15
+      },
+      "-25": {
+       "max": 35
+      }
+     }
+    },
+    {
+     "id": "tDHCX",
+     "symbol": "tDHCX",
+     "name": "Clock Don’t Care after PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 12
+      },
+      "-10": {
+       "max": 15
+      },
+      "-25": {
+       "max": 35
+      }
+     }
+    },
+    {
+     "id": "tDLIV",
+     "symbol": "tDLIV",
+     "name": "PD Low to Valid I, I/O",
+     "kind": "power-down",
+     "unit": "µs",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    },
+    {
+     "id": "tDLGV",
+     "symbol": "tDLGV",
+     "name": "PD Low to Valid OE (Pin or Term)",
+     "kind": "power-down",
+     "unit": "µs",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    },
+    {
+     "id": "tDLCV",
+     "symbol": "tDLCV",
+     "name": "PD Low to Valid Clock (Pin or Term)",
+     "kind": "power-down",
+     "unit": "µs",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    },
+    {
+     "id": "tDLOV",
+     "symbol": "tDLOV",
+     "name": "PD Low to Valid Output",
+     "kind": "power-down",
+     "unit": "µs",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "device": "ATF1504AS",
+   "parts": [
+    "ATF1504AS",
+    "ATF1504ASL"
+   ],
+   "source": {
+    "publisher": "Microchip",
+    "title": "ATF1504AS/ATF1504ASL: ATF1504AS(L) 5V 64-Macrocell CPLD Data Sheet",
+    "revision": "DS20006580A",
+    "date": "2021-08",
+    "obtained": "supplied by the project owner on 2026-12-23, identified by its own footer",
+    "replaces": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
+    "replaces_printed": "DS20006580A replaces Atmel document 0950."
+   },
+   "conditions": {
+    "operating": {
+     "temperature": {
+      "commercial": [
+       0,
+       70
+      ],
+      "industrial": [
+       -40,
+       85
+      ],
+      "unit": "°C"
+     },
+     "supply": [
+      {
+       "name": "VCCINT: Supply voltage for internal logic",
+       "commercial": "4.75V to 5.25V",
+       "industrial": "4.5V to 5.5V"
+      },
+      {
+       "name": "VCCIO: Supply voltage for I/O (5.0V output)",
+       "commercial": "4.75V to 5.25V",
+       "industrial": "4.5V to 5.5V"
+      },
+      {
+       "name": "VCCIO: Supply voltage for I/O (3.3V output)",
+       "commercial": "3.0V to 3.6V",
+       "industrial": "3.0V to 3.6V"
+      }
+     ],
+     "table": "Table 1-1: DC and AC Operating Conditions",
+     "page": 8
+    },
+    "output_load": {
+     "supply": "5.0V",
+     "R1": "464Ω",
+     "R2": "250Ω",
+     "CL": "35 pF",
+     "figure": "Figure 1-2: Output AC Test Loads",
+     "page": 11
+    },
+    "input": {
+     "driving_levels": [
+      "0.0V",
+      "3.0V"
+     ],
+     "measurement_level": "1.5V",
+     "rise_fall": "1.5ns typical",
+     "figure": "Figure 1-1: Input Test Waveforms and Measurement Levels",
+     "page": 11
+    }
+   },
+   "grades": [
+    "-7",
+    "-10",
+    "-25"
+   ],
+   "ordering": {
+    "codes": [
+     {
+      "part": "ATF1504AS",
+      "grade": "-7",
+      "range": "commercial"
+     },
+     {
+      "part": "ATF1504AS",
+      "grade": "-10",
+      "range": "industrial"
+     },
+     {
+      "part": "ATF1504ASL",
+      "grade": "-25",
+      "range": "industrial"
+     }
+    ],
+    "table": "Ordering Information: ATF1504AS(L) Green Package Options (Pb/Halide-Free/RoHS Compliant)",
+    "page": 34
+   },
+   "model": {
+    "figure": "Timing Model",
+    "page": 9
+   },
+   "notes": {
+    "AC Characteristics": [
+     "The tRPA parameter must be added to the tLAD, tLAC, tIC, tACL or tACH, tEN and tSEXP parameters for macrocells running in the reduced-power mode."
+    ],
+    "Power-down AC Characteristics": [
+     "For slow slew outputs, add tSSO.",
+     "Pin or product term."
+    ]
+   },
+   "figures": {
+    "normalized_delay": [
+     {
+      "figure": "Figure 2-12",
+      "title": "Normalized tPD vs. Temperature (VCC = 5.0V)",
+      "page": 19,
+      "plots": "tPD",
+      "against": "temperature",
+      "unit": "°C",
+      "fixed": "VCC = 5.0V",
+      "points": [
+       {
+        "at": -40,
+        "value": 0.878
+       },
+       {
+        "at": 0,
+        "value": 0.912
+       },
+       {
+        "at": 25,
+        "value": 1.0
+       },
+       {
+        "at": 75,
+        "value": 1.105
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 2-13",
+      "title": "Normalized tPD vs. Supply Voltage (TA = +25°C)",
+      "page": 20,
+      "plots": "tPD",
+      "against": "supply",
+      "unit": "V",
+      "fixed": "TA = 25°C",
+      "points": [
+       {
+        "at": 4.5,
+        "value": 1.145
+       },
+       {
+        "at": 4.75,
+        "value": 1.053
+       },
+       {
+        "at": 5.0,
+        "value": 1.0
+       },
+       {
+        "at": 5.25,
+        "value": 0.96
+       },
+       {
+        "at": 5.5,
+        "value": 0.94
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 2-14",
+      "title": "Normalized tCO vs. Temperature (VCC = 5.0V)",
+      "page": 20,
+      "plots": "tCO",
+      "against": "temperature",
+      "unit": "°C",
+      "fixed": "VCC = 5.0V",
+      "points": [
+       {
+        "at": -40,
+        "value": 0.899
+       },
+       {
+        "at": 0,
+        "value": 0.941
+       },
+       {
+        "at": 25,
+        "value": 1.0
+       },
+       {
+        "at": 75,
+        "value": 1.089
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 2-15",
+      "title": "Normalized tCO vs. Supply Voltage (TA = +25°C)",
+      "page": 20,
+      "plots": "tCO",
+      "against": "supply",
+      "unit": "V",
+      "fixed": "TA = 25°C",
+      "points": [
+       {
+        "at": 4.5,
+        "value": 1.116
+       },
+       {
+        "at": 4.75,
+        "value": 1.053
+       },
+       {
+        "at": 5.0,
+        "value": 1.0
+       },
+       {
+        "at": 5.25,
+        "value": 0.961
+       },
+       {
+        "at": 5.5,
+        "value": 0.933
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 2-16",
+      "title": "Normalized tSU vs. Temperature (VCC = 5.0V)",
+      "page": 20,
+      "plots": "tSU",
+      "against": "temperature",
+      "unit": "°C",
+      "fixed": "VCC = 5.0V",
+      "points": [
+       {
+        "at": -40,
+        "value": 0.886
+       },
+       {
+        "at": 0,
+        "value": 0.923
+       },
+       {
+        "at": 25,
+        "value": 1.0
+       },
+       {
+        "at": 75,
+        "value": 1.086
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 2-17",
+      "title": "Normalized tSU vs. Supply Voltage (TA = +25°C)",
+      "page": 20,
+      "plots": "tSU",
+      "against": "supply",
+      "unit": "V",
+      "fixed": "TA = 25°C",
+      "points": [
+       {
+        "at": 4.5,
+        "value": 1.1
+       },
+       {
+        "at": 4.75,
+        "value": 1.043
+       },
+       {
+        "at": 5.0,
+        "value": 1.0
+       },
+       {
+        "at": 5.25,
+        "value": 0.96
+       },
+       {
+        "at": 5.5,
+        "value": 0.929
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     }
+    ],
+    "other": {
+     "pages": [
+      18,
+      19
+     ],
+     "figures": "Figures 2-1 to 2-11",
+     "plot": "supply current against supply voltage and against frequency; output source and sink current; input current and input clamp current"
+    }
+   },
+   "parameters": [
+    {
+     "id": "tPD1",
+     "symbol": "tPD1",
+     "name": "Input or Feedback to Non-Registered Output",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "max": 7.5
+      },
+      "-10": {
+       "max": 10
+      },
+      "-25": {
+       "max": 25
+      }
+     }
+    },
+    {
+     "id": "tPD2",
+     "symbol": "tPD2",
+     "name": "I/O Input or Feedback to Non-Registered Feedback",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "max": 7
+      },
+      "-10": {
+       "max": 9
+      },
+      "-25": {
+       "max": 25
+      }
+     }
+    },
+    {
+     "id": "tSU",
+     "symbol": "tSU",
+     "name": "Global Clock Setup Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "min": 6
+      },
+      "-10": {
+       "min": 7
+      },
+      "-25": {
+       "min": 20
+      }
+     }
+    },
+    {
+     "id": "tH",
+     "symbol": "tH",
+     "name": "Global Clock Hold Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "min": 0
+      },
+      "-10": {
+       "min": 0
+      },
+      "-25": {
+       "min": 0
+      }
+     }
+    },
+    {
+     "id": "tFSU",
+     "symbol": "tFSU",
+     "name": "Global Clock Setup Time of Fast Input",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 9,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 5
+      }
+     }
+    },
+    {
+     "id": "tFH",
+     "symbol": "tFH",
+     "name": "Global Clock Hold Time of Fast Input",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 0.5
+      },
+      "-10": {
+       "min": 0.5
+      },
+      "-25": {
+       "min": 2
+      }
+     }
+    },
+    {
+     "id": "tCOP",
+     "symbol": "tCOP",
+     "name": "Global Clock to Output Delay",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 4.5
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 13
+      }
+     }
+    },
+    {
+     "id": "tCH",
+     "symbol": "tCH",
+     "name": "Global Clock High Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 4
+      },
+      "-25": {
+       "min": 7
+      }
+     }
+    },
+    {
+     "id": "tCL",
+     "symbol": "tCL",
+     "name": "Global Clock Low Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 4
+      },
+      "-25": {
+       "min": 7
+      }
+     }
+    },
+    {
+     "id": "tASU",
+     "symbol": "tASU",
+     "name": "Array Clock Setup Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 5
+      }
+     }
+    },
+    {
+     "id": "tAH",
+     "symbol": "tAH",
+     "name": "Array Clock Hold Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 2
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 6
+      }
+     }
+    },
+    {
+     "id": "tACOP",
+     "symbol": "tACOP",
+     "name": "Array Clock Output Delay",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 7.5
+      },
+      "-10": {
+       "max": 10
+      },
+      "-25": {
+       "max": 25
+      }
+     }
+    },
+    {
+     "id": "tACH",
+     "symbol": "tACH",
+     "name": "Array Clock High Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 4
+      },
+      "-25": {
+       "min": 10
+      }
+     }
+    },
+    {
+     "id": "tACL",
+     "symbol": "tACL",
+     "name": "Array Clock Low Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 4
+      },
+      "-25": {
+       "min": 10
+      }
+     }
+    },
+    {
+     "id": "tCNT",
+     "symbol": "tCNT",
+     "name": "Minimum Clock Global Period",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 8
+      },
+      "-10": {
+       "max": 10
+      },
+      "-25": {
+       "max": 22
+      }
+     }
+    },
+    {
+     "id": "fCNT",
+     "symbol": "fCNT",
+     "name": "Maximum Internal Global Clock Frequency",
+     "kind": "external",
+     "unit": "MHz",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 125
+      },
+      "-10": {
+       "min": 100
+      },
+      "-25": {
+       "min": 50
+      }
+     }
+    },
+    {
+     "id": "tACNT",
+     "symbol": "tACNT",
+     "name": "Minimum Array Clock Period",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 8
+      },
+      "-10": {
+       "max": 10
+      },
+      "-25": {
+       "max": 22
+      }
+     }
+    },
+    {
+     "id": "fACNT",
+     "symbol": "fACNT",
+     "name": "Maximum Internal Array Clock Frequency",
+     "kind": "external",
+     "unit": "MHz",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 125
+      },
+      "-10": {
+       "min": 100
+      },
+      "-25": {
+       "min": 50
+      }
+     }
+    },
+    {
+     "id": "fMAX",
+     "symbol": "fMAX",
+     "name": "Maximum Clock Frequency",
+     "kind": "external",
+     "unit": "MHz",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "min": 166.7
+      },
+      "-10": {
+       "min": 125
+      },
+      "-25": {
+       "min": 60
+      }
+     }
+    },
+    {
+     "id": "tIN",
+     "symbol": "tIN",
+     "name": "Input Pad and Buffer Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 0.5
+      },
+      "-10": {
+       "max": 0.5
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tIO",
+     "symbol": "tIO",
+     "name": "I/O Input Pad and Buffer Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 0.5
+      },
+      "-10": {
+       "max": 0.5
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tFIN",
+     "symbol": "tFIN",
+     "name": "Fast Input Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tSEXP",
+     "symbol": "tSEXP",
+     "name": "Foldback Term Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 4
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 12
+      }
+     }
+    },
+    {
+     "id": "tPEXP",
+     "symbol": "tPEXP",
+     "name": "Cascade Logic Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 0.8
+      },
+      "-10": {
+       "max": 0.8
+      },
+      "-25": {
+       "max": 1.2
+      }
+     }
+    },
+    {
+     "id": "tLAD",
+     "symbol": "tLAD",
+     "name": "Logic Array Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 3
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tLAC",
+     "symbol": "tLAC",
+     "name": "Logic Control Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 3
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tIOE",
+     "symbol": "tIOE",
+     "name": "Internal Output Enable Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 2
+      },
+      "-10": {
+       "max": 2
+      },
+      "-25": {
+       "max": 4
+      }
+     }
+    },
+    {
+     "id": "tOD1",
+     "symbol": "tOD1",
+     "name": "Output Buffer and Pad Delay",
+     "conditions": "Slow slew rate = OFF; VCCIO = 5.0V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 2
+      },
+      "-10": {
+       "max": 1.5
+      },
+      "-25": {
+       "max": 6
+      }
+     }
+    },
+    {
+     "id": "tOD2",
+     "symbol": "tOD2",
+     "name": "Output Buffer and Pad Delay",
+     "conditions": "Slow slew rate = OFF; VCCIO = 3.3V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 2.5
+      },
+      "-10": {
+       "max": 2.0
+      },
+      "-25": {
+       "max": 7
+      }
+     }
+    },
+    {
+     "id": "tOD3",
+     "symbol": "tOD3",
+     "name": "Output Buffer and Pad Delay",
+     "conditions": "Slow slew rate = ON; VCCIO = 5.0V or 3.3V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 5
+      },
+      "-10": {
+       "max": 5.5
+      },
+      "-25": {
+       "max": 10
+      }
+     }
+    },
+    {
+     "id": "tZX1",
+     "symbol": "tZX1",
+     "name": "Output Buffer Enable Delay",
+     "conditions": "Slow slew rate = OFF; VCCIO = 3.3V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 10,
+     "values": {
+      "-7": {
+       "max": 4.0
+      },
+      "-10": {
+       "max": 5.0
+      },
+      "-25": {
+       "max": 10
+      }
+     }
+    },
+    {
+     "id": "tZX2",
+     "symbol": "tZX2",
+     "name": "Output Buffer Enable Delay",
+     "conditions": "Slow slew rate = OFF; VCCIO = 3.3V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 4.5
+      },
+      "-10": {
+       "max": 5.5
+      },
+      "-25": {
+       "max": 10
+      }
+     }
+    },
+    {
+     "id": "tZX3",
+     "symbol": "tZX3",
+     "name": "Output Buffer Enable Delay",
+     "conditions": "Slow slew rate = ON; VCCIO = 3.3V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 9
+      },
+      "-10": {
+       "max": 9
+      },
+      "-25": {
+       "max": 12
+      }
+     }
+    },
+    {
+     "id": "tXZ",
+     "symbol": "tXZ",
+     "name": "Output Buffer Disable Delay",
+     "conditions": "CL = 5 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 4
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tSU_reg",
+     "symbol": "tSU",
+     "name": "Register Setup Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 6
+      }
+     }
+    },
+    {
+     "id": "tH_reg",
+     "symbol": "tH",
+     "name": "Register Hold Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "min": 2
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 6
+      }
+     }
+    },
+    {
+     "id": "tFSU_reg",
+     "symbol": "tFSU",
+     "name": "Register Setup Time of Fast Input",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 3
+      }
+     }
+    },
+    {
+     "id": "tFH_reg",
+     "symbol": "tFH",
+     "name": "Register Hold Time of Fast Input",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "min": 0.5
+      },
+      "-10": {
+       "min": 0.5
+      },
+      "-25": {
+       "min": 2.5
+      }
+     }
+    },
+    {
+     "id": "tRD",
+     "symbol": "tRD",
+     "name": "Register Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 2
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tCOMB",
+     "symbol": "tCOMB",
+     "name": "Combinatorial Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 2
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tIC",
+     "symbol": "tIC",
+     "name": "Array Clock Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 3
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tEN",
+     "symbol": "tEN",
+     "name": "Register Enable Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 3
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tGLOB",
+     "symbol": "tGLOB",
+     "name": "Global Control Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    },
+    {
+     "id": "tPRE",
+     "symbol": "tPRE",
+     "name": "Register Preset Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 2
+      },
+      "-10": {
+       "max": 3
+      },
+      "-25": {
+       "max": 6
+      }
+     }
+    },
+    {
+     "id": "tCLR",
+     "symbol": "tCLR",
+     "name": "Register Clear Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 2
+      },
+      "-10": {
+       "max": 3
+      },
+      "-25": {
+       "max": 6
+      }
+     }
+    },
+    {
+     "id": "tUIM",
+     "symbol": "tUIM",
+     "name": "Switch Matrix Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tRPA",
+     "symbol": "tRPA",
+     "name": "Reduced-Power Adder",
+     "kind": "adder",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 10
+      },
+      "-10": {
+       "max": 11
+      },
+      "-25": {
+       "max": 15
+      }
+     }
+    },
+    {
+     "id": "tIVDH",
+     "symbol": "tIVDH",
+     "name": "Valid I, I/O before PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 7
+      },
+      "-10": {
+       "min": 10
+      },
+      "-25": {
+       "min": 25
+      }
+     }
+    },
+    {
+     "id": "tGVDH",
+     "symbol": "tGVDH",
+     "name": "Valid OE before PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 7
+      },
+      "-10": {
+       "min": 10
+      },
+      "-25": {
+       "min": 25
+      }
+     }
+    },
+    {
+     "id": "tCVDH",
+     "symbol": "tCVDH",
+     "name": "Valid Clock before PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 7
+      },
+      "-10": {
+       "min": 10
+      },
+      "-25": {
+       "min": 25
+      }
+     }
+    },
+    {
+     "id": "tDHIX",
+     "symbol": "tDHIX",
+     "name": "I, I/O Don’t Care after PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 12
+      },
+      "-10": {
+       "max": 15
+      },
+      "-25": {
+       "max": 35
+      }
+     }
+    },
+    {
+     "id": "tDHGX",
+     "symbol": "tDHGX",
+     "name": "OE Don’t Care after PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 12
+      },
+      "-10": {
+       "max": 15
+      },
+      "-25": {
+       "max": 35
+      }
+     }
+    },
+    {
+     "id": "tDHCX",
+     "symbol": "tDHCX",
+     "name": "Clock Don’t Care after PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 12
+      },
+      "-10": {
+       "max": 15
+      },
+      "-25": {
+       "max": 35
+      }
+     }
+    },
+    {
+     "id": "tDLIV",
+     "symbol": "tDLIV",
+     "name": "PD Low to Valid I, I/O",
+     "kind": "power-down",
+     "unit": "µs",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    },
+    {
+     "id": "tDLGV",
+     "symbol": "tDLGV",
+     "name": "PD Low to Valid OE (Pin or Term)",
+     "kind": "power-down",
+     "unit": "µs",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    },
+    {
+     "id": "tDLCV",
+     "symbol": "tDLCV",
+     "name": "PD Low to Valid Clock (Pin or Term)",
+     "kind": "power-down",
+     "unit": "µs",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    },
+    {
+     "id": "tDLOV",
+     "symbol": "tDLOV",
+     "name": "PD Low to Valid Output",
+     "kind": "power-down",
+     "unit": "µs",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "device": "ATF1508AS",
+   "parts": [
+    "ATF1508AS",
+    "ATF1508ASL"
+   ],
+   "source": {
+    "publisher": "Microchip",
+    "title": "ATF1508AS/ATF1508ASL: ATF1508AS(L) 5V 128-Macrocell CPLD Data Sheet",
+    "revision": "DS20006682A",
+    "date": "2022-05",
+    "obtained": "supplied by the project owner on 2026-12-23, identified by its own footer",
+    "replaces": "0784P-PLD-7/05",
+    "replaces_printed": "DS20006682 replaces Atmel document 0784"
+   },
+   "conditions": {
+    "operating": {
+     "temperature": {
+      "commercial": [
+       0,
+       70
+      ],
+      "industrial": [
+       -40,
+       85
+      ],
+      "unit": "°C"
+     },
+     "supply": [
+      {
+       "name": "VCCINT: Supply voltage for internal logic",
+       "commercial": "4.75V to 5.25V",
+       "industrial": "4.5V to 5.5V"
+      },
+      {
+       "name": "VCCIO: Supply voltage for I/O (5.0V output)",
+       "commercial": "4.75V to 5.25V",
+       "industrial": "4.5V to 5.5V"
+      },
+      {
+       "name": "VCCIO: Supply voltage for I/O (3.3V output)",
+       "commercial": "3.0V to 3.6V",
+       "industrial": "3.0V to 3.6V"
+      }
+     ],
+     "table": "Table 1-1: DC and AC Operating Conditions",
+     "page": 10
+    },
+    "output_load": {
+     "supply": "5.0V",
+     "R1": "464Ω",
+     "R2": "250Ω",
+     "CL": "35 pF",
+     "figure": "Figure 1-2: Output AC Test Loads",
+     "page": 14
+    },
+    "input": {
+     "driving_levels": [
+      "0.0V",
+      "3.0V"
+     ],
+     "measurement_level": "1.5V",
+     "rise_fall": "1.5ns typical",
+     "figure": "Figure 1-1: Input Test Waveforms and Measurement Levels",
+     "page": 13
+    }
+   },
+   "grades": [
+    "-7",
+    "-10",
+    "-25"
+   ],
+   "ordering": {
+    "codes": [
+     {
+      "part": "ATF1508AS",
+      "grade": "-7",
+      "range": "commercial"
+     },
+     {
+      "part": "ATF1508AS",
+      "grade": "-10",
+      "range": "industrial"
+     },
+     {
+      "part": "ATF1508ASL",
+      "grade": "-25",
+      "range": "industrial"
+     }
+    ],
+    "table": "Ordering Information: ATF1508AS(L) Green Package Options (Pb/Halide-Free/RoHS Compliant)",
+    "page": 40
+   },
+   "model": {
+    "figure": "Timing Model",
+    "page": 11
+   },
+   "notes": {
+    "AC Characteristics": [
+     "The tRPA parameter must be added to the tLAD, tLAC, tIC, tACL or tACH, tEN and tSEXP parameters for macrocells running in the reduced-power mode."
+    ],
+    "Power-down AC Characteristics": [
+     "For slow slew outputs, add tSSO.",
+     "Pin or product term."
+    ]
+   },
+   "figures": {
+    "normalized_delay": [
+     {
+      "figure": "Figure 3-12",
+      "title": "Normalized tPD vs. Temperature (VCC = 5.0V)",
+      "page": 23,
+      "plots": "tPD",
+      "against": "temperature",
+      "unit": "°C",
+      "fixed": "VCC = 5.0V",
+      "points": [
+       {
+        "at": -40,
+        "value": 0.878
+       },
+       {
+        "at": 0,
+        "value": 0.912
+       },
+       {
+        "at": 25,
+        "value": 1.0
+       },
+       {
+        "at": 75,
+        "value": 1.105
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 3-13",
+      "title": "Normalized tPD vs. Supply Voltage (TA = +25°C)",
+      "page": 24,
+      "plots": "tPD",
+      "against": "supply",
+      "unit": "V",
+      "fixed": "TA = 25°C",
+      "points": [
+       {
+        "at": 4.5,
+        "value": 1.145
+       },
+       {
+        "at": 4.75,
+        "value": 1.053
+       },
+       {
+        "at": 5.0,
+        "value": 1.0
+       },
+       {
+        "at": 5.25,
+        "value": 0.96
+       },
+       {
+        "at": 5.5,
+        "value": 0.94
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 3-14",
+      "title": "Normalized tCO vs. Temperature (VCC = 5.0V)",
+      "page": 24,
+      "plots": "tCO",
+      "against": "temperature",
+      "unit": "°C",
+      "fixed": "VCC = 5.0V",
+      "points": [
+       {
+        "at": -40,
+        "value": 0.899
+       },
+       {
+        "at": 0,
+        "value": 0.941
+       },
+       {
+        "at": 25,
+        "value": 1.0
+       },
+       {
+        "at": 75,
+        "value": 1.089
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 3-15",
+      "title": "Normalized tCO vs. Supply Voltage (TA = +25°C)",
+      "page": 24,
+      "plots": "tCO",
+      "against": "supply",
+      "unit": "V",
+      "fixed": "TA = 25°C",
+      "points": [
+       {
+        "at": 4.5,
+        "value": 1.116
+       },
+       {
+        "at": 4.75,
+        "value": 1.053
+       },
+       {
+        "at": 5.0,
+        "value": 1.0
+       },
+       {
+        "at": 5.25,
+        "value": 0.961
+       },
+       {
+        "at": 5.5,
+        "value": 0.933
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 3-16",
+      "title": "Normalized tSU vs. Temperature (VCC = 5.0V)",
+      "page": 24,
+      "plots": "tSU",
+      "against": "temperature",
+      "unit": "°C",
+      "fixed": "VCC = 5.0V",
+      "points": [
+       {
+        "at": -40,
+        "value": 0.886
+       },
+       {
+        "at": 0,
+        "value": 0.923
+       },
+       {
+        "at": 25,
+        "value": 1.0
+       },
+       {
+        "at": 75,
+        "value": 1.086
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     },
+     {
+      "figure": "Figure 3-17",
+      "title": "Normalized tSU vs. Supply Voltage (TA = +25°C)",
+      "page": 24,
+      "plots": "tSU",
+      "against": "supply",
+      "unit": "V",
+      "fixed": "TA = 25°C",
+      "points": [
+       {
+        "at": 4.5,
+        "value": 1.1
+       },
+       {
+        "at": 4.75,
+        "value": 1.043
+       },
+       {
+        "at": 5.0,
+        "value": 1.0
+       },
+       {
+        "at": 5.25,
+        "value": 0.96
+       },
+       {
+        "at": 5.5,
+        "value": 0.929
+       }
+      ],
+      "read": "The joints of the curve's outline in the page's vector drawing: the curve is a smooth line through one point for each tick of the horizontal axis.",
+      "uncertainty": 0.005
+     }
+    ],
+    "other": {
+     "pages": [
+      22,
+      23
+     ],
+     "figures": "Figures 3-1 to 3-11",
+     "plot": "supply current against supply voltage and against frequency; output source and sink current; input current and input clamp current"
+    }
+   },
+   "parameters": [
+    {
+     "id": "tPD1",
+     "symbol": "tPD1",
+     "name": "Input or Feedback to Non-Registered Output",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 7.5
+      },
+      "-10": {
+       "max": 10
+      },
+      "-25": {
+       "max": 25
+      }
+     }
+    },
+    {
+     "id": "tPD2",
+     "symbol": "tPD2",
+     "name": "I/O Input or Feedback to Non-Registered Feedback",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 11,
+     "values": {
+      "-7": {
+       "max": 7
+      },
+      "-10": {
+       "max": 9
+      },
+      "-25": {
+       "max": 20
+      }
+     }
+    },
+    {
+     "id": "tSU",
+     "symbol": "tSU",
+     "name": "Global Clock Setup Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 11,
+     "values": {
+      "-7": {
+       "min": 6
+      },
+      "-10": {
+       "min": 7
+      },
+      "-25": {
+       "min": 20
+      }
+     }
+    },
+    {
+     "id": "tH",
+     "symbol": "tH",
+     "name": "Global Clock Hold Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 11,
+     "values": {
+      "-7": {
+       "min": 0
+      },
+      "-10": {
+       "min": 0
+      },
+      "-25": {
+       "min": 0
+      }
+     }
+    },
+    {
+     "id": "tFSU",
+     "symbol": "tFSU",
+     "name": "Global Clock Setup Time of Fast Input",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics",
+     "page": 11,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 3
+      }
+     }
+    },
+    {
+     "id": "tFH",
+     "symbol": "tFH",
+     "name": "Global Clock Hold Time of Fast Input",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 0.5
+      },
+      "-10": {
+       "min": 0.5
+      },
+      "-25": {
+       "min": 2
+      }
+     }
+    },
+    {
+     "id": "tCOP",
+     "symbol": "tCOP",
+     "name": "Global Clock to Output Delay",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 4.5
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 13
+      }
+     }
+    },
+    {
+     "id": "tCH",
+     "symbol": "tCH",
+     "name": "Global Clock High Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 4
+      },
+      "-25": {
+       "min": 7
+      }
+     }
+    },
+    {
+     "id": "tCL",
+     "symbol": "tCL",
+     "name": "Global Clock Low Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 4
+      },
+      "-25": {
+       "min": 7
+      }
+     }
+    },
+    {
+     "id": "tASU",
+     "symbol": "tASU",
+     "name": "Array Clock Setup Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 5
+      }
+     }
+    },
+    {
+     "id": "tAH",
+     "symbol": "tAH",
+     "name": "Array Clock Hold Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 2
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 6
+      }
+     }
+    },
+    {
+     "id": "tACOP",
+     "symbol": "tACOP",
+     "name": "Array Clock Output Delay",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 7.5
+      },
+      "-10": {
+       "max": 10
+      },
+      "-25": {
+       "max": 25
+      }
+     }
+    },
+    {
+     "id": "tACH",
+     "symbol": "tACH",
+     "name": "Array Clock High Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 4
+      },
+      "-25": {
+       "min": 10
+      }
+     }
+    },
+    {
+     "id": "tACL",
+     "symbol": "tACL",
+     "name": "Array Clock Low Time",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 4
+      },
+      "-25": {
+       "min": 10
+      }
+     }
+    },
+    {
+     "id": "tCNT",
+     "symbol": "tCNT",
+     "name": "Minimum Clock Global Period",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 8
+      },
+      "-10": {
+       "max": 10
+      },
+      "-25": {
+       "max": 22
+      }
+     }
+    },
+    {
+     "id": "fCNT",
+     "symbol": "fCNT",
+     "name": "Maximum Internal Global Clock Frequency",
+     "kind": "external",
+     "unit": "MHz",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 125
+      },
+      "-10": {
+       "min": 100
+      },
+      "-25": {
+       "min": 50
+      }
+     }
+    },
+    {
+     "id": "tACNT",
+     "symbol": "tACNT",
+     "name": "Minimum Array Clock Period",
+     "kind": "external",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 8
+      },
+      "-10": {
+       "max": 10
+      },
+      "-25": {
+       "max": 22
+      }
+     }
+    },
+    {
+     "id": "fACNT",
+     "symbol": "fACNT",
+     "name": "Maximum Internal Array Clock Frequency",
+     "kind": "external",
+     "unit": "MHz",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 125
+      },
+      "-10": {
+       "min": 100
+      },
+      "-25": {
+       "min": 50
+      }
+     }
+    },
+    {
+     "id": "fMAX",
+     "symbol": "fMAX",
+     "name": "Maximum Clock Frequency",
+     "kind": "external",
+     "unit": "MHz",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "min": 166.7
+      },
+      "-10": {
+       "min": 125
+      },
+      "-25": {
+       "min": 60
+      }
+     }
+    },
+    {
+     "id": "tIN",
+     "symbol": "tIN",
+     "name": "Input Pad and Buffer Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 0.5
+      },
+      "-10": {
+       "max": 0.5
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tIO",
+     "symbol": "tIO",
+     "name": "I/O Input Pad and Buffer Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 0.5
+      },
+      "-10": {
+       "max": 0.5
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tFIN",
+     "symbol": "tFIN",
+     "name": "Fast Input Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tSEXP",
+     "symbol": "tSEXP",
+     "name": "Foldback Term Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 4
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 12
+      }
+     }
+    },
+    {
+     "id": "tPEXP",
+     "symbol": "tPEXP",
+     "name": "Cascade Logic Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 0.8
+      },
+      "-10": {
+       "max": 0.8
+      },
+      "-25": {
+       "max": 1.2
+      }
+     }
+    },
+    {
+     "id": "tLAD",
+     "symbol": "tLAD",
+     "name": "Logic Array Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 3
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tLAC",
+     "symbol": "tLAC",
+     "name": "Logic Control Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 3
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tIOE",
+     "symbol": "tIOE",
+     "name": "Internal Output Enable Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 2
+      },
+      "-10": {
+       "max": 2
+      },
+      "-25": {
+       "max": 4
+      }
+     }
+    },
+    {
+     "id": "tOD1",
+     "symbol": "tOD1",
+     "name": "Output Buffer and Pad Delay",
+     "conditions": "Slow slew rate = OFF; VCCIO = 5.0V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 2
+      },
+      "-10": {
+       "max": 2.5
+      },
+      "-25": {
+       "max": 6
+      }
+     }
+    },
+    {
+     "id": "tOD2",
+     "symbol": "tOD2",
+     "name": "Output Buffer and Pad Delay",
+     "conditions": "Slow slew rate = OFF; VCCIO = 3.3V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 2.5
+      },
+      "-10": {
+       "max": 3.0
+      },
+      "-25": {
+       "max": 7
+      }
+     }
+    },
+    {
+     "id": "tOD3",
+     "symbol": "tOD3",
+     "name": "Output Buffer and Pad Delay",
+     "conditions": "Slow slew rate = ON; VCCIO = 5.0V or 3.3V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 5
+      },
+      "-10": {
+       "max": 5.5
+      },
+      "-25": {
+       "max": 12
+      }
+     }
+    },
+    {
+     "id": "tZX1",
+     "symbol": "tZX1",
+     "name": "Output Buffer Enable Delay",
+     "conditions": "Slow slew rate = OFF; VCCIO = 3.3V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 12,
+     "values": {
+      "-7": {
+       "max": 4.0
+      },
+      "-10": {
+       "max": 5.0
+      },
+      "-25": {
+       "max": 10
+      }
+     }
+    },
+    {
+     "id": "tZX2",
+     "symbol": "tZX2",
+     "name": "Output Buffer Enable Delay",
+     "conditions": "Slow slew rate = OFF; VCCIO = 3.3V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "max": 4.5
+      },
+      "-10": {
+       "max": 5.5
+      },
+      "-25": {
+       "max": 10
+      }
+     }
+    },
+    {
+     "id": "tZX3",
+     "symbol": "tZX3",
+     "name": "Output Buffer Enable Delay",
+     "conditions": "Slow slew rate = ON; VCCIO = 3.3V; CL = 35 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "max": 9
+      },
+      "-10": {
+       "max": 9
+      },
+      "-25": {
+       "max": 12
+      }
+     }
+    },
+    {
+     "id": "tXZ",
+     "symbol": "tXZ",
+     "name": "Output Buffer Disable Delay",
+     "conditions": "CL = 5 pF",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "max": 4
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tSU_reg",
+     "symbol": "tSU",
+     "name": "Register Setup Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 6
+      }
+     }
+    },
+    {
+     "id": "tH_reg",
+     "symbol": "tH",
+     "name": "Register Hold Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "min": 2
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 6
+      }
+     }
+    },
+    {
+     "id": "tFSU_reg",
+     "symbol": "tFSU",
+     "name": "Register Setup Time of Fast Input",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "min": 3
+      },
+      "-10": {
+       "min": 3
+      },
+      "-25": {
+       "min": 3
+      }
+     }
+    },
+    {
+     "id": "tFH_reg",
+     "symbol": "tFH",
+     "name": "Register Hold Time of Fast Input",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "min": 0.5
+      },
+      "-10": {
+       "min": 0.5
+      },
+      "-25": {
+       "min": 2.5
+      }
+     }
+    },
+    {
+     "id": "tRD",
+     "symbol": "tRD",
+     "name": "Register Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 2
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tCOMB",
+     "symbol": "tCOMB",
+     "name": "Combinatorial Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 2
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tIC",
+     "symbol": "tIC",
+     "name": "Array Clock Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "max": 3
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tEN",
+     "symbol": "tEN",
+     "name": "Register Enable Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "max": 3
+      },
+      "-10": {
+       "max": 5
+      },
+      "-25": {
+       "max": 8
+      }
+     }
+    },
+    {
+     "id": "tGLOB",
+     "symbol": "tGLOB",
+     "name": "Global Control Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    },
+    {
+     "id": "tPRE",
+     "symbol": "tPRE",
+     "name": "Register Preset Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "max": 2
+      },
+      "-10": {
+       "max": 3
+      },
+      "-25": {
+       "max": 6
+      }
+     }
+    },
+    {
+     "id": "tCLR",
+     "symbol": "tCLR",
+     "name": "Register Clear Time",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "max": 2
+      },
+      "-10": {
+       "max": 3
+      },
+      "-25": {
+       "max": 6
+      }
+     }
+    },
+    {
+     "id": "tUIM",
+     "symbol": "tUIM",
+     "name": "Switch Matrix Delay",
+     "kind": "internal",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 2
+      }
+     }
+    },
+    {
+     "id": "tRPA",
+     "symbol": "tRPA",
+     "name": "Reduced-Power Adder",
+     "kind": "adder",
+     "unit": "ns",
+     "table": "Table 1-4: AC Characteristics (Continued)",
+     "page": 13,
+     "values": {
+      "-7": {
+       "max": 10
+      },
+      "-10": {
+       "max": 11
+      },
+      "-25": {
+       "max": 15
+      }
+     }
+    },
+    {
+     "id": "tIVDH",
+     "symbol": "tIVDH",
+     "name": "Valid I, I/O before PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 15,
+     "values": {
+      "-7": {
+       "min": 7
+      },
+      "-10": {
+       "min": 10
+      },
+      "-25": {
+       "min": 25
+      }
+     }
+    },
+    {
+     "id": "tGVDH",
+     "symbol": "tGVDH",
+     "name": "Valid OE before PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 15,
+     "values": {
+      "-7": {
+       "min": 7
+      },
+      "-10": {
+       "min": 10
+      },
+      "-25": {
+       "min": 25
+      }
+     }
+    },
+    {
+     "id": "tCVDH",
+     "symbol": "tCVDH",
+     "name": "Valid Clock before PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 15,
+     "values": {
+      "-7": {
+       "min": 7
+      },
+      "-10": {
+       "min": 10
+      },
+      "-25": {
+       "min": 25
+      }
+     }
+    },
+    {
+     "id": "tDHIX",
+     "symbol": "tDHIX",
+     "name": "I, I/O Don’t Care after PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 15,
+     "values": {
+      "-7": {
+       "max": 12
+      },
+      "-10": {
+       "max": 15
+      },
+      "-25": {
+       "max": 35
+      }
+     }
+    },
+    {
+     "id": "tDHGX",
+     "symbol": "tDHGX",
+     "name": "OE Don’t Care after PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 15,
+     "values": {
+      "-7": {
+       "max": 12
+      },
+      "-10": {
+       "max": 15
+      },
+      "-25": {
+       "max": 35
+      }
+     }
+    },
+    {
+     "id": "tDHCX",
+     "symbol": "tDHCX",
+     "name": "Clock Don’t Care after PD High",
+     "kind": "power-down",
+     "unit": "ns",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 15,
+     "values": {
+      "-7": {
+       "max": 12
+      },
+      "-10": {
+       "max": 15
+      },
+      "-25": {
+       "max": 35
+      }
+     }
+    },
+    {
+     "id": "tDLIV",
+     "symbol": "tDLIV",
+     "name": "PD Low to Valid I, I/O",
+     "kind": "power-down",
+     "unit": "µs",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 15,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    },
+    {
+     "id": "tDLGV",
+     "symbol": "tDLGV",
+     "name": "PD Low to Valid OE (Pin or Term)",
+     "kind": "power-down",
+     "unit": "µs",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 15,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    },
+    {
+     "id": "tDLCV",
+     "symbol": "tDLCV",
+     "name": "PD Low to Valid Clock (Pin or Term)",
+     "kind": "power-down",
+     "unit": "µs",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 15,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    },
+    {
+     "id": "tDLOV",
+     "symbol": "tDLOV",
+     "name": "PD Low to Valid Output",
+     "kind": "power-down",
+     "unit": "µs",
+     "table": "Table 1-5: Power-Down AC Characteristics",
+     "page": 15,
+     "values": {
+      "-7": {
+       "max": 1
+      },
+      "-10": {
+       "max": 1
+      },
+      "-25": {
+       "max": 1
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "id": "AN6606",
+   "publisher": "Microchip",
+   "title": "ATF15XX CPLD Timing Calculation",
+   "number": "AN6606",
+   "revision": "DS00006606A",
+   "date": "2026-10",
+   "pages": 14,
+   "obtained": "supplied by the project owner on 2026-12-23, identified by its own footer",
+   "covers": [
+    "ATF1502AS",
+    "ATF1502ASL",
+    "ATF1502ASV",
+    "ATF1504AS",
+    "ATF1504ASL",
+    "ATF1504ASV",
+    "ATF1504ASVL",
+    "ATF1508AS",
+    "ATF1508ASL",
+    "ATF1508ASV",
+    "ATF1508ASVL"
+   ],
+   "has": "Definitions of the internal parameters (Table 1-1, pages 3 and 4) and of the external ones (Table 2-1, page 5); the timing model's figure (Figure 3-1, page 6); equations for tPD1, tSU, tCNT, tASU and tCO1 (Figures 4-1 to 4-5, pages 7 and 8) and, in two worked examples, for tPD1, tCOP, tSU, tH and tGCLR (pages 9 to 11). No numbers: it refers to the datasheets for them."
   }
  ],
  "model": {
-  "about": "The datasheets give the timing model as a block diagram without equations. `blocks` is that diagram: each block, the parameters printed in it, and where its arrows come from and go. `paths` are sums along those arrows that were written for this file: an interpretation, printed in no datasheet. `checks` compares each path that stands for an external parameter with the number the datasheet prints for it.",
+  "about": "The datasheets give the timing model as a block diagram without equations; the application note of `notes` has the same diagram, a definition of every parameter, and equations for some of the external parameters. `blocks` is the diagram: each block, the parameters printed in it, and where its arrows come from and go. `definitions` is what the note says each parameter is. `rules` are the note's rules for applying the parameters. `paths` are sums of parameters: one with a `source` is an equation of the note; one with an `interpretation` was written for this file and is printed nowhere (one with both says which part is which). `checks` compares each path that stands for an external parameter with the number each datasheet prints for it.",
+  "figure": {
+   "note": "AN6606",
+   "figure": "Figure 3-1. ATF15XX Timing Model",
+   "page": 6
+  },
   "blocks": [
    {
     "name": "Input Delay",
@@ -7527,6 +12109,515 @@
     ]
    }
   ],
+  "definitions": [
+   {
+    "id": "tIN",
+    "says": "From an input pin to the switch matrix or to the global control array.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tIO",
+    "says": "From an I/O pin that is used as an input to the switch matrix.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tFIN",
+    "says": "From an I/O pin to the macrocell's register, where the fast input register is used.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tSEXP",
+    "says": "Through the AND-NOT of the foldback product-term array, back into the logic array.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tPEXP",
+    "says": "What cascaded product terms add: once for every group of up to five cascaded terms added to one function.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tLAD",
+    "says": "Through a macrocell's AND-OR-XOR structure.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tLAC",
+    "says": "The AND array's delay for register control functions: preset, clear, output enable.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tIOE",
+    "says": "From an internally generated signal on the switch matrix to the enable of the tri-state buffer.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tOD1",
+    "says": "Output buffer and pad, slow slew rate off, VCCIO = VCCINT.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tOD2",
+    "says": "Output buffer and pad, slow slew rate off, VCCIO at the low voltage.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tOD3",
+    "says": "Output buffer and pad, slow slew rate on.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tZX1",
+    "says": "From the tri-state buffer's enable to the signal at the pin, slow slew rate off, VCCIO = VCCINT.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tZX2",
+    "says": "The same, slow slew rate off, VCCIO at the low voltage.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tZX3",
+    "says": "The same, slow slew rate on.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tXZ",
+    "says": "From the output buffer's enable being taken away to the pin at high impedance.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tSU_reg",
+    "says": "How long data and enable have to be stable before the rising edge of the register's clock.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "tH_reg",
+    "says": "How long data and enable have to be stable after the rising edge of the register's clock.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "tFSU_reg",
+    "says": "The same setup time where the fast input register is used.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "tFH_reg",
+    "says": "The same hold time where the fast input register is used.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "tRD",
+    "says": "From the rising edge of the register's clock to the data at the register's output.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "tCOMB",
+    "says": "From where a combinatorial signal bypasses the register to the macrocell's output.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "tIC",
+    "says": "Through a macrocell's clock product term to the register's clock input.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "tEN",
+    "says": "The AND array's delay from the switch matrix to the register's enable input.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "tGLOB",
+    "says": "From a dedicated input pin to any global control function in a macrocell or an I/O control block.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "tPRE",
+    "says": "From the asynchronous preset to the register's output high.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "tCLR",
+    "says": "From the asynchronous clear to the register's output low.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "tUIM",
+    "says": "Through the switch matrix (the Universal Interconnect Matrix).",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "tRPA",
+    "says": "What a macrocell in reduced-power mode adds: to tLAD, to the register control delays (tLAC, tIC, tACL, tACH and tEN) and to tSEXP.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "tPD1",
+    "says": "A dedicated input pin, through a macrocell's combinatorial logic, to an output pin.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 2-1. External Timing Parameters",
+     "page": 5
+    }
+   },
+   {
+    "id": "tPD2",
+    "says": "An I/O pin used as an input, through a macrocell's combinatorial logic, to where it is feedback to another macrocell.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 2-1. External Timing Parameters",
+     "page": 5
+    }
+   },
+   {
+    "id": "tSU",
+    "says": "How long input data has to be stable before the global clock at the clock pin.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 2-1. External Timing Parameters",
+     "page": 5
+    }
+   },
+   {
+    "id": "tH",
+    "says": "How long input data has to be stable after the global clock at the clock pin.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 2-1. External Timing Parameters",
+     "page": 5
+    }
+   },
+   {
+    "id": "tFSU",
+    "says": "The same setup time on the fast input path.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 2-1. External Timing Parameters",
+     "page": 5
+    }
+   },
+   {
+    "id": "tFH",
+    "says": "The same hold time on the fast input path.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 2-1. External Timing Parameters",
+     "page": 5
+    }
+   },
+   {
+    "id": "tCOP",
+    "says": "From the global clock at the clock pin to a valid output.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 2-1. External Timing Parameters",
+     "page": 5
+    }
+   },
+   {
+    "id": "tASU",
+    "says": "How long data has to be stable at an input pin before an array clock.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 2-1. External Timing Parameters",
+     "page": 5
+    }
+   },
+   {
+    "id": "tAH",
+    "says": "How long data has to be stable at an input pin after an array clock.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 2-1. External Timing Parameters",
+     "page": 5
+    }
+   },
+   {
+    "id": "tACOP",
+    "says": "From an array clock at an input pin to a valid output.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 2-1. External Timing Parameters",
+     "page": 5
+    }
+   },
+   {
+    "id": "tCNT",
+    "says": "The shortest clock period of a counter on a global clock.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 2-1. External Timing Parameters",
+     "page": 5
+    }
+   },
+   {
+    "id": "tACNT",
+    "says": "The shortest clock period of a counter on an array clock.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 2-1. External Timing Parameters",
+     "page": 5
+    }
+   }
+  ],
+  "rules": [
+   {
+    "id": "output_delay",
+    "what": "Which output buffer delay a path through an output pin takes.",
+    "choose": {
+     "tOD1": "slow slew rate off, VCCIO = VCCINT",
+     "tOD2": "slow slew rate off, VCCIO at the low voltage",
+     "tOD3": "slow slew rate on"
+    },
+    "options": {
+     "slew_rate": {
+      "fast": [
+       "tOD1",
+       "tOD2"
+      ],
+      "slow": [
+       "tOD3"
+      ]
+     }
+    },
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "output_enable_delay",
+    "what": "Which output enable delay a path that enables an output pin takes.",
+    "choose": {
+     "tZX1": "slow slew rate off, VCCIO = VCCINT",
+     "tZX2": "slow slew rate off, VCCIO at the low voltage",
+     "tZX3": "slow slew rate on"
+    },
+    "options": {
+     "slew_rate": {
+      "fast": [
+       "tZX1",
+       "tZX2"
+      ],
+      "slow": [
+       "tZX3"
+      ]
+     }
+    },
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "cascade",
+    "what": "A function that takes product terms through the cascade pays tPEXP once for every group of up to five cascaded terms.",
+    "adds": "tPEXP",
+    "per": "group of up to five cascaded product terms added to one function",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3,
+     "quote": "For every group of up to five cascaded logic terms added to a single function, one additional tPEXP delay is added to the timing path."
+    }
+   },
+   {
+    "id": "reduced_power",
+    "what": "A macrocell in reduced-power mode pays tRPA on its logic array delay, on its register control delays and on its foldback term delay.",
+    "adds": "tRPA",
+    "added_to": [
+     "tLAD",
+     "tLAC",
+     "tIC",
+     "tACL",
+     "tACH",
+     "tEN",
+     "tSEXP"
+    ],
+    "options": {
+     "low_power": {
+      "on": [
+       "tRPA"
+      ]
+     }
+    },
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4,
+     "quote": "tRPA must be added to the logic array delay (tLAD), register control delays (tLAC, tIC, tACL, tACH and tEN), and foldback term delay (tSEXP) timing paths."
+    }
+   },
+   {
+    "id": "logic_array",
+    "what": "tLAD is the whole of a macrocell's AND-OR-XOR structure: a product term that goes to the XOR instead of the OR has no parameter of its own.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
+   },
+   {
+    "id": "register_enable",
+    "what": "A clock enable made by a product term arrives after tEN from the switch matrix, and has to meet the register's setup and hold times as the data does.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "array_clock",
+    "what": "A clock made by a product term arrives after tIC.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "global_control",
+    "what": "tGLOB is from a dedicated input pin to any global control (clock, clear, output enable) of a macrocell or an I/O control block. A global network that is driven by something else has no parameter in the note.",
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 4
+    }
+   },
+   {
+    "id": "registers",
+    "what": "The register delays are those of the macrocell's register as a flip-flop or as a latch: the note has no parameter for a latch alone.",
+    "source": {
+     "note": "AN6606",
+     "section": "4. Timing Calculation",
+     "page": 7,
+     "quote": "Timing characteristics associated with macrocell registers (flip-flops or latches), including setup time, hold time, and clock-to-output delay."
+    }
+   },
+   {
+    "id": "external_numbers",
+    "what": "The external numbers of a datasheet are characterised and tested at the pins; the internal ones cannot be measured at the pins. A sum of internal numbers that is not the printed external number is therefore no contradiction of two measurements.",
+    "source": {
+     "note": "AN6606",
+     "section": "2. External Timing Parameters",
+     "page": 5,
+     "quote": "The data sheet values for external timing parameters represent worst-case conditions determined through timing characterization and verified by testing."
+    }
+   }
+  ],
   "paths": [
    {
     "id": "tPD1",
@@ -7538,6 +12629,15 @@
      "tCOMB",
      "tOD1"
     ],
+    "select": {
+     "tOD1": "output_delay"
+    },
+    "source": {
+     "note": "AN6606",
+     "figure": "Figure 4-1. Combinatorial Delay",
+     "page": 7,
+     "equation": "tPD1 = tIN + tUIM + tLAD + tCOMB + (tOD1 or tOD2 or tOD3)"
+    },
     "compare": {
      "parameter": "tPD1",
      "bound": "max"
@@ -7552,6 +12652,7 @@
      "tLAD",
      "tCOMB"
     ],
+    "interpretation": "This file's reading. The note defines tPD2 (to where the signal is feedback to another macrocell) and gives no equation for it.",
     "compare": {
      "parameter": "tPD2",
      "bound": "max"
@@ -7570,6 +12671,12 @@
      "tIN",
      "tGLOB"
     ],
+    "source": {
+     "note": "AN6606",
+     "figure": "Figure 4-2. Setup Time",
+     "page": 7,
+     "equation": "tSU = (tIN + tUIM + tLAD) - (tIN + tGLOB) + tSU"
+    },
     "compare": {
      "parameter": "tSU",
      "bound": "min"
@@ -7589,6 +12696,13 @@
      "tLAD"
     ],
     "floor": 0,
+    "source": {
+     "note": "AN6606",
+     "section": "5. Examples, Example 2",
+     "page": 11,
+     "equation": "tH = (tIN + tGLOB) - (tIN + tUIM + tLAD) + tH"
+    },
+    "interpretation": "The equation is the note's. That the result is not below 0 is this file's: the equation gives a negative number at every grade of every document, where every table prints 0.",
     "compare": {
      "parameter": "tH",
      "bound": "min"
@@ -7606,6 +12720,7 @@
      "tIN",
      "tGLOB"
     ],
+    "interpretation": "This file's reading of the model's figure; the application note gives no equation for it.",
     "compare": {
      "parameter": "tFSU",
      "bound": "min"
@@ -7623,6 +12738,7 @@
      "tIO",
      "tFIN"
     ],
+    "interpretation": "This file's reading of the model's figure; the application note gives no equation for it.",
     "compare": {
      "parameter": "tFH",
      "bound": "min"
@@ -7637,6 +12753,15 @@
      "tRD",
      "tOD1"
     ],
+    "select": {
+     "tOD1": "output_delay"
+    },
+    "source": {
+     "note": "AN6606",
+     "figure": "Figure 4-5. Clock-to-Output Delay",
+     "page": 8,
+     "equation": "tCO1 = tIN + tGLOB + tRD + (tOD1 or tOD2 or tOD3)"
+    },
     "compare": {
      "parameter": "tCOP",
      "bound": "max"
@@ -7656,6 +12781,12 @@
      "tUIM",
      "tIC"
     ],
+    "source": {
+     "note": "AN6606",
+     "figure": "Figure 4-4. Asynchronous Setup Time",
+     "page": 8,
+     "equation": "tASU = (tIN + tUIM + tLAD) - (tIN + tUIM + tIC) + tSU"
+    },
     "compare": {
      "parameter": "tASU",
      "bound": "min"
@@ -7675,6 +12806,7 @@
      "tUIM",
      "tLAD"
     ],
+    "interpretation": "This file's reading of the model's figure; the application note gives no equation for it.",
     "compare": {
      "parameter": "tAH",
      "bound": "min"
@@ -7690,6 +12822,10 @@
      "tRD",
      "tOD1"
     ],
+    "select": {
+     "tOD1": "output_delay"
+    },
+    "interpretation": "This file's reading of the model's figure; the application note gives no equation for it.",
     "compare": {
      "parameter": "tACOP",
      "bound": "max"
@@ -7704,6 +12840,12 @@
      "tLAD",
      "tSU_reg"
     ],
+    "source": {
+     "note": "AN6606",
+     "figure": "Figure 4-3. Counter Frequency",
+     "page": 7,
+     "equation": "tCNT = tRD + tUIM + tLAD + tSU"
+    },
     "compare": {
      "parameter": "tCNT",
      "bound": "max"
@@ -7719,6 +12861,13 @@
      "tSU_reg"
     ],
     "reciprocal": true,
+    "source": {
+     "note": "AN6606",
+     "figure": "Figure 4-3. Counter Frequency",
+     "page": 7,
+     "equation": "tCNT = tRD + tUIM + tLAD + tSU"
+    },
+    "interpretation": "The period is the note's tCNT; that fCNT is 1000 divided by it is this file's.",
     "compare": {
      "parameter": "fCNT",
      "bound": "min"
@@ -7733,6 +12882,7 @@
      "tLAD",
      "tSU_reg"
     ],
+    "interpretation": "This file's reading of the model's figure; the application note gives no equation for it.",
     "compare": {
      "parameter": "tACNT",
      "bound": "max"
@@ -7748,6 +12898,7 @@
      "tSU_reg"
     ],
     "reciprocal": true,
+    "interpretation": "This file's reading of the model's figure; the application note gives no equation for it.",
     "compare": {
      "parameter": "fACNT",
      "bound": "min"
@@ -7761,6 +12912,7 @@
      "tCL"
     ],
     "reciprocal": true,
+    "interpretation": "This file's reading of the model's figure; the application note gives no equation for it.",
     "compare": {
      "parameter": "fMAX",
      "bound": "min"
@@ -7771,14 +12923,20 @@
     "what": "what each foldback term on the way to the logic array adds to a path",
     "add": [
      "tSEXP"
-    ]
+    ],
+    "interpretation": "This file's reading of the note's definition of tSEXP (through the foldback array, back into the logic array); the note gives no equation with it."
    },
    {
     "id": "cascade",
-    "what": "what each macrocell that hands its sum on adds to a path",
+    "what": "what a group of up to five cascaded product terms adds to a path",
     "add": [
      "tPEXP"
-    ]
+    ],
+    "source": {
+     "note": "AN6606",
+     "table": "Table 1-1. Internal Timing Parameters",
+     "page": 3
+    }
    },
    {
     "id": "enable_by_term",
@@ -7788,7 +12946,11 @@
      "tUIM",
      "tIOE",
      "tZX1"
-    ]
+    ],
+    "select": {
+     "tZX1": "output_enable_delay"
+    },
+    "interpretation": "This file's reading of the model's figure; the application note gives no equation for it."
    },
    {
     "id": "disable_by_term",
@@ -7798,7 +12960,8 @@
      "tUIM",
      "tIOE",
      "tXZ"
-    ]
+    ],
+    "interpretation": "This file's reading of the model's figure; the application note gives no equation for it."
    },
    {
     "id": "enable_global",
@@ -7807,7 +12970,11 @@
      "tIN",
      "tGLOB",
      "tZX1"
-    ]
+    ],
+    "select": {
+     "tZX1": "output_enable_delay"
+    },
+    "interpretation": "This file's reading of the model's figure; the application note gives no equation for it."
    },
    {
     "id": "disable_global",
@@ -7816,7 +12983,8 @@
      "tIN",
      "tGLOB",
      "tXZ"
-    ]
+    ],
+    "interpretation": "This file's reading of the model's figure; the application note gives no equation for it."
    },
    {
     "id": "clear_by_term",
@@ -7827,7 +12995,11 @@
      "tLAC",
      "tCLR",
      "tOD1"
-    ]
+    ],
+    "select": {
+     "tOD1": "output_delay"
+    },
+    "interpretation": "This file's reading of the model's figure; the application note gives no equation for it."
    },
    {
     "id": "preset_by_term",
@@ -7838,7 +13010,11 @@
      "tLAC",
      "tPRE",
      "tOD1"
-    ]
+    ],
+    "select": {
+     "tOD1": "output_delay"
+    },
+    "interpretation": "This file's reading of the model's figure; the application note gives no equation for it."
    },
    {
     "id": "clear_global",
@@ -7848,7 +13024,31 @@
      "tGLOB",
      "tCLR",
      "tOD1"
-    ]
+    ],
+    "select": {
+     "tOD1": "output_delay"
+    },
+    "source": {
+     "note": "AN6606",
+     "section": "5. Examples, Example 2",
+     "page": 11,
+     "equation": "tGCLR = tIN + tGLOB + tCLR + tOD1"
+    }
+   },
+   {
+    "id": "enable_setup",
+    "what": "setup of an input pin's level as a clock enable made by a product term, before a global clock pin's edge",
+    "add": [
+     "tIN",
+     "tUIM",
+     "tEN",
+     "tSU_reg"
+    ],
+    "subtract": [
+     "tIN",
+     "tGLOB"
+    ],
+    "interpretation": "This file's, made like the note's tSU with tEN in the place of tLAD: the note defines tEN and says that the register's setup time is for data and enable, and gives no equation."
    }
   ],
   "reduced_power": {
@@ -7857,10 +13057,26 @@
     "tLAD",
     "tLAC",
     "tIC",
+    "tACL",
+    "tACH",
+    "tEN",
     "tSEXP"
    ],
-   "printed": "The tRPA parameter must be added to the tLAD, tLAC,tTIC, tACL, and tSEXP parameters for macrocells running in the reduced-power mode.",
-   "interpretation": "tTIC is read as tIC; tACL, which the tables have as a clock low time, is left out."
+   "printed": [
+    {
+     "where": "the application note (Table 1-1, page 4)",
+     "text": "tRPA must be added to the logic array delay (tLAD), register control delays (tLAC, tIC, tACL, tACH and tEN), and foldback term delay (tSEXP) timing paths."
+    },
+    {
+     "where": "the datasheets of 2021 and 2022 (note 1 of the AC characteristics)",
+     "text": "The tRPA parameter must be added to the tLAD, tLAC, tIC, tACL or tACH, tEN and tSEXP parameters for macrocells running in the reduced-power mode."
+    },
+    {
+     "where": "the datasheets of 2005 to 2014 (note 2 of the AC characteristics)",
+     "text": "The tRPA parameter must be added to the tLAD, tLAC,tTIC, tACL, and tSEXP parameters for macrocells running in the reduced-power mode."
+    }
+   ],
+   "remark": "The earlier datasheets' note has tTIC, which the later ones and the application note have as tIC, and lacks tACH and tEN. tACL and tACH are the array clock's low and high times in the tables, minimum pulse widths; the note counts them with the register control delays and does not say what the adder does to a pulse width."
   },
   "checks": [
    {
@@ -7868,6 +13084,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tPD1",
     "computed": 7.5,
@@ -7879,6 +13096,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tPD2",
     "computed": 5.5,
@@ -7890,6 +13108,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tSU",
     "computed": 6.0,
@@ -7901,17 +13120,20 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -1.0
    },
    {
     "parts": [
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tFSU",
     "computed": 3.0,
@@ -7923,6 +13145,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tFH",
     "computed": 0.5,
@@ -7934,6 +13157,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tCOP",
     "computed": 4.5,
@@ -7945,6 +13169,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tASU",
     "computed": 3.0,
@@ -7956,6 +13181,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tAH",
     "computed": 2.0,
@@ -7967,6 +13193,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tACOP",
     "computed": 7.5,
@@ -7978,6 +13205,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tCNT",
     "computed": 8,
@@ -7989,6 +13217,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "fCNT",
     "computed": 125.0,
@@ -8000,6 +13229,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tACNT",
     "computed": 8,
@@ -8011,6 +13241,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "fACNT",
     "computed": 125.0,
@@ -8022,6 +13253,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "fMAX",
     "computed": 166.667,
@@ -8033,6 +13265,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tPD1",
     "computed": 10.0,
@@ -8044,6 +13277,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tPD2",
     "computed": 8.5,
@@ -8055,6 +13289,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tSU",
     "computed": 8.0,
@@ -8066,17 +13301,20 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -2.0
    },
    {
     "parts": [
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tFSU",
     "computed": 3.0,
@@ -8088,6 +13326,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tFH",
     "computed": 0.5,
@@ -8099,6 +13338,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tCOP",
     "computed": 5.0,
@@ -8110,6 +13350,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tASU",
     "computed": 3.0,
@@ -8121,6 +13362,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tAH",
     "computed": 3.0,
@@ -8132,6 +13374,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tACOP",
     "computed": 10.0,
@@ -8143,6 +13386,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tCNT",
     "computed": 11,
@@ -8154,6 +13398,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "fCNT",
     "computed": 90.909,
@@ -8165,6 +13410,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tACNT",
     "computed": 11,
@@ -8176,6 +13422,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "fACNT",
     "computed": 90.909,
@@ -8187,6 +13434,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "fMAX",
     "computed": 125.0,
@@ -8198,6 +13446,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tPD1",
     "computed": 20,
@@ -8209,6 +13458,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tPD2",
     "computed": 14,
@@ -8220,6 +13470,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tSU",
     "computed": 15,
@@ -8231,17 +13482,20 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -3
    },
    {
     "parts": [
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tFSU",
     "computed": 4,
@@ -8253,6 +13507,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tFH",
     "computed": 4,
@@ -8264,6 +13519,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tCOP",
     "computed": 11,
@@ -8275,6 +13531,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tASU",
     "computed": 6,
@@ -8286,6 +13543,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tAH",
     "computed": 6,
@@ -8297,6 +13555,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tACOP",
     "computed": 20,
@@ -8308,6 +13567,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tCNT",
     "computed": 18,
@@ -8319,6 +13579,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "fCNT",
     "computed": 55.556,
@@ -8330,6 +13591,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tACNT",
     "computed": 18,
@@ -8341,6 +13603,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "fACNT",
     "computed": 55.556,
@@ -8352,6 +13615,7 @@
      "ATF1502AS",
      "ATF1502ASL"
     ],
+    "revision": "Atmel-0995L-CPLD-ATF1502AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "fMAX",
     "computed": 71.429,
@@ -8363,6 +13627,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tPD1",
     "computed": 7.5,
@@ -8374,6 +13639,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tPD2",
     "computed": 5.5,
@@ -8385,6 +13651,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tSU",
     "computed": 6.0,
@@ -8396,17 +13663,20 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -1.0
    },
    {
     "parts": [
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tFSU",
     "computed": 3.0,
@@ -8418,6 +13688,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tFH",
     "computed": 0.5,
@@ -8429,6 +13700,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tCOP",
     "computed": 4.5,
@@ -8440,6 +13712,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tASU",
     "computed": 3.0,
@@ -8451,6 +13724,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tAH",
     "computed": 2.0,
@@ -8462,6 +13736,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tACOP",
     "computed": 7.5,
@@ -8473,6 +13748,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tCNT",
     "computed": 8,
@@ -8484,6 +13760,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "fCNT",
     "computed": 125.0,
@@ -8495,6 +13772,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "tACNT",
     "computed": 8,
@@ -8506,6 +13784,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "fACNT",
     "computed": 125.0,
@@ -8517,6 +13796,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-7",
     "path": "fMAX",
     "computed": 166.667,
@@ -8528,6 +13808,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tPD1",
     "computed": 10.0,
@@ -8539,6 +13820,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tPD2",
     "computed": 8.5,
@@ -8550,6 +13832,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tSU",
     "computed": 8.0,
@@ -8561,17 +13844,20 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -2.0
    },
    {
     "parts": [
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tFSU",
     "computed": 3.0,
@@ -8583,6 +13869,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tFH",
     "computed": 0.5,
@@ -8594,6 +13881,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tCOP",
     "computed": 5.0,
@@ -8605,6 +13893,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tASU",
     "computed": 3.0,
@@ -8616,6 +13905,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tAH",
     "computed": 3.0,
@@ -8627,6 +13917,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tACOP",
     "computed": 10.0,
@@ -8638,6 +13929,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tCNT",
     "computed": 11,
@@ -8649,6 +13941,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "fCNT",
     "computed": 90.909,
@@ -8660,6 +13953,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "tACNT",
     "computed": 11,
@@ -8671,6 +13965,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "fACNT",
     "computed": 90.909,
@@ -8682,6 +13977,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-10",
     "path": "fMAX",
     "computed": 125.0,
@@ -8693,6 +13989,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tPD1",
     "computed": 20,
@@ -8704,6 +14001,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tPD2",
     "computed": 14,
@@ -8715,6 +14013,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tSU",
     "computed": 15,
@@ -8726,17 +14025,20 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -3
    },
    {
     "parts": [
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tFSU",
     "computed": 4,
@@ -8748,6 +14050,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tFH",
     "computed": 1.5,
@@ -8759,6 +14062,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tCOP",
     "computed": 11,
@@ -8770,6 +14074,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tASU",
     "computed": 6,
@@ -8781,6 +14086,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tAH",
     "computed": 6,
@@ -8792,6 +14098,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tACOP",
     "computed": 20,
@@ -8803,6 +14110,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tCNT",
     "computed": 18,
@@ -8814,6 +14122,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "fCNT",
     "computed": 55.556,
@@ -8825,6 +14134,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "tACNT",
     "computed": 18,
@@ -8836,6 +14146,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "fACNT",
     "computed": 55.556,
@@ -8847,6 +14158,7 @@
      "ATF1504AS",
      "ATF1504ASL"
     ],
+    "revision": "Atmel-0950P-CPLD-ATF1504AS(L)-Datasheet_032014",
     "grade": "-25",
     "path": "fMAX",
     "computed": 71.429,
@@ -8858,6 +14170,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "tPD1",
     "computed": 7.5,
@@ -8869,6 +14182,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "tPD2",
     "computed": 5.5,
@@ -8880,6 +14194,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "tSU",
     "computed": 6.0,
@@ -8891,17 +14206,20 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -1.0
    },
    {
     "parts": [
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "tFSU",
     "computed": 3.0,
@@ -8913,6 +14231,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "tFH",
     "computed": 0.5,
@@ -8924,6 +14243,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "tCOP",
     "computed": 4.5,
@@ -8935,6 +14255,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "tASU",
     "computed": 3.0,
@@ -8946,6 +14267,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "tAH",
     "computed": 2.0,
@@ -8957,6 +14279,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "tACOP",
     "computed": 7.5,
@@ -8968,6 +14291,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "tCNT",
     "computed": 8,
@@ -8979,6 +14303,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "fCNT",
     "computed": 125.0,
@@ -8990,6 +14315,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "tACNT",
     "computed": 8,
@@ -9001,6 +14327,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "fACNT",
     "computed": 125.0,
@@ -9012,6 +14339,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-7",
     "path": "fMAX",
     "computed": 166.667,
@@ -9023,6 +14351,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "tPD1",
     "computed": 10.0,
@@ -9034,6 +14363,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "tPD2",
     "computed": 8.5,
@@ -9045,6 +14375,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "tSU",
     "computed": 7.0,
@@ -9056,17 +14387,20 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -2.0
    },
    {
     "parts": [
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "tFSU",
     "computed": 3.0,
@@ -9078,6 +14412,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "tFH",
     "computed": 0.5,
@@ -9089,6 +14424,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "tCOP",
     "computed": 5.0,
@@ -9100,6 +14436,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "tASU",
     "computed": 2.0,
@@ -9111,6 +14448,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "tAH",
     "computed": 3.0,
@@ -9122,6 +14460,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "tACOP",
     "computed": 10.0,
@@ -9133,6 +14472,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "tCNT",
     "computed": 10,
@@ -9144,6 +14484,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "fCNT",
     "computed": 100.0,
@@ -9155,6 +14496,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "tACNT",
     "computed": 10,
@@ -9166,6 +14508,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "fACNT",
     "computed": 100.0,
@@ -9177,6 +14520,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-10",
     "path": "fMAX",
     "computed": 125.0,
@@ -9188,6 +14532,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "tPD1",
     "computed": 15,
@@ -9199,6 +14544,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "tPD2",
     "computed": 11,
@@ -9210,6 +14556,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "tSU",
     "computed": 11,
@@ -9221,17 +14568,20 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -3
    },
    {
     "parts": [
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "tFSU",
     "computed": 3,
@@ -9243,6 +14593,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "tFH",
     "computed": 1,
@@ -9254,6 +14605,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "tCOP",
     "computed": 8,
@@ -9265,6 +14617,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "tASU",
     "computed": 4,
@@ -9276,6 +14629,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "tAH",
     "computed": 4,
@@ -9287,6 +14641,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "tACOP",
     "computed": 15,
@@ -9298,6 +14653,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "tCNT",
     "computed": 13,
@@ -9309,6 +14665,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "fCNT",
     "computed": 76.923,
@@ -9320,6 +14677,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "tACNT",
     "computed": 13,
@@ -9331,6 +14689,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "fACNT",
     "computed": 76.923,
@@ -9342,6 +14701,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-15",
     "path": "fMAX",
     "computed": 100.0,
@@ -9353,6 +14713,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "tPD1",
     "computed": 18,
@@ -9364,6 +14725,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "tPD2",
     "computed": 13,
@@ -9375,6 +14737,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "tSU",
     "computed": 13,
@@ -9386,17 +14749,20 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -3
    },
    {
     "parts": [
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "tFSU",
     "computed": 3,
@@ -9408,6 +14774,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "tFH",
     "computed": 1,
@@ -9419,6 +14786,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "tCOP",
     "computed": 10,
@@ -9430,6 +14798,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "tASU",
     "computed": 5,
@@ -9441,6 +14810,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "tAH",
     "computed": 5,
@@ -9452,6 +14822,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "tACOP",
     "computed": 18,
@@ -9463,6 +14834,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "tCNT",
     "computed": 16,
@@ -9474,6 +14846,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "fCNT",
     "computed": 62.5,
@@ -9485,6 +14858,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "tACNT",
     "computed": 16,
@@ -9496,6 +14870,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "fACNT",
     "computed": 62.5,
@@ -9507,6 +14882,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-20",
     "path": "fMAX",
     "computed": 83.333,
@@ -9518,6 +14894,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "tPD1",
     "computed": 20,
@@ -9529,6 +14906,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "tPD2",
     "computed": 14,
@@ -9540,6 +14918,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "tSU",
     "computed": 15,
@@ -9551,17 +14930,20 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -3
    },
    {
     "parts": [
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "tFSU",
     "computed": 4,
@@ -9573,6 +14955,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "tFH",
     "computed": 1.5,
@@ -9584,6 +14967,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "tCOP",
     "computed": 11,
@@ -9595,6 +14979,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "tASU",
     "computed": 6,
@@ -9606,6 +14991,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "tAH",
     "computed": 6,
@@ -9617,6 +15003,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "tACOP",
     "computed": 20,
@@ -9628,6 +15015,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "tCNT",
     "computed": 18,
@@ -9639,6 +15027,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "fCNT",
     "computed": 55.556,
@@ -9650,6 +15039,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "tACNT",
     "computed": 18,
@@ -9661,6 +15051,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "fACNT",
     "computed": 55.556,
@@ -9672,6 +15063,7 @@
      "ATF1508AS",
      "ATF1508ASL"
     ],
+    "revision": "0784P-PLD-7/05",
     "grade": "-25",
     "path": "fMAX",
     "computed": 71.429,
@@ -9682,6 +15074,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "tPD1",
     "computed": 16,
@@ -9692,6 +15085,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "tPD2",
     "computed": 11,
@@ -9702,6 +15096,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "tSU",
     "computed": 11,
@@ -9712,16 +15107,19 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -3
    },
    {
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "tFSU",
     "computed": 3,
@@ -9732,6 +15130,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "tFH",
     "computed": 1,
@@ -9742,6 +15141,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "tCOP",
     "computed": 9,
@@ -9752,6 +15152,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "tASU",
     "computed": 4,
@@ -9762,6 +15163,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "tAH",
     "computed": 4,
@@ -9772,6 +15174,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "tACOP",
     "computed": 16,
@@ -9782,6 +15185,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "tCNT",
     "computed": 13,
@@ -9792,6 +15196,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "fCNT",
     "computed": 76.923,
@@ -9802,6 +15207,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "tACNT",
     "computed": 13,
@@ -9812,6 +15218,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "fACNT",
     "computed": 76.923,
@@ -9822,6 +15229,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-15",
     "path": "fMAX",
     "computed": 100.0,
@@ -9832,6 +15240,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "tPD1",
     "computed": 18,
@@ -9842,6 +15251,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "tPD2",
     "computed": 13,
@@ -9852,6 +15262,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "tSU",
     "computed": 13,
@@ -9862,16 +15273,19 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -3
    },
    {
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "tFSU",
     "computed": 3,
@@ -9882,6 +15296,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "tFH",
     "computed": 1,
@@ -9892,6 +15307,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "tCOP",
     "computed": 10,
@@ -9902,6 +15318,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "tASU",
     "computed": 5,
@@ -9912,6 +15329,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "tAH",
     "computed": 5,
@@ -9922,6 +15340,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "tACOP",
     "computed": 18,
@@ -9932,6 +15351,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "tCNT",
     "computed": 16,
@@ -9942,6 +15362,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "fCNT",
     "computed": 62.5,
@@ -9952,6 +15373,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "tACNT",
     "computed": 16,
@@ -9962,6 +15384,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "fACNT",
     "computed": 62.5,
@@ -9972,6 +15395,7 @@
     "parts": [
      "ATF1502ASV"
     ],
+    "revision": "1615J-PLD-01/06",
     "grade": "-20",
     "path": "fMAX",
     "computed": 83.333,
@@ -9983,6 +15407,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "tPD1",
     "computed": 15,
@@ -9994,6 +15419,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "tPD2",
     "computed": 12,
@@ -10005,6 +15431,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "tSU",
     "computed": 11,
@@ -10016,17 +15443,20 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -2
    },
    {
     "parts": [
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "tFSU",
     "computed": 2,
@@ -10038,6 +15468,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "tFH",
     "computed": 2,
@@ -10049,6 +15480,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "tCOP",
     "computed": 9,
@@ -10060,6 +15492,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "tASU",
     "computed": 5,
@@ -10071,6 +15504,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "tAH",
     "computed": 4,
@@ -10082,6 +15516,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "tACOP",
     "computed": 15,
@@ -10093,6 +15528,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "tCNT",
     "computed": 15,
@@ -10104,6 +15540,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "fCNT",
     "computed": 66.667,
@@ -10115,6 +15552,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "tACNT",
     "computed": 15,
@@ -10126,6 +15564,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "fACNT",
     "computed": 66.667,
@@ -10137,6 +15576,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-15",
     "path": "fMAX",
     "computed": 100.0,
@@ -10148,6 +15588,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "tPD1",
     "computed": 20.0,
@@ -10159,6 +15600,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "tPD2",
     "computed": 16.0,
@@ -10170,6 +15612,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "tSU",
     "computed": 13.5,
@@ -10181,17 +15624,20 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -2.5
    },
    {
     "parts": [
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "tFSU",
     "computed": 1.0,
@@ -10203,6 +15649,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "tFH",
     "computed": 3.0,
@@ -10214,6 +15661,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "tCOP",
     "computed": 12.0,
@@ -10225,6 +15673,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "tASU",
     "computed": 7.0,
@@ -10236,6 +15685,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "tAH",
     "computed": 4.0,
@@ -10247,6 +15697,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "tACOP",
     "computed": 18.5,
@@ -10258,6 +15709,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "tCNT",
     "computed": 19.0,
@@ -10269,6 +15721,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "fCNT",
     "computed": 52.632,
@@ -10280,6 +15733,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "tACNT",
     "computed": 19.0,
@@ -10291,6 +15745,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "fACNT",
     "computed": 52.632,
@@ -10302,6 +15757,7 @@
      "ATF1504ASV",
      "ATF1504ASVL"
     ],
+    "revision": "1409J-PLD-6/05",
     "grade": "-20",
     "path": "fMAX",
     "computed": 83.333,
@@ -10313,6 +15769,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "tPD1",
     "computed": 15,
@@ -10324,6 +15781,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "tPD2",
     "computed": 12,
@@ -10335,6 +15793,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "tSU",
     "computed": 11,
@@ -10346,17 +15805,20 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -2
    },
    {
     "parts": [
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "tFSU",
     "computed": 2,
@@ -10368,6 +15830,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "tFH",
     "computed": 2,
@@ -10379,6 +15842,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "tCOP",
     "computed": 9,
@@ -10390,6 +15854,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "tASU",
     "computed": 5,
@@ -10401,6 +15866,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "tAH",
     "computed": 4,
@@ -10412,6 +15878,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "tACOP",
     "computed": 15,
@@ -10423,6 +15890,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "tCNT",
     "computed": 15,
@@ -10434,6 +15902,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "fCNT",
     "computed": 66.667,
@@ -10445,6 +15914,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "tACNT",
     "computed": 15,
@@ -10456,6 +15926,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "fACNT",
     "computed": 66.667,
@@ -10467,6 +15938,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-15",
     "path": "fMAX",
     "computed": 100.0,
@@ -10478,6 +15950,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "tPD1",
     "computed": 20.0,
@@ -10489,6 +15962,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "tPD2",
     "computed": 16.0,
@@ -10500,6 +15974,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "tSU",
     "computed": 13.5,
@@ -10511,17 +15986,20 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "tH",
     "computed": 0,
     "printed": 0,
-    "difference": 0
+    "difference": 0,
+    "sum": -2.5
    },
    {
     "parts": [
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "tFSU",
     "computed": 1.0,
@@ -10533,6 +16011,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "tFH",
     "computed": 3.0,
@@ -10544,6 +16023,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "tCOP",
     "computed": 12.0,
@@ -10555,6 +16035,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "tASU",
     "computed": 7.0,
@@ -10566,6 +16047,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "tAH",
     "computed": 4.0,
@@ -10577,6 +16059,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "tACOP",
     "computed": 18.5,
@@ -10588,6 +16071,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "tCNT",
     "computed": 19.0,
@@ -10599,6 +16083,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "fCNT",
     "computed": 52.632,
@@ -10610,6 +16095,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "tACNT",
     "computed": 19.0,
@@ -10621,6 +16107,7 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "fACNT",
     "computed": 52.632,
@@ -10632,11 +16119,1641 @@
      "ATF1508ASV",
      "ATF1508ASVL"
     ],
+    "revision": "1408H-PLD-7/05",
     "grade": "-20",
     "path": "fMAX",
     "computed": 83.333,
     "printed": 83.3,
     "difference": -0.033
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "tPD1",
+    "computed": 7.5,
+    "printed": 7.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "tPD2",
+    "computed": 5.5,
+    "printed": 7,
+    "difference": 1.5
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "tSU",
+    "computed": 6.0,
+    "printed": 6,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "tH",
+    "computed": 0,
+    "printed": 0,
+    "difference": 0,
+    "sum": -1.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "tFSU",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "tFH",
+    "computed": 0.5,
+    "printed": 0.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "tCOP",
+    "computed": 4.5,
+    "printed": 4.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "tASU",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "tAH",
+    "computed": 2.0,
+    "printed": 2,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "tACOP",
+    "computed": 7.5,
+    "printed": 7.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "tCNT",
+    "computed": 8,
+    "printed": 8,
+    "difference": 0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "fCNT",
+    "computed": 125.0,
+    "printed": 125,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "tACNT",
+    "computed": 8,
+    "printed": 8,
+    "difference": 0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "fACNT",
+    "computed": 125.0,
+    "printed": 125,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-7",
+    "path": "fMAX",
+    "computed": 166.667,
+    "printed": 166.7,
+    "difference": 0.033
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "tPD1",
+    "computed": 10.0,
+    "printed": 10,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "tPD2",
+    "computed": 8.5,
+    "printed": 9,
+    "difference": 0.5
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "tSU",
+    "computed": 8.0,
+    "printed": 7,
+    "difference": -1.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "tH",
+    "computed": 0,
+    "printed": 0,
+    "difference": 0,
+    "sum": -2.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "tFSU",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "tFH",
+    "computed": 0.5,
+    "printed": 0.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "tCOP",
+    "computed": 5.0,
+    "printed": 5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "tASU",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "tAH",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "tACOP",
+    "computed": 10.0,
+    "printed": 10,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "tCNT",
+    "computed": 11,
+    "printed": 10,
+    "difference": -1
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "fCNT",
+    "computed": 90.909,
+    "printed": 100,
+    "difference": 9.091
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "tACNT",
+    "computed": 11,
+    "printed": 10,
+    "difference": -1
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "fACNT",
+    "computed": 90.909,
+    "printed": 100,
+    "difference": 9.091
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-10",
+    "path": "fMAX",
+    "computed": 125.0,
+    "printed": 125,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "tPD1",
+    "computed": 20,
+    "printed": 25,
+    "difference": 5
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "tPD2",
+    "computed": 14,
+    "printed": 25,
+    "difference": 11
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "tSU",
+    "computed": 15,
+    "printed": 20,
+    "difference": 5
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "tH",
+    "computed": 0,
+    "printed": 0,
+    "difference": 0,
+    "sum": -3
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "tFSU",
+    "computed": 4,
+    "printed": 5,
+    "difference": 1
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "tFH",
+    "computed": 4,
+    "printed": 2,
+    "difference": -2
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "tCOP",
+    "computed": 11,
+    "printed": 13,
+    "difference": 2
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "tASU",
+    "computed": 6,
+    "printed": 5,
+    "difference": -1
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "tAH",
+    "computed": 6,
+    "printed": 6,
+    "difference": 0
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "tACOP",
+    "computed": 20,
+    "printed": 25,
+    "difference": 5
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "tCNT",
+    "computed": 18,
+    "printed": 22,
+    "difference": 4
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "fCNT",
+    "computed": 55.556,
+    "printed": 50,
+    "difference": -5.556
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "tACNT",
+    "computed": 18,
+    "printed": 22,
+    "difference": 4
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "fACNT",
+    "computed": 55.556,
+    "printed": 50,
+    "difference": -5.556
+   },
+   {
+    "parts": [
+     "ATF1502AS",
+     "ATF1502ASL"
+    ],
+    "revision": "DS20006619A",
+    "grade": "-25",
+    "path": "fMAX",
+    "computed": 71.429,
+    "printed": 60,
+    "difference": -11.429
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "tPD1",
+    "computed": 7.5,
+    "printed": 7.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "tPD2",
+    "computed": 5.5,
+    "printed": 7,
+    "difference": 1.5
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "tSU",
+    "computed": 6.0,
+    "printed": 6,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "tH",
+    "computed": 0,
+    "printed": 0,
+    "difference": 0,
+    "sum": -1.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "tFSU",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "tFH",
+    "computed": 0.5,
+    "printed": 0.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "tCOP",
+    "computed": 4.5,
+    "printed": 4.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "tASU",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "tAH",
+    "computed": 2.0,
+    "printed": 2,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "tACOP",
+    "computed": 7.5,
+    "printed": 7.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "tCNT",
+    "computed": 8,
+    "printed": 8,
+    "difference": 0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "fCNT",
+    "computed": 125.0,
+    "printed": 125,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "tACNT",
+    "computed": 8,
+    "printed": 8,
+    "difference": 0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "fACNT",
+    "computed": 125.0,
+    "printed": 125,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-7",
+    "path": "fMAX",
+    "computed": 166.667,
+    "printed": 166.7,
+    "difference": 0.033
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "tPD1",
+    "computed": 10.0,
+    "printed": 10,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "tPD2",
+    "computed": 8.5,
+    "printed": 9,
+    "difference": 0.5
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "tSU",
+    "computed": 8.0,
+    "printed": 7,
+    "difference": -1.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "tH",
+    "computed": 0,
+    "printed": 0,
+    "difference": 0,
+    "sum": -2.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "tFSU",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "tFH",
+    "computed": 0.5,
+    "printed": 0.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "tCOP",
+    "computed": 5.0,
+    "printed": 5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "tASU",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "tAH",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "tACOP",
+    "computed": 10.0,
+    "printed": 10,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "tCNT",
+    "computed": 11,
+    "printed": 10,
+    "difference": -1
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "fCNT",
+    "computed": 90.909,
+    "printed": 100,
+    "difference": 9.091
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "tACNT",
+    "computed": 11,
+    "printed": 10,
+    "difference": -1
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "fACNT",
+    "computed": 90.909,
+    "printed": 100,
+    "difference": 9.091
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-10",
+    "path": "fMAX",
+    "computed": 125.0,
+    "printed": 125,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "tPD1",
+    "computed": 20,
+    "printed": 25,
+    "difference": 5
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "tPD2",
+    "computed": 14,
+    "printed": 25,
+    "difference": 11
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "tSU",
+    "computed": 15,
+    "printed": 20,
+    "difference": 5
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "tH",
+    "computed": 0,
+    "printed": 0,
+    "difference": 0,
+    "sum": -3
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "tFSU",
+    "computed": 4,
+    "printed": 5,
+    "difference": 1
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "tFH",
+    "computed": 1.5,
+    "printed": 2,
+    "difference": 0.5
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "tCOP",
+    "computed": 11,
+    "printed": 13,
+    "difference": 2
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "tASU",
+    "computed": 6,
+    "printed": 5,
+    "difference": -1
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "tAH",
+    "computed": 6,
+    "printed": 6,
+    "difference": 0
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "tACOP",
+    "computed": 20,
+    "printed": 25,
+    "difference": 5
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "tCNT",
+    "computed": 18,
+    "printed": 22,
+    "difference": 4
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "fCNT",
+    "computed": 55.556,
+    "printed": 50,
+    "difference": -5.556
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "tACNT",
+    "computed": 18,
+    "printed": 22,
+    "difference": 4
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "fACNT",
+    "computed": 55.556,
+    "printed": 50,
+    "difference": -5.556
+   },
+   {
+    "parts": [
+     "ATF1504AS",
+     "ATF1504ASL"
+    ],
+    "revision": "DS20006580A",
+    "grade": "-25",
+    "path": "fMAX",
+    "computed": 71.429,
+    "printed": 60,
+    "difference": -11.429
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "tPD1",
+    "computed": 7.5,
+    "printed": 7.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "tPD2",
+    "computed": 5.5,
+    "printed": 7,
+    "difference": 1.5
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "tSU",
+    "computed": 6.0,
+    "printed": 6,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "tH",
+    "computed": 0,
+    "printed": 0,
+    "difference": 0,
+    "sum": -1.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "tFSU",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "tFH",
+    "computed": 0.5,
+    "printed": 0.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "tCOP",
+    "computed": 4.5,
+    "printed": 4.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "tASU",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "tAH",
+    "computed": 2.0,
+    "printed": 2,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "tACOP",
+    "computed": 7.5,
+    "printed": 7.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "tCNT",
+    "computed": 8,
+    "printed": 8,
+    "difference": 0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "fCNT",
+    "computed": 125.0,
+    "printed": 125,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "tACNT",
+    "computed": 8,
+    "printed": 8,
+    "difference": 0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "fACNT",
+    "computed": 125.0,
+    "printed": 125,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-7",
+    "path": "fMAX",
+    "computed": 166.667,
+    "printed": 166.7,
+    "difference": 0.033
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "tPD1",
+    "computed": 11.0,
+    "printed": 10,
+    "difference": -1.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "tPD2",
+    "computed": 8.5,
+    "printed": 9,
+    "difference": 0.5
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "tSU",
+    "computed": 8.0,
+    "printed": 7,
+    "difference": -1.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "tH",
+    "computed": 0,
+    "printed": 0,
+    "difference": 0,
+    "sum": -2.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "tFSU",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "tFH",
+    "computed": 0.5,
+    "printed": 0.5,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "tCOP",
+    "computed": 6.0,
+    "printed": 5,
+    "difference": -1.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "tASU",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "tAH",
+    "computed": 3.0,
+    "printed": 3,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "tACOP",
+    "computed": 11.0,
+    "printed": 10,
+    "difference": -1.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "tCNT",
+    "computed": 11,
+    "printed": 10,
+    "difference": -1
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "fCNT",
+    "computed": 90.909,
+    "printed": 100,
+    "difference": 9.091
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "tACNT",
+    "computed": 11,
+    "printed": 10,
+    "difference": -1
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "fACNT",
+    "computed": 90.909,
+    "printed": 100,
+    "difference": 9.091
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-10",
+    "path": "fMAX",
+    "computed": 125.0,
+    "printed": 125,
+    "difference": 0.0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "tPD1",
+    "computed": 20,
+    "printed": 25,
+    "difference": 5
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "tPD2",
+    "computed": 14,
+    "printed": 20,
+    "difference": 6
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "tSU",
+    "computed": 15,
+    "printed": 20,
+    "difference": 5
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "tH",
+    "computed": 0,
+    "printed": 0,
+    "difference": 0,
+    "sum": -3
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "tFSU",
+    "computed": 4,
+    "printed": 3,
+    "difference": -1
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "tFH",
+    "computed": 1.5,
+    "printed": 2,
+    "difference": 0.5
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "tCOP",
+    "computed": 11,
+    "printed": 13,
+    "difference": 2
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "tASU",
+    "computed": 6,
+    "printed": 5,
+    "difference": -1
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "tAH",
+    "computed": 6,
+    "printed": 6,
+    "difference": 0
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "tACOP",
+    "computed": 20,
+    "printed": 25,
+    "difference": 5
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "tCNT",
+    "computed": 18,
+    "printed": 22,
+    "difference": 4
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "fCNT",
+    "computed": 55.556,
+    "printed": 50,
+    "difference": -5.556
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "tACNT",
+    "computed": 18,
+    "printed": 22,
+    "difference": 4
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "fACNT",
+    "computed": 55.556,
+    "printed": 50,
+    "difference": -5.556
+   },
+   {
+    "parts": [
+     "ATF1508AS",
+     "ATF1508ASL"
+    ],
+    "revision": "DS20006682A",
+    "grade": "-25",
+    "path": "fMAX",
+    "computed": 71.429,
+    "printed": 60,
+    "difference": -11.429
    }
   ]
  }
