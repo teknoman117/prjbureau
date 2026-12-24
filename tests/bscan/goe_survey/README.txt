@@ -132,7 +132,8 @@ After the survey: three kinds of design that its readings call for
 
 Added on 2026-12-23, after rounds 1 and 2 had been read. The designs are
 computed from the readings of those rounds (python3 -m util.goesurvey check
-builds them). NONE OF THEM HAS BEEN RUN: the bench was taken down before.
+builds them). They were run later that day, on the bench with its Pico, in
+rounds 6 to 9 (below); results.txt has what they read.
 
 jtag (rounds 3 and 4; 8 and 9 on the bench with the Pico). Two positions of GOE1 and two of GOE6 always enable.
 The pattern of the other sources says that they are the feedbacks of the four
@@ -183,15 +184,16 @@ readings were read with, and are not run again. Rounds 6 and 7 are rounds 1 and
 code for the macrocells of the JTAG pins. Round 7 has no output on pin 64, so it
 serves for `extra` as well.
 
-The bench session that remains, in this order (about 20 minutes):
+The session that these designs are run in, in this order (about 20 minutes; run
+on 2026-12-23, every step as written):
 
   1. python3 -m util.bscan sample ; python3 -m util.bscan bridges
      (read-only: the adapter, the chain, the three bridges)
-  2. python3 -m util.goesurvey run 8 --kind jtag 0
+  2. python3 -m util.goesurvey run 8 0 --kind jtag
      one design that changes the macrocells of the JTAG pins; it ends with
      base.jed programmed and verified. Then python3 -m util.bscan sample: the
      chain has to answer with its IDCODE. Only then:
-  3. python3 -m util.goesurvey run 8 --kind jtag 1
+  3. python3 -m util.goesurvey run 8 1 --kind jtag
      python3 -m util.goesurvey run 9 --kind jtag
   4. python3 -m util.goesurvey run 6 --kind ground --invert on
      python3 -m util.goesurvey run 7 --kind ground --invert on
@@ -199,5 +201,4 @@ The bench session that remains, in this order (about 20 minutes):
   6. python3 -m util.goesurvey table --write
      python3 -m util.fuzz --from 038-goe_survey     (no chip: the database gets
      what the new readings show, and nothing that they do not)
-  7. python3 -m util.bscancase session               (about 11 minutes with the
-     cases of ../goe_src1 to goe_src9, which have not run either)
+  7. python3 -m util.bscancase session               (about 11 minutes)

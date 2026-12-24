@@ -130,7 +130,12 @@ build`.
                 README.txt, readings and results; python3 -m util.goesurvey)
   goe_src1..9   the 47 values of those muxes that the survey found and that the
                 database has from it (its `measured` node), set by name, one
-                of each network in a design. NOT YET RUN on a chip.
+                of each network in a design
+  goe_gnd0_off/_on  GND0 of those muxes, by name, both polarities
+  goe_jtag_fb1/2  the four values that are the feedback of a macrocell of a JTAG
+                pin, by name, with that macrocell untouched (always enabled)
+  goe_sel6/7    WAIT: the six values of those muxes whose pad is a pin of the
+                bench's Pico
 
 The bench session (about eleven minutes):
 

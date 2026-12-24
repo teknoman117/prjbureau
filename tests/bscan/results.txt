@@ -41,10 +41,120 @@ in the session. The session was run once more after the survey of
 tests/bscan/goe_survey (some 120 more programmings of the chip): 172 of 172
 PASS, 8 min 33 s, every reading as listed here.
 
-Not yet run: the 47 cases of goe_src1 to goe_src9 (the values of the global
-output enable muxes that the survey found, set by name), committed on
-2026-12-23 after the bench had been taken down. The session has 219 cases with
-them; the 172 above are the ones that have run.
+The bench changed on 2026-12-23 (README.txt): a Raspberry Pi Pico on twelve
+pins, which nothing on the chip's side drives, and the chip's I/O supply now
+3.3 V from the Pico's regulator. Everything above was read on the bench as it
+was before; what follows on the bench as it is.
+
+Before anything was programmed: the chain answered with IDCODE 0150803f; with
+base.jed in the chip only pin 45 was enabled; pin 83 toggled between samples;
+the twelve pins of the Pico read 0 in eight samples; the three bridges were
+there. Each of eleven of those pins (not pin 4) was then driven from the
+boundary register for one scan at 0 and at 1 and read back what was driven
+(util.bscan.pin_probe), and read 0 again when released: nothing else was
+driving them at that moment (the Pico was in its boot ROM).
+
+The session (python3 -m util.bscancase session), 2026-12-23, 3.3 V I/O: 217 of
+217 PASS, 10 min 14 s; 22 cases wait for a pin that the bench does not let a
+case drive (gclk_fourth_oscillator, gclk_fourth_pin2, gclk_fourth_pin81, gclk2_off_edge,
+gclk3_off_edge, gclk2_on_edge, gclk3_on_edge, gclk1_c1_pad, gclk2_c2_pad,
+gclk3_m128_pad, gclk1_c2_pad, gclk2_m128_pad, gclk3_c1_pad, gclk1_m128_pad,
+gclk2_c1_pad, gclk3_c2_pad, goe2_m13_pad, goe3_m11_pad, goe4_m64_pad,
+goe5_m128_pad, goe6_m8_pad, goe3_m29_pad).
+Of the 217, 131 read exactly the line listed above. No reading of a case that
+ran before differs at 3.3 V: the 23 other lines of such cases are below, 16
+with the same outcome and digits on the pins they were moved to, 7 (goe_sel2,
+goe_sel3) with one control reading fewer, since those designs have one network
+fewer. The 63 others had never run: goe_src1 to goe_src9, goe_gnd0_off,
+goe_gnd0_on, goe_jtag_fb1 and goe_jtag_fb2, committed with their outcomes
+before; each read its outcome A the first time.
+
+  PASS  A    cascade_chain                        67(control):01 67:1
+  PASS  A    cascade_16_to_next_block             29(control):10 22(control):1 22:1
+  PASS  A    cascade_16_to_first                  29(control):10 21(control):0 21:0
+  PASS  A    goe1_gnd0_off                        64 enable(control):01 63 enable:00
+  PASS  A    goe2_gnd0_off                        64 enable(control):01 68 enable:00
+  PASS  A    goe3_gnd0_off                        64 enable(control):01 70 enable:00
+  PASS  A    goe4_gnd0_off                        64 enable(control):01 75 enable:00
+  PASS  A    goe5_gnd0_off                        64 enable(control):01 79 enable:00
+  PASS  A    goe6_gnd0_off                        64 enable(control):01 80 enable:00
+  PASS  A    goe1_gnd0_on                         64 enable(control):01 63 enable:11
+  PASS  A    goe2_gnd0_on                         64 enable(control):01 68 enable:11
+  PASS  A    goe3_gnd0_on                         64 enable(control):01 70 enable:11
+  PASS  A    goe4_gnd0_on                         64 enable(control):01 75 enable:11
+  PASS  A    goe5_gnd0_on                         64 enable(control):01 79 enable:11
+  PASS  A    goe6_gnd0_on                         64 enable(control):01 80 enable:11
+  PASS  A    goe1_mc112_fb_untouched              64 enable(control):01 68 enable(control):00 63 enable:11
+  PASS  A    goe6_mc48_fb_untouched               64 enable(control):01 68 enable(control):00 80 enable:11
+  PASS  A    goe1_mc32_fb_untouched               64 enable(control):01 68 enable(control):00 63 enable:11
+  PASS  A    goe6_mc96_fb_untouched               64 enable(control):01 68 enable(control):00 80 enable:11
+  PASS  A    goe1_m104_pad                        63 enable(control):0 64 enable(control):00 65 enable(control):00 68 enable(control):00 73 enable(control):00 63 enable:10
+  PASS  A    goe2_m125_pad                        63 enable(control):00 64 enable(control):0 65 enable(control):00 68 enable(control):00 73 enable(control):00 64 enable:10
+  PASS  A    goe3_m109_pad                        63 enable(control):00 64 enable(control):00 65 enable(control):0 68 enable(control):00 73 enable(control):00 65 enable:10
+  PASS  A    goe4_m80_pad                         63 enable(control):00 64 enable(control):00 65 enable(control):00 68 enable(control):0 73 enable(control):00 68 enable:10
+  PASS  A    goe6_mc16_fb                         63 enable(control):00 64 enable(control):00 65 enable(control):00 68 enable(control):00 73 enable(control):0 73 enable:10
+  PASS  A    goe1_m56_pad                         63 enable(control):0 64 enable(control):00 63 enable:10
+  PASS  A    goe2_m27_pad                         63 enable(control):00 64 enable(control):0 64 enable:10
+  PASS  A    goe1_mc123_fb                        63 enable(control):0 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 63 enable:10
+  PASS  A    goe2_mc19_fb                         63 enable(control):00 68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc3_fb                          63 enable(control):00 68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc101_fb                        63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc85_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_mc128_fb                        63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe1_mc11_fb                         63 enable(control):0 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 63 enable:10
+  PASS  A    goe2_mc8_fb                          63 enable(control):00 68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc35_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc83_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc67_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_m120_pad                        63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe1_mc43_fb                         63 enable(control):0 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 63 enable:10
+  PASS  A    goe2_mc120_fb                        63 enable(control):00 68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc115_fb                        63 enable(control):00 68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc69_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc51_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_mc27_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe1_mc64_fb                         63 enable(control):0 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 63 enable:10
+  PASS  A    goe2_mc99_fb                         63 enable(control):00 68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc104_fb                        63 enable(control):00 68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc53_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc37_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_m40_pad                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe1_mc80_fb                         63 enable(control):0 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 63 enable:10
+  PASS  A    goe2_mc88_fb                         63 enable(control):00 68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc83_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc3_fb                          63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc19_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_mc59_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe1_mc91_fb                         63 enable(control):0 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 63 enable:10
+  PASS  A    goe2_mc67_fb                         63 enable(control):00 68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc72_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc21_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc5_fb                          63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_mc75_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe2_mc51_fb                         68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc56_fb                         68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc35_fb                         68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc117_fb                        68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_m88_pad                         68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe2_mc40_fb                         68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc24_fb                         68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc115_fb                        68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc99_fb                         68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_m99_pad                         68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe6_mc107_fb                        80 enable(control):0 80 enable:10
+  PASS  A    gnd0_block_a                         79(control):01 16(control):11 27(control):11 25(control):11 16:0101 27:0101 25:0101
+  PASS  A    gnd1_block_a                         79(control):01 46(control):11 46:0101
+  PASS  A    gnd0_only_input                      79(control):01 34:11 80:00
+  PASS  B    oe_pt5_in_sum_func_oe                40(control):10 31 enable:00 40 pad(control):01 31 pad:00
+  PASS  A    pt5_oe_goe_sum                       31(control):0 31:0
+  PASS  A    pt5_oe_goe5_enable                   63 enable(control):01 63 enable:0
+  PASS  A    pt5_oe_goe6_sum                      64(control):0 64:0
+  PASS  A    tff_sum_xor_VCC_pt2_on               22(control):0 22:000010100
+  PASS  A    tff_flb_xor_VCC_pt2_off              21(control):0 21:101000001
+  PASS  B    xor_flb_sum_VCC_pt2_ff_qn_on         22:1111111100000000
+  PASS  A=B  xor_flb_xor_VCC_pt2_ff_qn_off        21:1100110000110011
+  PASS  B    xor_sum_sum_VCC_pt2_ff_qn_on         22:1111111100000000
+  PASS  A=B  xor_sum_xor_VCC_pt2_ff_qn_off        21:1100110000110011
 
   PASS  A    cascade_neighbour                    30(control):1 28(control):0 30:1 28:1
   PASS  A    cascade_chain                        9(control):01 9:1

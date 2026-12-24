@@ -578,7 +578,7 @@ The muxes of the global output enable networks ``GOE1`` to ``GOE6`` are like tho
 
 .. admonition:: Completeness
 
-   On the ATF1502AS and the ATF1504AS every fuse of the ``GOEx`` muxes has a named value. On the ATF1508AS, whose entry was made with a fitter build that only reads TT2 (see :doc:`fitter`), 5 of the 27 fuses of ``GOE1`` to ``GOE5`` and 2 of ``GOE6`` have one, and there is no ``GND0``: with that input the fitter takes a pad as the driver of only one of the muxes it could drive, and a macrocell's feedback hardly ever (``fuzzers/021-goe_mux``). What the other positions select was read on a chip: :ref:`below <schema-goe-survey>`; 47 of them have their name from that, and the database says so in :ref:`device['measured'] <schema-measured>`, where the 78 fuses of these muxes that the device does not have are listed too.
+   On the ATF1502AS and the ATF1504AS every fuse of the ``GOEx`` muxes has a named value. On the ATF1508AS, whose entry was made with a fitter build that only reads TT2 (see :doc:`fitter`), 5 of the 27 fuses of ``GOE1`` to ``GOE5`` and 2 of ``GOE6`` have one, and there is no ``GND0``: with that input the fitter takes a pad as the driver of only one of the muxes it could drive, and a macrocell's feedback hardly ever (``fuzzers/021-goe_mux``). What the other positions select was read on a chip: :ref:`below <schema-goe-survey>`; 57 of them have their name from that, and the database says so in :ref:`device['measured'] <schema-measured>`, where the 78 fuses of these muxes that the device does not have are listed too.
 
 .. _schema-goe-survey:
 
@@ -588,7 +588,7 @@ The 135 positions that the fitter's runs do not name were asked of an ATF1508AS 
 
 The controls came first: of the 27 positions that the database names, the 22 that the bench can move were found as named, in both rounds (19 pads, ``E1_PAD`` and ``C2_PAD`` through wires from two I/O pins, ``MC16_FB``); the five it cannot move (the pads of the JTAG pins and of the board's LED) read constantly 0 or 1; a run with a wrong expectation failed. Then all 162 positions were read in both rounds. No reading was unstable, none fitted no source, and the rounds agree at every position.
 
-.. list-table:: What each position of the ATF1508AS's global output enable muxes selects, as a chip read it (``*``: the database has this name; —: the fuse does not program)
+.. list-table:: What each position of the ATF1508AS's global output enable muxes selects, as a chip read it (``*``: the fitter's runs have this name; —: the fuse does not program)
    :header-rows: 1
 
    * - Position
@@ -599,7 +599,7 @@ The controls came first: of the 27 positions that the database names, the 22 tha
      - ``GOE5``
      - ``GOE6``
    * - 0
-     - always
+     - ``MC112_FB``
      - ``MC19_FB``
      - —
      - —
@@ -608,16 +608,16 @@ The controls came first: of the 27 positions that the database names, the 22 tha
    * - 1
      - ``MC123_FB``
      - ``MC8_FB``
-     - never
+     - ``GND0``
      - ``MC3_FB``
      - ``MC5_FB``
      - —
    * - 2
      - —
-     - never
+     - ``GND0``
      - ``MC3_FB``
      - ``MC21_FB``
-     - never
+     - ``GND0``
      - ``MC128_FB``
    * - 3
      - —
@@ -625,7 +625,7 @@ The controls came first: of the 27 positions that the database names, the 22 tha
      - —
      - —
      - ``M128_PAD`` *
-     - never
+     - ``GND0``
    * - 4
      - ``MC11_FB``
      - ``M125_PAD`` *
@@ -634,14 +634,14 @@ The controls came first: of the 27 positions that the database names, the 22 tha
      - ``MC117_FB``
      - —
    * - 5
-     - never
+     - ``GND0``
      - ``MC99_FB``
      - —
      - —
      - ``M16_PAD`` * (never)
      - —
    * - 6
-     - always
+     - ``MC32_FB``
      - ``M13_PAD`` *
      - ``MC35_FB``
      - ``MC35_FB``
@@ -721,7 +721,7 @@ The controls came first: of the 27 positions that the database names, the 22 tha
      - —
      - —
      - ``M11_PAD`` *
-     - never
+     - ``GND0``
      - —
      - ``M120_PAD``
    * - 18
@@ -737,7 +737,7 @@ The controls came first: of the 27 positions that the database names, the 22 tha
      - ``M109_PAD`` *
      - ``M112_PAD`` * (always)
      - —
-     - always
+     - ``MC48_FB``
    * - 20
      - —
      - —
@@ -772,7 +772,7 @@ The controls came first: of the 27 positions that the database names, the 22 tha
      - ``M61_PAD`` *
      - ``MC53_FB``
      - —
-     - always
+     - ``MC96_FB``
    * - 25
      - —
      - —
@@ -789,8 +789,8 @@ The controls came first: of the 27 positions that the database names, the 22 tha
      - ``MC107_FB``
 
 * **78 fuses do not program.** Written 0, they read back 1, in both rounds (the survey then leaves that mux alone). Every mux has 13 of them: of its 27 positions 14 are there. That makes a mux of the ATF1508AS 13 signals and one position without, beside 8 and one on the ATF1504AS and 4 and one on the ATF1502AS.
-* **44 positions are a feedback** (43 of them without a name from the fitter's runs) and **23 a pad** (4 new: ``M40_PAD``, ``M88_PAD``, ``M99_PAD``, ``M120_PAD``). These 47 are now in the database as values measured on a chip (:ref:`device['measured'] <schema-measured>`), and the cases ``goe_src1`` to ``goe_src9`` of ``tests/bscan/`` set each by its name (not yet run). Further, two are the dedicated pins, where the reading cannot tell the pin from the pad of the I/O pin that the wire starts at (``M86_PAD`` or ``E1_PAD``; ``M85_PAD`` or ``C2_PAD``). Each position was read at least twice, with different codes: 2 times if the fitter's runs have no name for it, 4 or 5 times if they have.
-* **9 never enable**: the three named pads that the bench cannot move and that read 0 (``M16_PAD``, ``M32_PAD``, ``M48_PAD``), and one position of each network (``GOE1`` 5, ``GOE2`` 2, ``GOE3`` 1, ``GOE4`` 17, ``GOE5`` 2, ``GOE6`` 3). **6 always enable**: the two named pads that read 1 (``M112_PAD``, ``M96_PAD``: TDO and TCK), and positions 0 and 6 of ``GOE1`` and 19 and 24 of ``GOE6``. These ten were read in all 176 states of both rounds; what they are was not found, since nothing that the bench can move moves them. What was not tried: a code for the macrocells of the JTAG pins (it changes their product term fuses; the designs for it are written, with a guard of their own, and have not run), the polarity option on for the positions that never enable (likewise), and the pads that have no pin in this package.
+* **44 positions are a feedback** (43 of them without a name from the fitter's runs) and **23 a pad** (4 new: ``M40_PAD``, ``M88_PAD``, ``M99_PAD``, ``M120_PAD``). These 47 are in the database as values measured on a chip (:ref:`device['measured'] <schema-measured>`), and the cases ``goe_src1`` to ``goe_src9`` of ``tests/bscan/`` set each by its name (run on the chip, 2026-12-23: each enables its output when its source is 1, and no other network's). Further, two are the dedicated pins, where the reading cannot tell the pin from the pad of the I/O pin that the wire starts at (``M86_PAD`` or ``E1_PAD``; ``M85_PAD`` or ``C2_PAD``). Each position was read at least twice, with different codes: 2 times if the fitter's runs have no name for it, 4 or 5 times if they have.
+* **9 never enable**: the three named pads that the bench cannot move and that read 0 (``M16_PAD``, ``M32_PAD``, ``M48_PAD``), and one position of each network (``GOE1`` 5, ``GOE2`` 2, ``GOE3`` 1, ``GOE4`` 17, ``GOE5`` 2, ``GOE6`` 3). **6 always enable**: the two named pads that read 1 (``M112_PAD``, ``M96_PAD``: TDO and TCK), and positions 0 and 6 of ``GOE1`` and 19 and 24 of ``GOE6``. These ten were read in all 176 states of both rounds; what they are was not found there, since nothing that those rounds move moves them. They were settled afterwards, on the same chip, by designs made for them: see below. What was not tried at all: the pads that have no pin in this package; nothing suggests that a position selects one.
 
 The pattern is regular. Every network has two groups of four feedbacks and one group of four pads, each group of one place in the logic block (the 3rd, 5th, 8th, 11th, 13th or 16th macrocell) and of the blocks A, C, F, H or B, D, E, G, and with them a fifth pad or a dedicated pin:
 
@@ -835,9 +835,9 @@ The pattern is regular. Every network has two groups of four feedbacks and one g
 
 The smaller devices, whose muxes the database names in full, are built the same way with smaller groups: on the ATF1504AS a group is mostly two macrocells of one place in the block, of the blocks A and D or B and C (a few are alone), on the ATF1502AS it is the two of blocks A and B, and there too two of the muxes have a dedicated pin and every mux one ``GND0``. A feedback or a pad is on more than one network only on the larger two: the eight macrocells that are the third of their block are each on two networks of the ATF1508AS. And all 74 feedbacks and pads of the ATF1508AS's muxes are at a position at which a line of the interconnect has the same signal (61) or next to one (13); for the names of the ATF1504AS that is 36 and 11 of 48, for the ATF1502AS 19 and 5 of 24.
 
-.. admonition:: Predicted, not read
+.. admonition:: Predicted, then read
 
-   The two regularities leave one reading for the ten positions that were not identified. The groups of ``GOE1`` and ``GOE6`` that have only two feedbacks lack exactly the macrocells of the JTAG pins (``MC32`` and ``MC112``; ``MC48`` and ``MC96``), whose feedback is constant in the survey's designs, and those networks have two positions each that always enable; the interconnect has ``MC112_FB`` at position 0, ``MC32_FB`` at 6, ``MC48_FB`` at 20 and ``MC96_FB`` at 24 and 25. So ``GOE1`` 0 would be ``MC112_FB``, ``GOE1`` 6 ``MC32_FB``, ``GOE6`` 19 ``MC48_FB`` and ``GOE6`` 24 ``MC96_FB``. And the one position of each network that never enables would be its ``GND0``. No reading shows either, and neither is in the database.
+   The two regularities leave one reading for the ten positions that the first two rounds did not identify. The groups of ``GOE1`` and ``GOE6`` that have only two feedbacks lack exactly the macrocells of the JTAG pins (``MC32`` and ``MC112``; ``MC48`` and ``MC96``), whose feedback is constant in the survey's designs, and those networks have two positions each that always enable; the interconnect has ``MC112_FB`` at position 0, ``MC32_FB`` at 6, ``MC48_FB`` at 20 and ``MC96_FB`` at 24 and 25. So ``GOE1`` 0 would be ``MC112_FB``, ``GOE1`` 6 ``MC32_FB``, ``GOE6`` 19 ``MC48_FB`` and ``GOE6`` 24 ``MC96_FB``, and the one position of each network that never enables would be its ``GND0``. That was written before any reading showed it. The readings came on 2026-12-23 (the designs that ``tests/bscan/goe_survey/README.txt`` describes; by then the bench had its Pico, and the rounds for it leave twelve pins alone): with a code for the macrocells of the JTAG pins, in two rounds, the four positions are those four feedbacks, each at the predicted position; with the polarity option on, in two rounds, an output on a network at its never-position is always enabled. The table above has them, and so has the database.
 
 Option ``switch['invert']``
 ---------------------------
@@ -981,19 +981,21 @@ Node ``device['measured']``
 
 This node lists what is in the database because a chip was asked, and not because a fit showed it or the layout rule gives it. It is present only where there is such a thing: in the ATF1508AS, for its global output enable muxes. Everything that neither this node nor :ref:`device['derived'] <schema-derived>` lists was found by the fuzzers in the fitter's output.
 
-``measured['globals']`` maps the name of a global network to ``{'mux': {...}}``, and that maps a value's name of the network's mux (``device['globals'][network]['mux']['values']``) to what read it: the directory of ``tests/bscan/`` that has the method and the recorded readings. In the ATF1508AS these are 47 values, 43 feedbacks and 4 pads, on ``GOE1`` to ``GOE6`` (6, 8, 8, 8, 8 and 9), all from ``tests/bscan/goe_survey``.
+``measured['globals']`` maps the name of a global network to ``{'mux': {...}}``, and that maps a value's name of the network's mux (``device['globals'][network]['mux']['values']``) to what read it: the directory of ``tests/bscan/`` that has the method and the recorded readings. In the ATF1508AS these are 57 values, 47 feedbacks, 4 pads and ``GND0`` on each of ``GOE1`` to ``GOE6`` (9, 9, 9, 9, 9 and 12), all from ``tests/bscan/goe_survey``. With the 27 values of the fitter's runs every mux has 14 positions named, and its other 13 fuses are the absent ones.
 
 ``measured['absent']`` maps such a directory to a sorted list of fuses that are **not there**: fuses of the fuse map that the device does not have. In the ATF1508AS these are 78 fuses of the global output enable muxes, 13 of the 27 of every mux. How it is known: written 0, such a fuse read back 1, in every programming that tried, at least two (two rounds of the survey); no value of the database has such a fuse at 0. A fuse map with one of them at 0 does not verify. It is known for one chip.
 
 Both are written by ``fuzzers/038-goe_survey``, the last step of the database's build, which computes them from the recorded readings alone and writes nothing unless the readings are consistent: every position that the fitter's runs name, and that the bench could move, was found as named in every reading of it (the controls); every position of every mux was read in two rounds, and no two readings of a position contradict each other; no name is given twice. What vouches for a value:
 
 * a feedback was named by two rounds, in which its macrocell answered to different codes on different pads, read through different outputs;
-* a pad was named by every round that could drive it. For 3 of the 4 that is two rounds; ``M99_PAD`` on ``GOE6`` was named by one, the other round having one of its outputs on that pad (it read constantly 0 there, as it has to);
+* a pad was named by every round that could drive it: two rounds for each of the four (``M99_PAD`` on ``GOE6`` by the first round and by a round made for it, the second round having one of its outputs on that pad);
+* the four feedbacks of the macrocells of the JTAG pins (``MC112_FB`` and ``MC32_FB`` on ``GOE1``, ``MC48_FB`` and ``MC96_FB`` on ``GOE6``) were named by two rounds that give those macrocells a code as well, which the survey's first two rounds do not (their product terms get power, the XOR term takes the sum, ``PT1`` is the code; nothing else of them is changed, as the vendor's fitter itself has them when it puts logic there with the JTAG pins kept). Before that, those four positions read "always enabled";
+* ``GND0`` is a network's one position that never enabled an output with the polarity option off, in two rounds, and always did with the option on, in two rounds: the two readings that the name stands for on the smaller devices;
 * the survey, read in the same two rounds, found all 22 values of the fitter's runs that the bench can move, as named.
 
 One chip was read, an ATF1508AS in PLCC84, on 2026-12-23; :ref:`the survey <schema-goe-survey>` has the method and the table.
 
-Not in the database, because no reading shows it yet: a name for the one position of each network that never enables (``GND0`` by the pattern of the smaller devices: it wants a reading with the polarity option on), and for the four positions that always enable (by the pattern the feedbacks of the macrocells of the JTAG pins: it wants those macrocells to answer to a code). The step adds each when readings that show it are recorded, and not before; the designs for both are in ``tests/bscan/goe_survey`` and have not run.
+Nothing is in the database on the strength of a pattern alone. The pattern of the first 47 predicted the last ten (the four feedbacks, with their positions, and the six grounds); the step added them when the readings that show them were recorded, on 2026-12-23, and not before.
 
 Node ``device['idcodes']``
 ==========================
