@@ -19,7 +19,8 @@ from util.bscancase import Case
 
 PT1_MUX = 'sum'
 A, B, C, R, S = 44, 45, 46, 48, 49
-PADS = [41, 40, 39, 37, 36, 35, 34, 33, 31, 30, 29, 28, 27, 25, 24, 63]
+# (pins 22 and 21 where this had 33 and 24 until 2026-12-23: those two go to the bench's Pico)
+PADS = [41, 40, 39, 37, 36, 35, 34, 22, 31, 30, 29, 28, 27, 25, 21, 63]
 COMBINATIONS = list(itertools.product(('sum', 'xor'), ('sum', 'VCC_pt2'),
                                       ('VCC_pt12', 'ff_qn'), ('off', 'on')))
 

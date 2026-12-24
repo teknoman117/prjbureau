@@ -130,11 +130,10 @@ class Design:
         """Give every macrocell that the design has not made the one term `signal`, its output
         off: its feedback is then the complement of the signal, where the fitter's unused
         macrocell has a constant. Left as they are: the macrocells of `keep`, those of the
-        JTAG pins, and those of the pins that the bench does not let a case drive or that
-        start a bridge. The names of the macrocells filled."""
+        JTAG pins, and those of the pins that start a bridge. The names of the macrocells
+        filled."""
         specials = self.device['specials']
         left = {self.macrocell_of[specials[name]] for name in ('TDI', 'TMS', 'TCK', 'TDO')}
-        left |= {self.mc(pin) for pin in self.bench['do_not_drive']}
         left |= {self.mc(bridge['from']) for bridge in self.bench['bridges']}
         filled = []
         for name, macrocell in self.device['macrocells'].items():
@@ -144,6 +143,15 @@ class Design:
             self.term(name, 'PT1', signal)
             filled.append(name)
         return filled
+
+    def show(self, source, pin):
+        """Show the feedback of a macrocell on the pad of another one, where the first has no
+        pin that a design may drive: the macrocell of `pin` has that feedback as its only term
+        and xor_invert on, so that its pad is the feedback itself (not its complement, which
+        `macrocell` alone would show). The name of the showing macrocell."""
+        name = self.macrocell(pin, xor_invert='on')
+        self.term(name, 'PT1', self.fb(source))
+        return name
 
     def unused(self, pin_or_name):
         """Make a macrocell what the fitter makes of one it does not use."""
@@ -238,6 +246,13 @@ class Case:
         return pins
 
 
+def waiting(case, bench):
+    """Why a case cannot be run on this bench: it drives pins that the bench does not let the
+    boundary register drive ({pin: the bench's reason}). Such a case waits; it is not wrong."""
+    return {pin: bench['do_not_drive'][pin] for pin in sorted(case.driven_pins(), key=int)
+            if pin in bench['do_not_drive']}
+
+
 def load(directory):
     """(module, cases) of a directory of tests/bscan/."""
     path = os.path.join(cases_dir, directory, 'case.py')
@@ -286,8 +301,7 @@ def static_check(directory, bench):
             if pin not in bsdl.output:
                 problems.append(f"{case.name}: pin {pin} cannot be driven")
             elif pin in bench['do_not_drive']:
-                problems.append(f"{case.name}: pin {pin} is not to be driven "
-                                f"({bench['do_not_drive'][pin]})")
+                pass        # the case waits (`waiting`): it is not run on this bench
             elif design._get(design.device['macrocells'][design.mc(pin)]['oe_mux']) != 'GND':
                 problems.append(f"{case.name}: the design drives pin {pin} too")
             elif pin in bridged and bridged[pin] not in map(str, case.bridges):
@@ -355,10 +369,20 @@ def run_design(openocd, chip, directory, bench, names=None, expect={}, before=No
         for problem in problems:
             out(f"{directory}: {problem}")
         return {case.name: ('FAIL', None) for case in cases}
-    bscan.program(openocd, os.path.join(cases_dir, directory, 'design.jed'), bench)
     results = {}
-    for case in cases:
-        if names and case.name not in names and directory not in names:
+    wanted = [case for case in cases
+              if not (names and case.name not in names and directory not in names)]
+    for case in wanted:
+        if waiting(case, bench):
+            pins = ', '.join(waiting(case, bench))
+            out(f"WAIT {case.name}: it needs pin {pins} driven, which this bench does not let "
+                f"the boundary register do")
+            results[case.name] = ('WAIT', None)
+    if all(case.name in results for case in wanted):
+        return results              # nothing to run: the design is not programmed
+    bscan.program(openocd, os.path.join(cases_dir, directory, 'design.jed'), bench)
+    for case in wanted:
+        if case.name in results:
             continue
         verdict, outcome, lines = run_case(chip, case, before)
         if verdict == 'PASS' and case.name in expect and expect[case.name] != outcome:
@@ -473,7 +497,9 @@ def main():
         for directory in chosen:
             for case in load(directory)[1]:
                 bridges = ', '.join(f"pin {pin}" for pin in case.bridges) or 'none'
-                print(f"{directory}/{case.name} (bridges: {bridges}): {case.question}")
+                waits = f"; WAITS for pin {', '.join(waiting(case, bench))}" \
+                    if waiting(case, bench) else ''
+                print(f"{directory}/{case.name} (bridges: {bridges}{waits}): {case.question}")
         return
     if args.command == 'build':
         for directory in directories():
@@ -515,8 +541,11 @@ def main():
         finally:
             openocd.close()
     passed = sum(verdict == 'PASS' for verdict, _ in results.values())
-    print(f"{passed} of {len(results)} cases PASS")
-    raise SystemExit(0 if passed == len(results) else 1)
+    waits = sum(verdict == 'WAIT' for verdict, _ in results.values())
+    print(f"{passed} of {len(results) - waits} cases PASS"
+          + (f"; {waits} wait for a pin that this bench does not let a case drive"
+             if waits else ''))
+    raise SystemExit(0 if passed == len(results) - waits else 1)
 
 
 if __name__ == '__main__':

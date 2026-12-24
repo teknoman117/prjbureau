@@ -13,7 +13,7 @@
 from util.bscancase import Case
 
 R, S, G = 48, 49, 18
-CONFIGS = [('gnd', 'GND', 41, 40, 39, 37), ('goe', 'GOE1', 36, 35, 34, 33)]
+CONFIGS = [('gnd', 'GND', 41, 40, 39, 37), ('goe', 'GOE1', 36, 35, 34, 31)]
 
 
 def design(d):

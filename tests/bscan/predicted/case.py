@@ -11,24 +11,24 @@
 #       sum is empty, so its combinatorial function is constantly 1 (the complement of an
 #       empty sum). d_mux is `fast` and dfast_mux `pt2`, with PT2 = pin 45: if the fuses are
 #       those options the register loads pin 45, if not it loads 1. Its feedback (fb_mux sync)
-#       is shown, complemented, on a pin: MC2 on pin 12 (MC3), MC7 on pin 60 (MC93), MC82 on
-#       pin 61 (MC94), MC87 on pin 58 (MC91). MC5 (pin 11, shown on pin 10 by MC6) is the same
+#       is shown, complemented, on a pin: MC2 on pin 16 (MC27), MC7 on pin 60 (MC93), MC82 on
+#       pin 61 (MC94), MC87 on pin 58 (MC91). MC5 (shown on pin 18 by MC24) is the same
 #       with the fuses that the fitter gave for a macrocell that has a pin: the control.
 #       Until 2026-12-23 the design set the fuses of MC2 by number, from the rule; with the
 #       names the fuse map of that design was the same, fuse for fuse.
 #       In all of these the dfast_mux fuse has the value that the fitter left there (`pt2` is
 #       the value of an unused macrocell's fuse): they show the d_mux fuse. For the dfast_mux
-#       fuse, MC10 (odd index, first half; shown on pin 5 by MC14) and MC95 (even, second
+#       fuse, MC10 (odd index, first half; shown on pin 17 by MC25) and MC95 (even, second
 #       half; shown on pin 63 by MC97) are the same with dfast_mux `pad`: if the fuse is that
 #       option, the register no longer loads PT2 (what it loads from a pad that has no pin,
 #       the case does not say); if not, it loads PT2 as before. MC17 (pin 22, shown on pin 21
 #       by MC19) is the control: a macrocell with a pin and the same options loads its pin.
 #   MC88_FB at the one unnamed position 6 of block A (line 24). MC88's feedback is pin 44's
-#       level (its own output is off); MC11 (pin 8) has that line as its only term and shows
+#       level (its own output is off); MC11 (shown on pin 20) has that line as its only term and shows
 #       its complement.
 #   An unnamed position that the analysis takes for one without a signal (block A, line 36,
-#       position 3), and for comparison a GND0 position (line 2, position 3): MC13 (pin 6) and
-#       MC8 (pin 9) each show the complement of their line. A line that carries nothing is low
+#       position 3), and for comparison a GND0 position (line 2, position 3): MC13 (shown on pin 27) and
+#       MC8 (shown on pin 25) each show the complement of their line. A line that carries nothing is low
 #       (as GND0 is said to be): the pad then reads 1 whatever the inputs are.
 #
 # low_power of a macrocell without a pin has no effect that a boundary scan can see.
@@ -37,9 +37,13 @@ from util.bscancase import Case
 
 DEFAULT = False
 B, K, A = 45, 50, 44
-PINLESS = {'MC2': 12, 'MC7': 60, 'MC82': 61, 'MC87': 58}     # macrocell: the pin that shows it
-FROM_PAD = {'MC10': 5, 'MC95': 63}          # the same with dfast_mux `pad`
+PINLESS = {'MC2': 16, 'MC7': 60, 'MC82': 61, 'MC87': 58}     # macrocell: the pin that shows it
+FROM_PAD = {'MC10': 17, 'MC95': 63}          # the same with dfast_mux `pad`
 PAD, PAD_SHOWN = 22, 21                     # the control of those: MC17, shown by MC19
+# Until 2026-12-23 the pins of block A showed these: 12, 10, 5, 8, 6, 9. They go to the bench's
+# Pico now, and macrocells of blocks B and C show them instead.
+CONTROL_SHOWN = 18                          # MC5, the control of d_mux
+LINE_MC88, LINE_UNNAMED, LINE_GND0 = 20, 27, 25
 
 
 def line(d, block, index, position):
@@ -86,18 +90,18 @@ def design(d):
     d.macrocell('MC5', fb_mux='sync', d_mux='fast', dfast_mux='pt2', oe_mux='GND')
     d.term('MC5', 'PT2', d.net(B))
     d.term('MC5', 'PT4', d.net(K))
-    d.macrocell('MC6')
-    d.term('MC6', 'PT1', d.fb('MC5'))
+    d.macrocell(CONTROL_SHOWN)
+    d.term(CONTROL_SHOWN, 'PT1', d.fb('MC5'))
 
     d.macrocell('MC88', oe_mux='GND')
     d.term('MC88', 'PT1', '!' + d.net(A))
-    d.macrocell('MC11')
-    term_of_line(d, 'MC11', 'PT1', 'A', mc88)
-
-    d.macrocell('MC13')
-    term_of_line(d, 'MC13', 'PT1', 'A', unnamed)
-    d.macrocell('MC8')
-    term_of_line(d, 'MC8', 'PT1', 'A', gnd0)
+    # block A has no pin that a design may drive on this bench: the macrocells that read its
+    # lines are shown by macrocells of block B and C (Design.show)
+    for reader, shown, switch in (('MC11', LINE_MC88, mc88), ('MC13', LINE_UNNAMED, unnamed),
+                                  ('MC8', LINE_GND0, gnd0)):
+        d.macrocell(reader, oe_mux='GND')
+        term_of_line(d, reader, 'PT1', 'A', switch)
+        d.show(reader, shown)
 
 
 def d_mux(name, macrocell, of_class):
@@ -106,11 +110,11 @@ def d_mux(name, macrocell, of_class):
                 f"a macrocell without a pin ({macrocell}{of_class}) those options?",
                 A="yes: its register loads PT2", B="no: it loads its combinatorial function, 1",
                 steps=[
-                    ('drive', {B: 0, K: 0, A: 0}), ('pulse', K), ('check', {10: 1}),
+                    ('drive', {B: 0, K: 0, A: 0}), ('pulse', K), ('check', {CONTROL_SHOWN: 1}),
                     ('read', {pin: {'A': 1, 'B': 0}}),
-                    ('drive', {B: 1}), ('pulse', K), ('check', {10: 0}),
+                    ('drive', {B: 1}), ('pulse', K), ('check', {CONTROL_SHOWN: 0}),
                     ('read', {pin: {'A': 0, 'B': 0}}),
-                    ('drive', {B: 0}), ('pulse', K), ('check', {10: 1}),
+                    ('drive', {B: 0}), ('pulse', K), ('check', {CONTROL_SHOWN: 1}),
                     ('read', {pin: {'A': 1, 'B': 0}}),
                 ])
 
@@ -142,16 +146,16 @@ CASES = [
          "MC88?",
          A="yes: the line follows it", B="no: the line does not change",
          steps=[
-             ('drive', {A: 0, B: 0, K: 0}), ('read', {8: {'A': 1, 'B': 'ANY'}}),
-             ('drive', {A: 1}), ('read', {8: {'A': 0, 'B': 'SAME'}}),
-             ('drive', {A: 0}), ('read', {8: {'A': 1, 'B': 'SAME'}}),
+             ('drive', {A: 0, B: 0, K: 0}), ('read', {LINE_MC88: {'A': 1, 'B': 'ANY'}}),
+             ('drive', {A: 1}), ('read', {LINE_MC88: {'A': 0, 'B': 'SAME'}}),
+             ('drive', {A: 0}), ('read', {LINE_MC88: {'A': 1, 'B': 'SAME'}}),
          ]),
     Case('predicted_spare', "Does the unnamed position 3 of line 36 of block A carry nothing, "
          "as a GND0 position does (the line low)?",
          A="yes: both lines are low", B="no: the unnamed one is not low",
          steps=[
-             ('drive', {A: 0, B: 0, K: 0}), ('check', {9: 1}), ('read', {6: {'A': 1, 'B': 0}}),
-             ('drive', {A: 1, B: 1}), ('check', {9: 1}), ('read', {6: {'A': 1, 'B': 0}}),
+             ('drive', {A: 0, B: 0, K: 0}), ('check', {LINE_GND0: 1}), ('read', {LINE_UNNAMED: {'A': 1, 'B': 0}}),
+             ('drive', {A: 1, B: 1}), ('check', {LINE_GND0: 1}), ('read', {LINE_UNNAMED: {'A': 1, 'B': 0}}),
              ('drive', {A: 0, B: 0}),
          ]),
 ]

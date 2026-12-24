@@ -12,15 +12,15 @@
 from util.bscancase import Case
 
 ROUNDS = {
-    1: [("GOE1", "MC123_FB", 44), ("GOE2", "MC19_FB", 49), ("GOE3", "MC3_FB", 51), ("GOE4", "MC101_FB", 10), ("GOE5", "MC85_FB", 6), ("GOE6", "MC128_FB", 5)],
-    2: [("GOE1", "MC11_FB", 44), ("GOE2", "MC8_FB", 49), ("GOE3", "MC35_FB", 51), ("GOE4", "MC83_FB", 10), ("GOE5", "MC67_FB", 6), ("GOE6", "M120_PAD", 76)],
-    3: [("GOE1", "MC43_FB", 44), ("GOE2", "MC120_FB", 49), ("GOE3", "MC115_FB", 51), ("GOE4", "MC69_FB", 10), ("GOE5", "MC51_FB", 6), ("GOE6", "MC27_FB", 5)],
-    4: [("GOE1", "MC64_FB", 44), ("GOE2", "MC99_FB", 49), ("GOE3", "MC104_FB", 51), ("GOE4", "MC53_FB", 10), ("GOE5", "MC37_FB", 6), ("GOE6", "M40_PAD", 28)],
-    5: [("GOE1", "MC80_FB", 44), ("GOE2", "MC88_FB", 49), ("GOE3", "MC83_FB", 51), ("GOE4", "MC3_FB", 10), ("GOE5", "MC19_FB", 6), ("GOE6", "MC59_FB", 5)],
-    6: [("GOE1", "MC91_FB", 44), ("GOE2", "MC67_FB", 49), ("GOE3", "MC72_FB", 51), ("GOE4", "MC21_FB", 10), ("GOE5", "MC5_FB", 6), ("GOE6", "MC75_FB", 5)],
-    7: [("GOE2", "MC51_FB", 49), ("GOE3", "MC56_FB", 51), ("GOE4", "MC35_FB", 10), ("GOE5", "MC117_FB", 6), ("GOE6", "M88_PAD", 57)],
-    8: [("GOE2", "MC40_FB", 49), ("GOE3", "MC24_FB", 51), ("GOE4", "MC115_FB", 10), ("GOE5", "MC99_FB", 6), ("GOE6", "M99_PAD", 64)],
-    9: [("GOE6", "MC107_FB", 5)],
+    1: [("GOE1", "MC123_FB", 44), ("GOE2", "MC19_FB", 49), ("GOE3", "MC3_FB", 51), ("GOE4", "MC101_FB", 46), ("GOE5", "MC85_FB", 48), ("GOE6", "MC128_FB", 52)],
+    2: [("GOE1", "MC11_FB", 44), ("GOE2", "MC8_FB", 49), ("GOE3", "MC35_FB", 51), ("GOE4", "MC83_FB", 46), ("GOE5", "MC67_FB", 48), ("GOE6", "M120_PAD", 76)],
+    3: [("GOE1", "MC43_FB", 44), ("GOE2", "MC120_FB", 49), ("GOE3", "MC115_FB", 51), ("GOE4", "MC69_FB", 46), ("GOE5", "MC51_FB", 48), ("GOE6", "MC27_FB", 52)],
+    4: [("GOE1", "MC64_FB", 44), ("GOE2", "MC99_FB", 49), ("GOE3", "MC104_FB", 51), ("GOE4", "MC53_FB", 46), ("GOE5", "MC37_FB", 48), ("GOE6", "M40_PAD", 28)],
+    5: [("GOE1", "MC80_FB", 44), ("GOE2", "MC88_FB", 49), ("GOE3", "MC83_FB", 51), ("GOE4", "MC3_FB", 46), ("GOE5", "MC19_FB", 48), ("GOE6", "MC59_FB", 52)],
+    6: [("GOE1", "MC91_FB", 44), ("GOE2", "MC67_FB", 49), ("GOE3", "MC72_FB", 51), ("GOE4", "MC21_FB", 46), ("GOE5", "MC5_FB", 48), ("GOE6", "MC75_FB", 52)],
+    7: [("GOE2", "MC51_FB", 49), ("GOE3", "MC56_FB", 51), ("GOE4", "MC35_FB", 46), ("GOE5", "MC117_FB", 48), ("GOE6", "M88_PAD", 57)],
+    8: [("GOE2", "MC40_FB", 49), ("GOE3", "MC24_FB", 51), ("GOE4", "MC115_FB", 46), ("GOE5", "MC99_FB", 48), ("GOE6", "M99_PAD", 64)],
+    9: [("GOE6", "MC107_FB", 52)],
 }
 OUTPUT = {'GOE1': 63, 'GOE2': 68, 'GOE3': 70, 'GOE4': 75, 'GOE5': 79, 'GOE6': 80}
 NETWORKS = ROUNDS[1]

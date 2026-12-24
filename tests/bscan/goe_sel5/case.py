@@ -4,12 +4,15 @@
 #
 # An output for each network (pins 63, 64, 65, 68, 69, 73, for GOE1 to GOE6), enabled by it
 # alone; the networks' polarity option is off. What is read is each output's control cell.
+# Rounds 6 and 7 are the values whose pad is a pin that the bench's Pico is wired to since
+# 2026-12-23 (M13, M11, M64, M8 from goe_off; M128 and M29 from rounds 2 and 3): their cases
+# wait until something may drive those pins.
 # MC16_FB is the feedback of MC16, which is made the level of pin 44 here (its own output is
 # off: its pad, pin 4, has the board's LED).
 
 from util.bscancase import Case
 
-ROUNDS = {2: [("GOE1", "M104_PAD", 67), ("GOE2", "M125_PAD", 79), ("GOE3", "M109_PAD", 70), ("GOE4", "M80_PAD", 52), ("GOE5", "M128_PAD", 81), ("GOE6", "MC16_FB", 44)], 3: [("GOE1", "M56_PAD", 37), ("GOE2", "M27_PAD", 16), ("GOE3", "M29_PAD", 15)], 4: [("GOE1", "M72_PAD", 48), ("GOE2", "M45_PAD", 25), ("GOE3", "M61_PAD", 34)], 5: [("GOE2", "M93_PAD", 60), ("GOE3", "M77_PAD", 51)]}
+ROUNDS = {2: [("GOE1", "M104_PAD", 67), ("GOE2", "M125_PAD", 79), ("GOE3", "M109_PAD", 70), ("GOE4", "M80_PAD", 52), ("GOE6", "MC16_FB", 44)], 3: [("GOE1", "M56_PAD", 37), ("GOE2", "M27_PAD", 16)], 4: [("GOE1", "M72_PAD", 48), ("GOE2", "M45_PAD", 25), ("GOE3", "M61_PAD", 34)], 5: [("GOE2", "M93_PAD", 60), ("GOE3", "M77_PAD", 51)], 6: [("GOE2", "M13_PAD", 6), ("GOE3", "M11_PAD", 8), ("GOE4", "M64_PAD", 33), ("GOE5", "M128_PAD", 81), ("GOE6", "M8_PAD", 9)], 7: [("GOE3", "M29_PAD", 15)]}
 OUTPUT = {'GOE1': 63, 'GOE2': 64, 'GOE3': 65, 'GOE4': 68, 'GOE5': 69, 'GOE6': 73}
 NETWORKS = ROUNDS[5]
 

@@ -7,8 +7,9 @@
 #
 #   which neighbour   MC38 (pin 29) hands on pin 44. MC37 (pin 30) is the one before it;
 #                     MC39, the one after it, is shown on pin 28 (MC40).
-#   how far           MC5 (pin 11) hands on pin 44 to MC6 (pin 10), which has pin 45 as its own
-#                     term and hands on too; MC7 is shown on pin 9 (MC8).
+#   how far           MC101 (pin 65) hands on pin 44 to MC102, which has pin 45 as its own
+#                     term and hands on too; MC103 is shown on pin 67 (MC104). (In block A,
+#                     MC5 to MC8, until 2026-12-23: its pins go to the bench's Pico now.)
 #   8 into 9          MC24 (pin 18), the eighth macrocell of block B, hands on pin 44; MC25
 #                     (pin 17) is the ninth.
 
@@ -25,13 +26,13 @@ def design(d):
     d.macrocell('MC40')
     d.term('MC40', 'PT1', d.fb('MC39'))
 
-    d.macrocell('MC5', xor_a_mux='VCC_pt2', oe_mux='GND')
-    d.term('MC5', 'PT1', d.net(A))
-    d.macrocell('MC6', xor_a_mux='VCC_pt2', oe_mux='GND')
-    d.term('MC6', 'PT1', d.net(B))
-    d.macrocell('MC7')
-    d.macrocell('MC8')
-    d.term('MC8', 'PT1', d.fb('MC7'))
+    d.macrocell('MC101', xor_a_mux='VCC_pt2', oe_mux='GND')
+    d.term('MC101', 'PT1', d.net(A))
+    d.macrocell('MC102', xor_a_mux='VCC_pt2', oe_mux='GND')
+    d.term('MC102', 'PT1', d.net(B))
+    d.macrocell('MC103')
+    d.macrocell('MC104')
+    d.term('MC104', 'PT1', d.fb('MC103'))
 
     d.macrocell('MC24', xor_a_mux='VCC_pt2', oe_mux='GND')
     d.term('MC24', 'PT1', d.net(A))
@@ -48,12 +49,12 @@ CASES = [
              ('drive', {A: 0}),
          ]),
     Case('cascade_chain', "Does a macrocell that hands its sum on hand on what it receives as "
-         "well (MC5 into MC6 into MC7)?",
+         "well (MC101 into MC102 into MC103)?",
          A="yes: the third has the sums of both", B="no: only that of the second",
          steps=[
-             ('drive', {A: 0, B: 0}), ('check', {9: 0}),
-             ('drive', {B: 1}), ('check', {9: 1}),
-             ('drive', {A: 1, B: 0}), ('read', {9: {'A': 1, 'B': 0}}),
+             ('drive', {A: 0, B: 0}), ('check', {67: 0}),
+             ('drive', {B: 1}), ('check', {67: 1}),
+             ('drive', {A: 1, B: 0}), ('read', {67: {'A': 1, 'B': 0}}),
              ('drive', {A: 0}),
          ]),
     Case('cascade_8_to_9', "Does the eighth macrocell of a logic block hand its sum to the ninth "

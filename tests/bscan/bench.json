@@ -3,14 +3,40 @@
   "part": "ATF1508AS",
   "package": "PLCC84",
   "openocd": {"config": ["interface/ftdi/um232h.cfg"], "speed_khz": 400},
+  "supply": {
+    "VCCIO": "3.3 V, from the on-board regulator of the Raspberry Pi Pico (since 2026-12-23): the chip's I/O has no supply while the Pico has none. The sessions of 2026-12-22 and of 2026-12-23 before the Pico ran on the bench as it was then; its I/O supply was not recorded."
+  },
   "board": {
     "83": "the board's oscillator (66.6 MHz): the first global clock pin is always clocked",
     "84": "the board's jumper for 12 V on this pin (recovery of a device without JTAG pins): in its normal position",
-    "4": "the board's LED"
+    "4": "the board's LED; GPIO8 of the Raspberry Pi Pico",
+    "5": "GPIO9 of the Raspberry Pi Pico",
+    "6": "GPIO10 of the Raspberry Pi Pico",
+    "8": "GPIO11 of the Raspberry Pi Pico",
+    "9": "GPIO12 of the Raspberry Pi Pico",
+    "10": "GPIO13 of the Raspberry Pi Pico",
+    "11": "GPIO14 of the Raspberry Pi Pico",
+    "12": "GPIO15 of the Raspberry Pi Pico",
+    "24": "GPIO16 of the Raspberry Pi Pico",
+    "15": "GPIO17 of the Raspberry Pi Pico",
+    "81": "GPIO18 of the Raspberry Pi Pico (this pin is the third global clock, GCLK3)",
+    "33": "GPIO19 of the Raspberry Pi Pico"
   },
   "do_not_drive": {
-    "4": "the board's LED is on it"
+    "4": "the board's LED is on it, and GPIO8 of the Pico",
+    "5": "GPIO9 of the Pico is on it",
+    "6": "GPIO10 of the Pico is on it",
+    "8": "GPIO11 of the Pico is on it",
+    "9": "GPIO12 of the Pico is on it",
+    "10": "GPIO13 of the Pico is on it",
+    "11": "GPIO14 of the Pico is on it",
+    "12": "GPIO15 of the Pico is on it",
+    "15": "GPIO17 of the Pico is on it",
+    "24": "GPIO16 of the Pico is on it",
+    "33": "GPIO19 of the Pico is on it",
+    "81": "GPIO18 of the Pico is on it"
   },
+  "do_not_drive_why": "A Raspberry Pi Pico (RP2040) was wired to these twelve pins on 2026-12-23. Its GPIOs are 3.3 V and may be driving; the CPLD is a 5 V part. Until the board's levels and the Pico's firmware are known, nothing on the CPLD's side drives them: no design enables their outputs and the boundary register does not drive them.",
   "bridges": [
     {"from": 54, "to": 1, "for": "the global clear pin (GCLR)"},
     {"from": 55, "to": 2, "for": "the second global clock and output enable pin (GCLK2/OE2)"},

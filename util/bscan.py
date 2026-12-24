@@ -257,9 +257,16 @@ class Chip:
     the pins given are driven to their levels and every other pin is released, until
     `release()`. `read()` reads while the pins are taken over."""
 
-    def __init__(self, openocd, bsdl, tap='cpld.tap'):
+    def __init__(self, openocd, bsdl, tap='cpld.tap', forbidden=()):
         self.openocd, self.bsdl, self.tap = openocd, bsdl, tap
         self.driven = None          # {pin: level} while the pins are taken over
+        # the pins that the bench does not let the boundary register drive (bench.json)
+        self.forbidden = {str(pin) for pin in forbidden}
+
+    def _allowed(self, levels, allow=()):
+        for pin, level in levels.items():
+            if level is not None and str(pin) in self.forbidden and str(pin) not in allow:
+                raise Refused(f"pin {pin} is not to be driven on this bench")
 
     def _instruction(self, name):
         self.openocd.command(f"irscan {self.tap} 0x{self.bsdl.instructions[name]:x}")
@@ -277,10 +284,11 @@ class Chip:
         self._instruction('SAMPLE')
         return self.bsdl.readings(self._scan(self.bsdl.vector({})))
 
-    def drive(self, levels={}, **more):
+    def drive(self, levels={}, _allow=(), **more):
         """Take the pins over, or change what is driven: the pins of `levels` ({pin: level})
         are driven, in addition to those driven already; a level of None releases a pin."""
         levels = {str(pin): level for pin, level in {**levels, **more}.items()}
+        self._allowed(levels, _allow)
         driven = dict(self.driven or {})
         for pin, level in levels.items():
             if level is None:
@@ -312,6 +320,8 @@ class Chip:
         other pin is released) and return the readings of every pin in each: one scan a state,
         since the scan that brings the next state captures the pins as the last one left them."""
         states = [{str(pin): level for pin, level in state.items()} for state in states]
+        for state in states:
+            self._allowed(state)
         if not states:
             return []
         if self.driven is not None:
@@ -440,6 +450,27 @@ def bridge_test(chip, bench):
     return results
 
 
+def pin_probe(chip, pin):
+    """Whether anything but the boundary register drives a pin at this moment: the pin is
+    driven to 0 and to 1, one scan each, and its own input cell is read. (level driven, level
+    read) for each; it stops at the first level that does not read back (something else
+    drives the pin: no second try). The pin is released at once either way. For a pin that the
+    bench does not let a case drive: this is the one place that drives it, on purpose."""
+    pin = str(pin)
+    assert chip.driven is None, "the pins are taken over: release() first"
+    seen = []
+    try:
+        for level in (0, 1):
+            chip.drive({pin: level}, _allow=(pin,))
+            read = chip.read()[pin]['pad']
+            seen.append((level, read))
+            if read != level:
+                break
+    finally:
+        chip.release()
+    return seen
+
+
 def selftest(chip, bench):
     """What the boundary cells capture and drive on the chip, with the design of
     tests/bscan/selftest programmed (see its case.py for the pins). Returns the lines of a
@@ -495,7 +526,7 @@ def connect(bench, running=False):
     idcode = database.load()[bench['device']]['idcodes'][bench['part']]
     idcode = int(idcode['value'], 16) & int(idcode['mask'], 16)
     openocd = OpenOCD() if running else OpenOCD.start(bench, idcode, bsdl.ir_length)
-    return openocd, Chip(openocd, bsdl)
+    return openocd, Chip(openocd, bsdl, forbidden=bench['do_not_drive'])
 
 
 def main():

@@ -18,7 +18,8 @@
 # the control of that.)
 #
 # A term whose only input is such a line, in block D: of a line at GND1, MC57 (pin 36) has the
-# line and MC59 (pin 35) its complement; of a line at GND0, MC61 (pin 34) and MC64 (pin 33).
+# line and MC59 (pin 35) its complement; of a line at GND0, MC61 (pin 34) and MC50 (shown on
+# pin 80).
 #
 # Global output enables. The ATF1508AS's entry has GND1 for these muxes and no GND0. GOE2 and
 # GOE3 are left at GND1, GOE2 with its polarity option off and GOE3 with it on; MC105 (pin 68)
@@ -36,17 +37,23 @@ P, N, X = 44, 45, 48        # pin 44 lets the complement of the line through, pi
 GND0_LINES = {'ABCD': [2, 3, 14, 15, 16, 17, 25, 28, 29, 32, 33, 34, 35],
               'EFGH': [2, 3, 14, 15, 16, 17, 24, 28, 29, 32, 33, 34, 35]}
 GND1_LINE = dict(zip('ABCDEFGH', [5, 8, 11, 19, 22, 27, 30, 31]))
-PADS = {'A': [12, 11, 10, 9], 'B': [22, 21, 20, 17], 'C': [31, 30, 29, 28],
+PADS = {'A': [16, 27, 25, 46], 'B': [22, 21, 20, 17], 'C': [31, 30, 29, 28],
         'D': [41, 40, 39, 37], 'E': [49, 50, 51, 52], 'F': [57, 58, 60, 61],
         'G': [63, 64, 65, 67], 'H': [73, 74, 75, 76]}
-ONLY = {'GND1': (36, 35), 'GND0': (34, 33)}
+ONLY = {'GND1': (36, 35), 'GND0': (34, 80)}
+# A macrocell that reads a line has to be of the line's block. Where the block has no pin left
+# that a design may drive on this bench (all eight of block A go to its Pico, and one of block
+# D), the reader is a macrocell without one, and a macrocell of another block shows it
+# (Design.show): {the pin that shows: the reader}
+BURIED = {16: 'MC1', 27: 'MC2', 25: 'MC3', 46: 'MC4', 80: 'MC50'}
 GOE_OFF, GOE_ON, GOE_CONTROL, GOE_DRIVER = 68, 69, 70, 18
 UNUSED, UNUSED_SHOWN = 'MC113', 77
 FILLED, FILLED_SHOWN = 'MC78', 79
 
-IO = [12, 11, 10, 9, 8, 6, 5, 22, 21, 20, 18, 17, 16, 15, 31, 30, 29, 28, 27, 25, 24,
-      41, 40, 39, 37, 36, 35, 34, 33, 44, 45, 46, 48, 49, 50, 51, 52, 57, 58, 60, 61,
-      63, 64, 65, 67, 68, 69, 70, 73, 74, 75, 76, 77, 79, 80, 81]
+# the I/O pins that a case may drive on the bench of 2026-12-23 (twelve more went to its Pico)
+IO = [22, 21, 20, 18, 17, 16, 31, 30, 29, 28, 27, 25,
+      41, 40, 39, 37, 36, 35, 34, 44, 45, 46, 48, 49, 50, 51, 52, 57, 58, 60, 61,
+      63, 64, 65, 67, 68, 69, 70, 73, 74, 75, 76, 77, 79, 80]
 READ = {pin for pins in PADS.values() for pin in pins} | set(ONLY['GND1']) | set(ONLY['GND0']) \
     | {GOE_OFF, GOE_ON, GOE_CONTROL, UNUSED_SHOWN, FILLED_SHOWN}
 OTHERS = [pin for pin in IO if pin not in READ and pin not in (P, N)]
@@ -59,21 +66,32 @@ def gnd0_lines(block):
     return [lines[(3 * index + n) % len(lines)] for n in range(3)]
 
 
+def reader_of(d, pad):
+    """Make the macrocell that reads a line and is shown on `pad`; its name."""
+    if pad not in BURIED:
+        return d.macrocell(pad)
+    reader = BURIED[pad]
+    d.macrocell(reader, **({'oe_mux': 'GND'} if 'oe_mux' in d.device['macrocells'][reader]
+                           else {}))
+    d.show(reader, pad)
+    return reader
+
+
 def design(d):
+    # every line first, so that no signal is routed onto one of them
+    lines = {}
+    for block in PADS:
+        lines[block] = [d.line(block, line, 'GND0') for line in gnd0_lines(block)]
+        lines[block].append(d.line(block, GND1_LINE[block], 'GND1'))
     for block, pads in PADS.items():
-        lines = [d.line(block, line, 'GND0') for line in gnd0_lines(block)]
-        lines.append(d.line(block, GND1_LINE[block], 'GND1'))
-        for pad, line in zip(pads, lines):
-            d.macrocell(pad)
-            d.term(pad, 'PT1', '!' + line, d.net(P))
-            d.term(pad, 'PT2', line, d.net(N))
-        if block == 'D':
-            for (straight, complement), line in ((ONLY['GND0'], lines[0]),
-                                                 (ONLY['GND1'], lines[3])):
-                d.macrocell(straight)
-                d.term(straight, 'PT1', line)
-                d.macrocell(complement)
-                d.term(complement, 'PT1', '!' + line)
+        for pad, line in zip(pads, lines[block]):
+            reader = reader_of(d, pad)
+            d.term(reader, 'PT1', '!' + line, d.net(P))
+            d.term(reader, 'PT2', line, d.net(N))
+    for (straight, complement), line in ((ONLY['GND0'], lines['D'][0]),
+                                         (ONLY['GND1'], lines['D'][3])):
+        d.term(reader_of(d, straight), 'PT1', line)
+        d.term(reader_of(d, complement), 'PT1', '!' + line)
 
     d.glob('GOE1', mux='M24_PAD', invert='off')
     d.glob('GOE2', mux='GND1', invert='off')

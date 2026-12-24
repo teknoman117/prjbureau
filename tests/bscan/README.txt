@@ -10,14 +10,43 @@ about a device: that is what a bench session is for. What every case read on a
 chip is in results.txt, with the device and the date.
 
 The bench (bench.json): an ATF1508AS in PLCC84 on a breakout board, and an
-FT232H as the JTAG adapter (OpenOCD, interface/ftdi/um232h.cfg, 400 kHz).
-Nothing else is connected to the board. What the board itself has on the
-chip's pins:
+FT232H as the JTAG adapter (OpenOCD, interface/ftdi/um232h.cfg, 400 kHz). What
+the board itself has on the chip's pins:
 
   pin 83  its oscillator (66.6 MHz): the first global clock pin is always clocked
   pin 84  its jumper for 12 V (to recover a device without JTAG pins), in its
           normal position
   pin 4   its LED: no design drives this pin and the boundary register does not
+
+Since 2026-12-23 a Raspberry Pi Pico is wired to the board (the owner's wiring):
+
+  GPIO8  pin 4     GPIO9  pin 5     GPIO10 pin 6     GPIO11 pin 8
+  GPIO12 pin 9     GPIO13 pin 10    GPIO14 pin 11    GPIO15 pin 12
+  GPIO16 pin 24    GPIO17 pin 15    GPIO18 pin 81 (the third global clock)
+  GPIO19 pin 33
+
+  Its regulator is the chip's I/O supply: VCCIO is 3.3 V, and there is none
+  while the Pico has no power. The sessions before that date ran on the bench
+  as it was then (results.txt says which readings are of which bench).
+
+  These twelve pins are in bench.json's `do_not_drive`: what the Pico does
+  with its GPIOs is whatever firmware it has, and until that is one that this
+  repository put there, nothing on the chip's side drives them. So:
+    * util.bscan refuses a fuse map that enables the output of one of them,
+      and the boundary register does not drive one (util.bscan.Chip refuses);
+    * a case that needs one of them driven WAITS: it is listed and reported as
+      waiting, and is not run (22 cases: the global clocks, which all have pin
+      81 in them, and the six values of the global output enable muxes whose
+      pad is such a pin: goe_sel6 and goe_sel7);
+    * the cases that only happened to use one of them were moved to other pins
+      on 2026-12-23 (cascade, cascade_ends, oe, pt5_oe, pt5_oe_goe, goe_off,
+      goe_on, xor_sum, xor_flb, tff_all, ground, predicted, predicted_uim,
+      goe_src1 to goe_src9). All eight pins of logic block A are among the
+      twelve: a macrocell of block A is shown by a macrocell of another block
+      that has its feedback as its only term (Design.show).
+  python3 -m util.bscan ... has no command that drives them; the one place
+  that does is util.bscan.pin_probe, one pin for one scan at each level, to
+  see whether something else drives the pin at that moment.
 
 Bridges. The dedicated inputs have no boundary cell that drives them, so three
 wires on the breakout bring a driven I/O pin to each (fitted once, for all
@@ -103,11 +132,12 @@ build`.
                 database has from it (its `measured` node), set by name, one
                 of each network in a design. NOT YET RUN on a chip.
 
-The bench session (about eight minutes):
+The bench session (about eleven minutes):
 
-  1. Before it starts: the chip powered; the adapter on USB; no other OpenOCD
-     running; the three bridges fitted (or use --no-bridges in step 3); nothing
-     else connected to the breakout's pins.
+  1. Before it starts: the chip powered, and the Pico (its I/O supply); the
+     adapter on USB; no other OpenOCD running; the three bridges fitted (or use
+     --no-bridges in step 3); the Pico not driving its GPIOs (in its boot ROM
+     it does not).
   2. python3 -m util.bscancase check          # no chip: must print no problem
   3. python3 -m util.bscancase session        # bridges, self-test, every case
      It stops if a bridge is missing. It prints the self-test's readings, then

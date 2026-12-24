@@ -3,8 +3,10 @@
 # network: is the output enabled by PT5 as well, does PT5 set the register, is PT5 in the sum?
 #
 # Each network selects a pad that the boundary register drives (as in goe_off):
-#   GOE2  M13 (pin 6)   GOE3  M11 (pin 8)   GOE4  M64 (pin 33)   GOE5  M59 (pin 35)
-#   GOE6  M8 (pin 9)
+#   GOE2  M93 (pin 60)   GOE3  M77 (pin 51)   GOE4  M80 (pin 52)   GOE5  M59 (pin 35)
+#   GOE6  M120 (pin 76)
+# (Until 2026-12-23 the pads were M13, M11, M64, M59 and M8; four of those pins go to the
+# bench's Pico now. M120 is a value that the database has from a chip: its `measured` node.)
 # For each, two macrocells with PT5 = pin 49:
 #   one shows its register (reset by PT3 = pin 48) through its feedback, on the pad of a
 #   second macrocell that has that feedback as its only term (the complement of the register);
@@ -15,9 +17,9 @@
 from util.bscancase import Case
 
 R, S = 48, 49
-CONFIGS = [('GOE2', 'M13_PAD', 6, 41, 40, 39, 37), ('GOE3', 'M11_PAD', 8, 36, 34, 31, 30),
-           ('GOE4', 'M64_PAD', 33, 29, 28, 27, 25), ('GOE5', 'M59_PAD', 35, 24, 22, 21, 20),
-           ('GOE6', 'M8_PAD', 9, 18, 17, 16, 15)]
+CONFIGS = [('GOE2', 'M93_PAD', 60, 41, 40, 39, 37), ('GOE3', 'M77_PAD', 51, 36, 34, 31, 30),
+           ('GOE4', 'M80_PAD', 52, 29, 28, 27, 25), ('GOE5', 'M59_PAD', 35, 63, 22, 21, 20),
+           ('GOE6', 'M120_PAD', 76, 18, 17, 16, 64)]
 DRIVERS = {driver: 0 for _, _, driver, *_ in CONFIGS}
 
 

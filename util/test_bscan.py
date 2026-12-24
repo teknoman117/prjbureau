@@ -94,14 +94,21 @@ class GuardTestCase(unittest.TestCase):
         self.assertEqual(stand_in.log, [])
 
     def test_a_design_that_drives_a_bench_pin_is_refused(self):
-        def drive(fuses, device):
-            for macrocell in device['macrocells'].values():
-                if device['pins'][bench['package']].get(macrocell['pad']) == '4':
-                    option = macrocell['oe_mux']
-                    for n, fuse in enumerate(option['fuses']):
-                        fuses[fuse] = (option['values']['VCC_pt5'] >> n) & 1
-        with self.assertRaises(bscan.Refused):
-            bscan.checked_fuse_map(self.changed('_test_drives.jed', drive), bench)
+        # the LED's pin, the twelve pins that go to the bench's Pico, and the pins that start
+        # a bridge: a design that enables the output of any one of them is not programmed
+        pico = ['4', '5', '6', '8', '9', '10', '11', '12', '15', '24', '33', '81']
+        self.assertEqual(sorted(bench['do_not_drive'], key=int), sorted(pico, key=int))
+        for pin in pico + [str(bridge['from']) for bridge in bench['bridges']]:
+            for value in ('VCC_pt5', 'GOE1'):
+                def drive(fuses, device):
+                    for macrocell in device['macrocells'].values():
+                        if device['pins'][bench['package']].get(macrocell['pad']) == pin:
+                            option = macrocell['oe_mux']
+                            for n, fuse in enumerate(option['fuses']):
+                                fuses[fuse] = (option['values'][value] >> n) & 1
+                with self.assertRaises(bscan.Refused, msg=pin):
+                    bscan.checked_fuse_map(self.changed(f'_test_drives_{pin}_{value}.jed', drive),
+                                           bench)
 
     def test_another_device_is_refused(self):
         path = os.path.join(bscancase.cases_dir, '_test_1502.jed')
@@ -146,6 +153,35 @@ class ChipTestCase(unittest.TestCase):
     def test_bridges(self):
         results = bscan.bridge_test(self.chip, bench)
         self.assertEqual([ok for _, ok, _ in results], [False] * len(bench['bridges']))
+
+    def test_a_pin_of_the_bench_is_not_driven(self):
+        # as util.bscan.connect makes the chip: with the bench's pins that are not to be driven
+        chip = bscan.Chip(self.openocd, self.bsdl, forbidden=bench['do_not_drive'])
+        for pin in bench['do_not_drive']:
+            with self.assertRaises(bscan.Refused):
+                chip.drive({pin: 0})
+            with self.assertRaises(bscan.Refused):
+                chip.drive({int(pin): 1})
+            with self.assertRaises(bscan.Refused):
+                chip.sequence([{'44': 0}, {'44': 1, pin: 1}])
+        self.assertEqual(self.stand_in.log, [])            # nothing was sent
+        chip.drive({44: 1, 12: None})                      # releasing one is nothing
+        chip.release()
+        # the probe is the one place that drives such a pin: one pin, one scan a level
+        self.stand_in.log.clear()
+        seen = bscan.pin_probe(chip, 12)
+        self.assertEqual(seen, [(0, 0), (1, 1)])            # the stand-in's pads follow
+        self.assertIsNone(chip.driven)
+        with self.assertRaises(bscan.Refused):
+            chip.drive({12: 1})
+
+    def test_sequence(self):
+        states = [{'44': 0, '45': 1}, {'44': 1}, {'46': 1}]
+        readings = self.chip.sequence(states)
+        self.assertEqual(len(readings), 3)
+        self.assertEqual(self.chip.driven, {'46': 1})
+        self.assertEqual([r['44']['pad'] for r in readings], [0, 1, 0])
+        self.chip.release()
 
 
 if __name__ == '__main__':

@@ -96,6 +96,43 @@ class CasesTestCase(unittest.TestCase):
                 count += 1
         self.assertGreaterEqual(count, 50)
 
+    def test_cases_that_need_a_pin_of_the_bench_wait(self):
+        # a case that drives a pin that the bench does not let the boundary register drive is
+        # not run: it waits, and a directory of nothing but such cases is not programmed
+        waits = {case.name: bscancase.waiting(case, bench)
+                 for directory in bscancase.directories() for case in bscancase.load(directory)[1]
+                 if bscancase.waiting(case, bench)}
+        self.assertEqual(len(waits), 22)
+        self.assertEqual({pin for pins in waits.values() for pin in pins},
+                         {'6', '8', '9', '15', '33', '81'})
+        self.assertTrue(all(name.startswith(('gclk', 'goe')) for name in waits))
+        for directory in bscancase.directories():
+            design = bscancase.build(directory, bench)
+            for pin in bench['do_not_drive']:
+                self.assertEqual(design._get(design.device['macrocells'][design.mc(pin)]
+                                             ['oe_mux']), 'GND', (directory, pin))
+            for case in bscancase.load(directory)[1]:
+                if case.name not in waits:
+                    self.assertFalse(case.driven_pins() & set(bench['do_not_drive']), case.name)
+        bsdl = bscan.find_bsdl(bench['part'], bench['package'])
+        stand_in = bscancase.StandIn(bsdl)
+        openocd = stand_in.connect()
+        self.addCleanup(openocd.close)
+        lines = []
+        chip = bscan.Chip(openocd, bsdl, forbidden=bench['do_not_drive'])
+        results = bscancase.run_design(openocd, chip, 'goe_sel6', bench, out=lines.append)
+        self.assertEqual(set(results.values()), {('WAIT', None)})
+        self.assertEqual(stand_in.log, [])                  # not programmed, nothing driven
+        self.assertTrue(all(line.startswith('WAIT ') for line in lines))
+
+    def test_show(self):
+        design = bscancase.Design(bench)
+        design.macrocell('MC1')
+        name = design.show('MC1', 21)
+        options = design._options(name)
+        self.assertEqual((options['xor_invert'], options['oe_mux']), ('on', 'VCC_pt5'))
+        self.assertIn('MC1_FB', design.switches[design.device['macrocells'][name]['block']])
+
     def test_a_design_end_to_end(self):
         bsdl = bscan.find_bsdl(bench['part'], bench['package'])
         stand_in = bscancase.StandIn(bsdl)
