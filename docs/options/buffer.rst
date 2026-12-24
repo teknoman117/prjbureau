@@ -40,6 +40,12 @@ The following table describes the possible termination options:
 
 .. [#] Used when the :ref:`special function <jtag_pin_func>` of the pin is selected; otherwise, pin termination is controlled by the macrocell option, if any.
 
+What the two values do to a pad was read on an ATF1508AS with its I/O supply at 3.3 V (2026-12-23; the cases of ``tests/bscan/pico_keeper``, ``pico_highz`` and ``pico_pins``, in which a Raspberry Pi Pico drives one pad of a design that does not use it, lets go, and reads it again, as does the boundary register):
+
+* With ``bus_keeper`` a pad that was driven to 1 still reads 1 five seconds after everything has let go of it, and one that was driven to 0 still reads 0.
+* With ``high_z`` the pad that was driven to 0 still reads 0 after five seconds, and the pad that was driven to 1 reads 0: without the keeper the level is not kept. (It went to 0 on this pin, with the inputs of the chip and of the Pico on it; where it goes is the leakage of whatever is connected.)
+* The keeper is weak. With ``bus_keeper``, the pull-down of the Pico's pin (50 to 80 kΩ in the RP2040's datasheet, so 41 to 66 µA at 3.3 V) brings a pad that was left at 1 to 0 within half a second, and its pull-up brings a pad that was left at 0 to 1; with ``high_z`` they do the same. So a keeper holds a pin that nothing drives and nothing loads, and gives way to a load of that size in either direction; how small a load it holds against was not measured.
+
 .. _output_driver:
 
 Output driver type
@@ -53,6 +59,8 @@ Output slew rate
 ================
 
 On ATF15xx CPLDs, every macrocell output buffer features individual slew rate control, which may be used to reduce :wiki:`EMI <Electromagnetic interference>` in designs without fast-switching signals. Setting the macrocell configuration option :fuse:`slew_rate` to ``fast`` selects high strength output drivers for maximum performance; setting it to ``slow`` selects low strength output drivers for reducing noise.
+
+On a chip (an ATF1508AS-10 with its I/O supply at 3.3 V, 2026-12-23): of two ring oscillators that differ in nothing but this option, three outputs each in a loop through their own pads, the one with ``slow`` was the slower, by 0.6 ns a stage, on pins that carry no load but the board's traces (:ref:`the rings <timing-rings>`; the datasheet's table has 3.5 ns between the two at its 35 pF).
 
 .. _hysteresis:
 

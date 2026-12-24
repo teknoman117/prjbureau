@@ -286,6 +286,11 @@ What the cases of ``tests/bscan/`` read on an ATF1508AS, 2026-12-22 (``tests/bsc
 * With the asynchronous reset and set both active, the storage element is 0: the reset wins (case ``reset_and_set``).
 * After in-system programming a storage element is 0, for both values of the fuse that :fuse:`reset` shares with :fuse:`xor_invert` (case ``reset_option``): the option does not decide that state.
 
+All of the above was read through the boundary register, which gives a design one clock edge for a scan and reads its own cells. With a Raspberry Pi Pico on twelve pins of the same chip as an outside driver (2026-12-23, I/O supply 3.3 V; the cases ``pico_*``):
+
+* At speed: an eight-bit counter on ``GCLK3``, each bit a T flip-flop (:fuse:`xor_b_mux` at ``ff_qn``, :fuse:`xor_invert` at ``on``, its sum the AND of the bits below), held exactly the number of pulses sent to the clock pin, from one pulse at 1 kHz to 250003 pulses at 31.25 MHz, and its outputs divided a free-running clock of up to 62.5 MHz by two and by sixteen (cases ``pico_pulses_*``, ``pico_clock_*``; ``tests/bscan/pico/README.txt``).
+* Seen on the pins of a running design, not in the boundary cells: an output with ``PT5`` as its enable follows its function while ``PT5`` is 1 and lets the pin go when it is 0; a level put on a pad whose output is off reaches the logic; a storage element with :fuse:`d_mux` at ``fast`` and :fuse:`dfast_mux` at ``pad`` loads the level that is on its pad at the clock's edge and keeps it until the next (cases ``pico_output_*``, ``pico_pad_input_running``, ``pico_input_register_running``; the level was on the pad milliseconds before the edge, so this says nothing of a setup time).
+
 The state of the storage elements when the device starts, and how each part of it is known:
 
 * *External* (the vendor's datasheets, each in its section "Power-up Reset"). All six documents of the AS series say the same and name no value: "At a point delayed slightly from VCC crossing VRST, all registers will be initialized, and the state of each output will depend on the polarity of its buffer."
