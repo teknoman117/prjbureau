@@ -168,6 +168,9 @@ build`.
                 five stages), a cascade, a foldback, a pin with slew_rate fast
                 and one with slow, a sixteenth of each counted; each against the
                 period that timing.json gives (docs/timing.rst)
+  pico_ring_direct  with the Pico: the same rings counted edge by edge, without
+                the chip's dividers: sixteen times the count of pico_ring has to
+                be the count here
 
 The bench session (about twelve minutes):
 

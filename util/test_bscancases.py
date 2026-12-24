@@ -147,7 +147,9 @@ class CasesTestCase(unittest.TestCase):
         self.assertTrue(all(set(reasons) == {'pico'} for reasons in waits.values()))
         uses = {case.name for _, case in cases if case.uses_pico()}
         self.assertGreaterEqual(len(uses), 20)
-        self.assertTrue(all(name.startswith(('pico_', 'ring_')) for name in uses))
+        # they are the cases of the directories named for the Pico, and all of those
+        self.assertEqual(uses, {case.name for directory, case in cases
+                                if directory.startswith('pico_')})
         boundary = set(waits) - uses
         self.assertEqual(len(boundary), 22)
         self.assertTrue(all(name.startswith(('gclk', 'goe')) for name in boundary))

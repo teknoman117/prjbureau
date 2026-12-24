@@ -56,7 +56,8 @@ LENDERS = ['MC68', 'MC74', 'MC76']
 HOSTS = ['MC33', 'MC34', 'MC36']
 
 
-def design(d):
+def rings(d):
+    """The six rings; {name: the signal of each ring's last stage}."""
     run = d.net(RUN)
 
     def first(index):
@@ -91,10 +92,16 @@ def design(d):
             d.macrocell(pin, slew_rate=slew)
             d.term(pin, 'PT1', d.net(stages[index - 1]), *first(index))
 
+    return {name: d.net(stages[-1]) if name.startswith('pin') else d.fb(stages[-1])
+            for name, (_, stages, _, _) in RINGS.items()}
+
+
+def design(d):
+    nodes = rings(d)
     # a sixteenth of each, on a pin of the Pico: T flip-flops, each clocked by the one before
     toggle = dict(xor_b_mux='ff_qn', xor_invert='on', fb_mux='sync')
     for name, (_, stages, pin, dividers) in RINGS.items():
-        clock = d.net(stages[-1]) if name.startswith('pin') else d.fb(stages[-1])
+        clock = nodes[name]
         for divider in dividers:
             d.macrocell(divider, **toggle)
             d.term(divider, 'PT1')
@@ -117,14 +124,15 @@ def period_ns(name):
     return 2 * len(stages) * stage_ns(parameters)
 
 
-def case(name):
+def case(name, divided=DIVIDED, prefix='ring'):
     _, stages, pin, _ = RINGS[name]
-    slowest = int(WINDOW * 1000 / period_ns(name) / DIVIDED)    # edges at the table's delays
+    slowest = int(WINDOW * 1000 / period_ns(name) / divided)    # edges at the table's delays
     kind = 'pad' if name.startswith('pin') else 'core'
     still = {stage: (index + 1) % 2 for index, stage in enumerate(stages)}
-    return Case(f"ring_{name}", f"A ring of {len(stages)} stages ({name}): does it run, and at "
+    what = 'its sixteenth' if divided == DIVIDED else 'the ring itself'
+    return Case(f"{prefix}_{name}", f"A ring of {len(stages)} stages ({name}): does it run, and at "
                 f"least as fast as the datasheet's maximum delays give (a period of "
-                f"{period_ns(name):g} ns: {slowest} edges of its sixteenth in 100 ms)?",
+                f"{period_ns(name):g} ns: {slowest} edges of {what} in 100 ms)?",
                 A="yes", B="no: it does not run",
                 steps=[
                     ('release',), ('pico_drive', {RUN: 0}),
