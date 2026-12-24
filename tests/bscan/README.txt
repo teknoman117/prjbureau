@@ -155,6 +155,15 @@ build`.
                 clock with exact numbers of pulses at up to 31.25 MHz; the clock,
                 its half and its sixteenth counted as they come out of the
                 running design
+  pico_pins     with the Pico, the design running and the boundary register only
+                sampling: an output that drives and lets go; a level on a pad
+                whose output is off; an input register with the level there
+                before the edge; a pad that nothing drives, without a load and
+                against the Pico's pull-down and pull-up (the pin keeper)
+  pico_ring     with the Pico: ring oscillators through a feedback (three and
+                five stages), a cascade, a foldback, a pin with slew_rate fast
+                and one with slow, a sixteenth of each counted; each against the
+                period that timing.json gives (docs/timing.rst)
 
 The bench session (about twelve minutes):
 

@@ -146,7 +146,7 @@ class CasesTestCase(unittest.TestCase):
                  if bscancase.waiting(case, bench, pico=False)}
         self.assertTrue(all(set(reasons) == {'pico'} for reasons in waits.values()))
         uses = {case.name for _, case in cases if case.uses_pico()}
-        self.assertGreaterEqual(len(uses), 11)
+        self.assertGreaterEqual(len(uses), 20)
         self.assertTrue(all(name.startswith(('pico_', 'ring_')) for name in uses))
         boundary = set(waits) - uses
         self.assertEqual(len(boundary), 22)
