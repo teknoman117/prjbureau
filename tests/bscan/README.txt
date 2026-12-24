@@ -171,6 +171,10 @@ build`.
   pico_ring_direct  with the Pico: the same rings counted edge by edge, without
                 the chip's dividers: sixteen times the count of pico_ring has to
                 be the count here
+  pico_ring_single  with the Pico: the same rings one at a time (pins 15, 24, 33
+                choose), each with the ring itself and its sixteenth on two pins
+                at once: does it run alone, and is the one count sixteen times
+                the other
 
 The bench session (about twelve minutes):
 

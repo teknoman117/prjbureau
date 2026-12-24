@@ -33,6 +33,10 @@ and, with the bench's Pico (util.benchpico) as the outside driver of the pins it
                                             the rising edges that the Pico counts on the pin in
                                             that time: an outcome fits a count in its range
 ``('pico_count_check', pin, microseconds, (low, high))``    the same as a control
+``('pico_count_ratio', pin, other, microseconds, {'A': (low, high), 'B': (low, high)})``
+                                            the count on the one pin over the count on the
+                                            other (two windows, one after the other): an
+                                            outcome fits a ratio in its range
 ``('wait', seconds)``                       let that time pass
 
 `kind` says which reading of the pin is meant (util.bscan): 'core' (the default), 'pad' or
@@ -286,7 +290,8 @@ class Case:
         asks whether the readings are those at all)."""
         return any(step[1][pin]['A'] != step[1][pin]['B'] for step in self.steps
                    if step[0] in ('read', 'pico_read') for pin in step[1]) or \
-            any(step[3]['A'] != step[3]['B'] for step in self.steps if step[0] == 'pico_count')
+            any(step[-1]['A'] != step[-1]['B'] for step in self.steps
+                if step[0] in ('pico_count', 'pico_count_ratio'))
 
 
 def waiting(case, bench, pico=True):
@@ -442,6 +447,19 @@ def _run_steps(chip, case, before, pico, sleep):
                 lines.append(f"    pin {pin}: {edges} edges in {microseconds} us "
                              f"(A: {expected['A'][0]} to {expected['A'][1]}, "
                              f"B: {expected['B'][0]} to {expected['B'][1]})")
+        elif step[0] == 'pico_count_ratio':
+            if before is not None:
+                before(case, index)
+            pin, other, microseconds, expected = step[1:]
+            edges, others = pico.count(pin, microseconds), pico.count(other, microseconds)
+            ratio = edges / others if others else float('inf')
+            for outcome in 'AB':
+                low, high = expected[outcome]
+                fits[outcome] &= low <= ratio <= high
+            lines.append(f"    pin {pin}: {edges} edges, pin {other}: {others} edges in "
+                         f"{microseconds} us: {ratio:.3f} to 1 "
+                         f"(A: {expected['A'][0]:g} to {expected['A'][1]:g}, "
+                         f"B: {expected['B'][0]:g} to {expected['B'][1]:g})")
         elif step[0] == 'drive':
             chip.drive(step[1])
             sampling = False

@@ -54,13 +54,23 @@ class DesignTestCase(unittest.TestCase):
 
 
 class Board(benchpico.StandIn):
-    """The stand-in of the Pico's firmware, counting what a test tells it to."""
+    """The stand-in of the Pico's firmware, counting what a test tells it to (`edges`, or for
+    a GPIO that `edges_of` names, that) and reading what a test says is wrong on a pin
+    (`wrong`: {gpio: level}, also on a pin that the Pico drives: a short)."""
     edges = 0
+
+    def __init__(self):
+        super().__init__()
+        self.edges_of, self.wrong = {}, {}
 
     def _answer(self, words):
         if words[0] == 'count':
-            return f"ok {self.edges}"
-        return super()._answer(words)
+            return f"ok {self.edges_of.get(int(words[1]), self.edges)}"
+        answer = super()._answer(words)
+        if words == ['read']:
+            answer = 'ok ' + ''.join(str(self.wrong.get(gpio, int(digit)))
+                                     for gpio, digit in enumerate(answer[3:], start=8))
+        return answer
 
 
 class Recorder(list):
@@ -96,9 +106,16 @@ class CasesTestCase(unittest.TestCase):
             step = case.steps[index]
             control = step[0].endswith('check')
             spoiled = spoil == ('check' if control else 'read')
+            board.edges_of.clear()
+            board.wrong.clear()
             if step[0] in ('pico_count', 'pico_count_check'):
                 low, high = step[3] if control else step[3][outcome]
                 board.edges = high + 1 if spoiled else low
+                return
+            if step[0] == 'pico_count_ratio':
+                low, high = step[4][outcome]
+                board.edges_of = {pico.gpio(step[1]): round(1000 * (low + min(high, low + 1)) / 2),
+                                  pico.gpio(step[2]): 1000}
                 return
             kind = 'pico' if step[0].startswith('pico_') else step[2] if len(step) > 2 else 'core'
             for pin, expected in step[1].items():
@@ -109,6 +126,8 @@ class CasesTestCase(unittest.TestCase):
                 last[pin, kind] = value
                 if kind == 'pico':
                     board.levels[pico.gpio(pin)] = value
+                    if spoiled:
+                        board.wrong[pico.gpio(pin)] = value
                 else:
                     stand_in.levels.setdefault(str(pin), {})[kind] = value
         result = bscancase.run_case(chip, case, before, pico, sleep=lambda seconds: None)

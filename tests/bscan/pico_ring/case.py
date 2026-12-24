@@ -56,21 +56,27 @@ LENDERS = ['MC68', 'MC74', 'MC76']
 HOSTS = ['MC33', 'MC34', 'MC36']
 
 
-def rings(d):
-    """The six rings; {name: the signal of each ring's last stage}."""
+def rings(d, gate=lambda name: []):
+    """The six rings; {name: the signal of each ring's last stage}. `gate(name)`: signals
+    that a ring needs at 1 to run, besides pin 6."""
     run = d.net(RUN)
-
-    def first(index):
-        return [run] if index == 0 else []
 
     for name in ('feedback', 'feedback_five'):
         stages = RINGS[name][1]
+
+        def first(index):
+            return [run] + gate(name) if index == 0 else []
+
         for index, pin in enumerate(stages):
             d.macrocell(pin, oe_mux='GND')
             d.term(pin, 'PT1', d.fb(stages[index - 1]), *first(index))
 
     # a macrocell that hands its one term to the next one, which complements it
     stages = RINGS['cascade'][1]
+
+    def first(index):
+        return [run] + gate('cascade') if index == 0 else []
+
     for index, (lender, pin) in enumerate(zip(LENDERS, stages)):
         assert int(lender[2:]) + 1 == int(d.mc(pin)[2:])
         d.macrocell(lender, xor_a_mux='VCC_pt2')
@@ -79,6 +85,10 @@ def rings(d):
 
     # a foldback (the complement of its term) and a macrocell that passes it on
     stages = RINGS['foldback'][1]
+
+    def first(index):
+        return [run] + gate('foldback') if index == 0 else []
+
     for index, (host, pin) in enumerate(zip(HOSTS, stages)):
         d.macrocell(host, pt1_mux='flb')
         d.term(host, 'PT1', d.fb(stages[index - 1]), *first(index))
@@ -88,6 +98,10 @@ def rings(d):
     # outputs, each the complement of the pad of the one before
     for name, slew in (('pin', 'fast'), ('pin_slow', 'slow')):
         stages = RINGS[name][1]
+
+        def first(index):
+            return [run] + gate(name) if index == 0 else []
+
         for index, pin in enumerate(stages):
             d.macrocell(pin, slew_rate=slew)
             d.term(pin, 'PT1', d.net(stages[index - 1]), *first(index))
@@ -96,18 +110,33 @@ def rings(d):
             for name, (_, stages, _, _) in RINGS.items()}
 
 
+TOGGLE = dict(xor_b_mux='ff_qn', xor_invert='on', fb_mux='sync')
+
+
+def divided(d, clock, dividers):
+    """T flip-flops in a row, each clocked by the one before; the signal of the last."""
+    for divider in dividers:
+        d.macrocell(divider, **TOGGLE)
+        d.term(divider, 'PT1')
+        d.term(divider, 'PT4', clock)
+        clock = d.fb(divider)
+    return clock
+
+
+def still(name):
+    """What the boundary register reads of a ring that stands: {stage: level}, and in which
+    cell."""
+    stages = RINGS[name][1]
+    return ({stage: (index + 1) % 2 for index, stage in enumerate(stages)},
+            'pad' if name.startswith('pin') else 'core')
+
+
 def design(d):
     nodes = rings(d)
-    # a sixteenth of each, on a pin of the Pico: T flip-flops, each clocked by the one before
-    toggle = dict(xor_b_mux='ff_qn', xor_invert='on', fb_mux='sync')
+    # a sixteenth of each, on a pin of the Pico
     for name, (_, stages, pin, dividers) in RINGS.items():
-        clock = nodes[name]
-        for divider in dividers:
-            d.macrocell(divider, **toggle)
-            d.term(divider, 'PT1')
-            d.term(divider, 'PT4', clock)
-            clock = d.fb(divider)
-        d.macrocell(pin, o_mux='sync', **toggle)
+        clock = divided(d, nodes[name], dividers)
+        d.macrocell(pin, o_mux='sync', **TOGGLE)
         d.term(pin, 'PT1')
         d.term(pin, 'PT4', clock)
 
@@ -127,8 +156,7 @@ def period_ns(name):
 def case(name, divided=DIVIDED, prefix='ring'):
     _, stages, pin, _ = RINGS[name]
     slowest = int(WINDOW * 1000 / period_ns(name) / divided)    # edges at the table's delays
-    kind = 'pad' if name.startswith('pin') else 'core'
-    still = {stage: (index + 1) % 2 for index, stage in enumerate(stages)}
+    levels, kind = still(name)
     what = 'its sixteenth' if divided == DIVIDED else 'the ring itself'
     return Case(f"{prefix}_{name}", f"A ring of {len(stages)} stages ({name}): does it run, and at "
                 f"least as fast as the datasheet's maximum delays give (a period of "
@@ -136,12 +164,12 @@ def case(name, divided=DIVIDED, prefix='ring'):
                 A="yes", B="no: it does not run",
                 steps=[
                     ('release',), ('pico_drive', {RUN: 0}),
-                    ('check', still, kind),
+                    ('check', levels, kind),
                     ('pico_count_check', pin, WINDOW, (0, 0)),
                     ('pico_drive', {RUN: 1}),
                     ('pico_count', pin, WINDOW, {'A': (slowest, 10 * slowest), 'B': (0, 0)}),
                     ('pico_drive', {RUN: 0}),
-                    ('check', still, kind),
+                    ('check', levels, kind),
                     ('pico_count_check', pin, WINDOW, (0, 0)),
                 ])
 
