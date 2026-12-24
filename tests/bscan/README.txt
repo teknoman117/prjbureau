@@ -160,6 +160,10 @@ build`.
                 whose output is off; an input register with the level there
                 before the edge; a pad that nothing drives, without a load and
                 against the Pico's pull-down and pull-up (the pin keeper)
+  pico_keeper   with the Pico, termination bus_keeper (as every other design):
+                a pad driven and let go, read five seconds later
+  pico_highz    with the Pico, termination high_z: the same, and the Pico's
+                pull-down and pull-up against the level the pad was left at
   pico_ring     with the Pico: ring oscillators through a feedback (three and
                 five stages), a cascade, a foldback, a pin with slew_rate fast
                 and one with slow, a sixteenth of each counted; each against the

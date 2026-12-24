@@ -235,6 +235,11 @@ class Design:
             point = f"{routed[signal]}_{'N' if complement else 'P'}"
             self.fuses[first + block['pterm_points'][point]] = 0
 
+    def config(self, **options):
+        """Set options of the whole device: termination='high_z'."""
+        for option_name, value in options.items():
+            self._set(self.device['config'][option_name], value)
+
     def glob(self, name, **options):
         """Set options of a global network: mux='M24_PAD', invert='on'."""
         for option_name, value in options.items():
