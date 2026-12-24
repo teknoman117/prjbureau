@@ -10,7 +10,7 @@ The chip database has no timing: the fuzzers find fuses, and a fuse map says not
    $ python3 -m util.timing ATF1508AS -10 --revision 0784P --slew slow --vccio 3.3
    $ python3 -m util.timing ATF1508AS
 
-The first lists the documents with their parts and speed grades. The second prints every number of a part at a grade with its table and page, and what the paths of the timing model come to beside the numbers printed for them; the third does so from another document of the part, with the output buffer's delays that the model's rules choose for a slow slew rate and a 3.3 V I/O supply. The last prints the cells in which the documents of a part differ.
+The first lists the documents with their parts and speed grades. The second prints every number of a part at a grade with its table and page, what the paths of the timing model come to beside the numbers printed for them, and the delay of every step that a path can be made of; the third does so from another document of the part, with the output buffer's delays that the model's rules choose for a slow slew rate and a 3.3 V I/O supply. The last prints the cells in which the documents of a part differ.
 
 The datasheets
 ==============
@@ -138,7 +138,7 @@ The three 5 V parts have two documents each: Atmel's, and Microchip's of 2021 an
 
 That is all. For the ATF1502AS(L) and the ATF1504AS(L) no number differs between 2014 and 2021: only how a unit and two conditions are printed. For the ATF1508AS(L) the speed grades -15 and -20 are gone, and four numbers differ: the output buffer's two fast delays and the register's setup time at -10, each 1 ns more than in 2005, and ``fMAX`` at -25. No row came or went. Beside the tables: the ATF1508AS(L)'s operating conditions have the 3.3 V I/O supply as 3.0 V to 3.6 V where the document of 2005 has 2.7 V to 3.6 V; the note under the AC tables about ``tRPA`` names other parameters (:ref:`below <timing-model>`); and the three later documents have a section of figures, "Device Characteristics", which the ATF1502AS(L)'s and the ATF1504AS(L)'s documents of 2014 do not have (:ref:`the figures <timing-figures>`).
 
-**Which one a user of the table gets.** The later document, unless another is named: ``util.timing.document(timing, part)`` gives the latest document that has the part, ``document(timing, part, grade=...)`` the latest that has that speed grade (so the ATF1508AS's -15 and -20 come from 0784P, the only document that has them), and ``document(timing, part, revision='0784P')`` the one named. The later document is the default because it is what the manufacturer now publishes and says replaces the other; for two of the three parts the choice changes no number; and for the third, every number that differs in a delay is larger in the later document, so that a path computed from it is never shorter than from the earlier one.
+**Which one a user of the table gets.** The later document, unless another is named. The rule is in the file (``selection``, with the document for every part and grade worked out), and ``util.timing`` follows it: ``util.timing.document(timing, part)`` gives the latest document that has the part, ``document(timing, part, grade=...)`` the latest that has that speed grade (so the ATF1508AS's -15 and -20 come from 0784P, the only document that has them), and ``document(timing, part, revision='0784P')`` the one named. The later document is the default because it is what the manufacturer now publishes and says replaces the other; for two of the three parts the choice changes no number; and for the third, every number that differs in a delay is larger in the later document, so that a path computed from it is never shorter than from the earlier one.
 
 It is not the default because it is the better table. On its face the later document of the ATF1508AS(L) is the less consistent one at -10:
 
@@ -152,7 +152,7 @@ What else the later documents print that looks wrong is in the list :ref:`below 
 The file
 ========
 
-``timing.json`` is an object with ``documents``, ``notes`` and ``model``.
+``timing.json`` is an object with ``documents``, ``selection``, ``notes`` and ``model``.
 
 ``documents`` is a list, one entry for each datasheet:
 
@@ -164,6 +164,9 @@ The file
 
 ``conditions``
    What the datasheet states for its numbers, as it prints it: ``operating`` (the ambient temperature of the commercial and the industrial range and the supply voltages, from the table "DC and AC Operating Conditions"), ``output_load`` (the figure "Output AC Test Loads": the supply, the two resistors and the capacitance) and ``input`` (the figure "Input Test Waveforms and Measurement Levels"). Each has its ``table`` or ``figure`` and its ``page``.
+
+``io_supply``
+   The I/O supplies that the document's operating conditions have, as the model's rules need them: ``core``, the supply of the internal logic, and ``supplies``, each with its ``volts``, whether it ``is`` the internal logic's (``core``) or lower (``low``), and for the output delay and the output enable delay of an output with the fast slew rate the parameter that the rule gives (``by_rule``) and the rows whose printed conditions name that voltage (``by_print``). A ``remark`` where the two are not the same (:ref:`below <timing-steps>`).
 
 ``grades``
    The speed grades of the AC table's columns, fastest first.
@@ -177,6 +180,9 @@ The file
 ``notes``
    The notes printed under the AC table and under the power-down table.
 
+``absent``
+   Where the document has no row for a parameter that a rule of the model can choose: the parameter's ``id``, the ``reason``, and what follows (``so``). The two documents of the ATF1502AS(L) and the ATF1502ASV's have it, for ``tOD2`` and ``tOD3``: an output with the slow slew rate, or on an I/O supply at the low voltage, has no output delay there. A tool reads it instead of finding the row missing.
+
 ``figures``
    The document's figures of device characteristics (:ref:`below <timing-figures>`): ``normalized_delay``, the figures of a normalised delay with the values read from them, and ``other``, the pages of the rest and what they plot.
 
@@ -186,6 +192,8 @@ The file
    ``id`` is the name by which the model refers to the row. It is the symbol, with one exception that is this file's and not the datasheets': they print ``tSU``, ``tH``, ``tFSU`` and ``tFH`` twice, for the setup and hold times at the pins ("Global Clock Setup Time") and for those of the register itself ("Register Setup Time"); the second of each has the id ``tSU_reg``, ``tH_reg``, ``tFSU_reg``, ``tFH_reg``.
 
    ``unit_printed`` is there where the unit that the document prints is not the one in ``unit``: the five Atmel documents other than the ATF1504AS(L)'s print ``MHz`` for the hold time ``tFH`` (the file has ``ns``), and the ATF1508ASV(L)'s leaves the unit of ``tZX1`` out (``null``; the file has ``ns``).
+
+``selection`` is which document serves a part: the ``rule`` in words, ``by`` (``source.date``) and ``take`` (``latest``), and ``defaults``, the rule worked out: for every part and speed grade the ``revision`` of the document that serves it. The order of ``documents`` decides nothing.
 
 ``notes`` is a list of the application notes that the model draws on (one): its ``id``, ``publisher``, ``title``, ``number``, ``revision``, ``date``, ``pages``, ``obtained``, the parts it ``covers`` and what it ``has``.
 
@@ -207,7 +215,7 @@ The curves of the figures were not read by eye. The pages draw them as outlines,
 
 Pages were also looked at as images where a table seemed to lack something. Both did: see the next section. The names of the parameters, the conditions, the notes, the ordering codes and the citations were typed from the text, not taken by a program.
 
-``util/test_timing.py`` checks the file against its schema, that every number has its document, table and page, the parts and grades, and the findings below that are about the numbers themselves: which rows are not monotonic, in which cells a part's two documents differ, how the model's sums compare, that each equation cited from the application note has the parameters of its path and no other, and that the four documents' curves are the same.
+``util/test_timing.py`` checks the file against its schema, that every number has its document, table and page, the parts and grades, and the findings below that are about the numbers themselves: which rows are not monotonic, in which cells a part's two documents differ, how the model's sums compare, that each equation cited from the application note has the parameters of its path and no other, that every named path is the sum of its steps and every step and rule has its citation, that the dedicated input pins are the database's pads without a macrocell, that the document for every part and grade is the one the selection rule gives, and that the four documents' curves are the same.
 
 .. _timing-odd:
 
@@ -249,15 +257,26 @@ Every datasheet has a figure "Timing Model": a block diagram of delays between a
    What the note says each parameter is: its ``id``, what the note ``says`` in this file's words (the note's sentences are its own and are not copied), and the ``source``: the note's table and page.
 
 ``rules``
-   The note's rules for applying the parameters, each with its ``source`` and, where the rule hangs on the wording, the sentence quoted. A rule that chooses among parameters has ``choose``: the parameters and when each applies. One that adds a parameter has ``adds`` and either ``per`` (for what) or ``added_to`` (to which parameters). ``options`` ties a rule to fuse options of the chip database.
+   The note's rules for applying the parameters, each with its ``source`` and, where the rule hangs on the wording, the sentence quoted. A rule that chooses among parameters has ``choose``: the parameters and when each applies, in words; and ``selection``, the same as data: for each ``slew_rate`` (``fast``, ``slow``) and ``io_supply`` (``core``, ``low``) the ``parameter``. One that adds a parameter has ``adds`` and either ``per`` (for what) or ``added_to`` (to which parameters); the cascade's has ``count``, how often. ``options`` ties a rule to fuse options of the chip database.
+
+``io_supply``
+   What ``core`` and ``low`` mean: the note's "VCCIO = VCCINT" and "VCCIO operates at low voltage". Which voltage is which for a document is in the document (``io_supply``).
+
+``dedicated_inputs``
+   The pads that are the "dedicated input pins" of ``tIN`` and ``tGLOB``, for each device of the chip database.
+
+``steps``
+   What a path is made of (:ref:`below <timing-steps>`): for each step its ``id``, ``what`` it is, whether the model has a delay for it (``covered``), the ``parameter`` (``null`` for a step that adds nothing, and for one that is not covered), the ``rule`` that chooses or counts the parameter where one does, and where it is from: ``source`` (the note's definition) and ``also`` (the note's equations that have it), an ``interpretation`` where something of it is this file's. A step that is not covered has the ``reason`` and the parameters that come ``nearest``.
 
 ``paths``
    Sums of parameters. A path has the ids to ``add`` and to ``subtract``; ``floor`` where the result is not to go below a number; ``reciprocal`` where the result is 1000 divided by the sum (a frequency in MHz from times in ns); ``select`` where one of its parameters is the default of a rule's choice (``{"tOD1": "output_delay"}``: ``util.timing.evaluate`` takes ``tOD2`` or ``tOD3`` in its place when asked to); and ``compare`` where the path stands for an external parameter of the tables: that parameter and whether its ``min`` or ``max`` is meant. A parameter's number in a sum is its maximum, or its minimum where the table has only that.
 
+   A path's ``steps`` are the same sum step by step: the ids of the steps to ``add`` and to ``subtract``, in the order of the parameters. (``fMAX`` has ``not_steps`` instead: it is made of two external numbers.)
+
    **Where a path is from** is in the path. One with a ``source`` is an equation of the note: the figure or section, the page, and the ``equation`` as the note prints it. One with an ``interpretation`` was written for this file, along the arrows of the figure, and is printed nowhere; the text says what it rests on. One with both has the note's equation and something added, and says which part is which.
 
 ``reduced_power``
-   The adder ``tRPA`` and the parameters it is ``added_to`` for a macrocell with :fuse:`low_power` on, as the note has it; ``printed``: the three sentences that say so (the note's, the later datasheets', the earlier datasheets'), and a ``remark`` on what they leave open.
+   The adder ``tRPA`` and the parameters it is ``added_to`` for a macrocell with :fuse:`low_power` on, as the note has it; ``printed``: the three sentences that say so (the note's, the later datasheets', the earlier datasheets'); ``pulse_widths``: the two of them that are no delays, and what can be said of them (:ref:`below <timing-steps>`); and a ``remark`` on what the sentences leave open.
 
 ``checks``
    For every document, speed grade and path with a ``compare``: the document's ``revision``, what the sum comes to, what the table prints, and the difference; for a path with a floor also the ``sum`` before the floor.
@@ -546,6 +565,339 @@ What the note's equations leave to interpretation, and still is one:
    * - ``tACNT``
      - The shortest clock period of a counter on an array clock.
      - Table 2-1, page 5
+
+.. _timing-steps:
+
+The steps of a path
+===================
+
+The named paths are whole sums. A tool that follows a signal through a design sums a path of its own, and for that it has to know which parameter each step takes. ``model.steps`` says it, one delay a step, each with where it is from; and it says of four steps that the model has no parameter for them, so that "not covered" is this file's statement and not a tool's guess. Every named path is the sum of its steps (``paths[].steps``), which ``util/test_timing.py`` checks for every document, grade, slew rate and I/O supply; ``util.timing.step_delay`` gives one step's number.
+
+.. list-table:: The steps of a path
+   :header-rows: 1
+   :widths: 14 14 30 42
+
+   * - Step
+     - Parameter
+     - What it is
+     - Where it is from
+   * - ``pad_dedicated``
+     - ``tIN``
+     - A dedicated input pin, through its pad and buffer, to the switch matrix or to the global control array.
+     - The note: Table 1-1, page 3; Figure 4-1, page 7.
+   * - ``pad_io``
+     - ``tIO``
+     - An I/O pin that is used as an input, through its pad and buffer, to the switch matrix.
+     - The note: Table 1-1, page 3.
+   * - ``interconnect``
+     - ``tUIM``
+     - Through the switch matrix, from a pad or a feedback to a logic block.
+     - The note: Table 1-1, page 4; Figure 4-1, page 7; Figure 4-3, page 7.
+   * - ``term_sum``
+     - ``tLAD``
+     - A product term into the macrocell's function: through the AND array, the OR and the XOR.
+     - The note: Table 1-1, page 3; Figure 4-1, page 7.
+   * - ``foldback``
+     - ``tSEXP``
+     - One level of foldback: a product term through the foldback array, back into the logic array.
+     - The note: Table 1-1, page 3. **In part this file's.** The parameter and what it is are the note's. That it is taken once for every level of foldback before the product term that reads it is this file's, from the figure's arrows (the foldback block goes to the logic array, to the register control and to itself); the note has no equation with it.
+   * - ``cascade``
+     - ``tPEXP``, counted (rule ``cascade``)
+     - The cascade into a function: product terms of other macrocells added to the function.
+     - The note: Table 1-1, page 3.
+   * - ``term_clock``
+     - ``tIC``
+     - A product term as the register's clock.
+     - The note: Table 1-1, page 4; Figure 4-4, page 8.
+   * - ``term_enable``
+     - ``tEN``
+     - A product term as the register's clock enable.
+     - The note: Table 1-1, page 4.
+   * - ``term_control``
+     - ``tLAC``
+     - A product term as the register's asynchronous reset or preset.
+     - The note: Table 1-1, page 3.
+   * - ``term_output_enable``
+     - ``tIOE``
+     - A product term as the output enable of the macrocell's pin.
+     - The note: Table 1-1, page 3. **In part this file's.** That an output enable made by a product term takes tIOE is this file's reading of the figure, where the internal output enable delay is the block between the switch matrix and the output buffer, and of the note's definition of tIOE (from a signal on the switch matrix to the buffer's enable). The note's definition of tLAC names the output enable too, with preset and clear; the note has no equation with either, and does not say whether tLAC is to be added.
+   * - ``global``
+     - ``tGLOB``
+     - A global network (clock, clear, output enable) from a dedicated input pin's buffer to the macrocell or the I/O control block.
+     - The note: Table 1-1, page 4; Figure 4-2, page 7; Figure 4-5, page 8.
+   * - ``register_output``
+     - ``tRD``
+     - The register, from its clock's edge to its output.
+     - The note: Table 1-1, page 4; Figure 4-3, page 7; Figure 4-5, page 8.
+   * - ``register_setup``
+     - ``tSU_reg``
+     - The register's setup time: data and enable before its clock's edge.
+     - The note: Table 1-1, page 3; Figure 4-2, page 7.
+   * - ``register_hold``
+     - ``tH_reg``
+     - The register's hold time: data and enable after its clock's edge.
+     - The note: Table 1-1, page 4; 5. Examples, Example 2, page 11.
+   * - ``register_clear``
+     - ``tCLR``
+     - The register, from its asynchronous clear to its output low.
+     - The note: Table 1-1, page 4; 5. Examples, Example 2, page 11.
+   * - ``register_preset``
+     - ``tPRE``
+     - The register, from its asynchronous preset to its output high.
+     - The note: Table 1-1, page 4.
+   * - ``bypass``
+     - ``tCOMB``
+     - The combinatorial signal past the register to the macrocell's output.
+     - The note: Table 1-1, page 4; Figure 4-1, page 7.
+   * - ``fast_input``
+     - ``tFIN``
+     - The fast input: from an I/O pin's buffer to the macrocell's register.
+     - The note: Table 1-1, page 3.
+   * - ``fast_setup``
+     - ``tFSU_reg``
+     - The register's setup time where it is loaded by the fast input.
+     - The note: Table 1-1, page 4.
+   * - ``fast_hold``
+     - ``tFH_reg``
+     - The register's hold time where it is loaded by the fast input.
+     - The note: Table 1-1, page 4.
+   * - ``output_buffer``
+     - ``tOD1``, ``tOD2``, ``tOD3`` (rule ``output_delay``)
+     - The output buffer and the pad, from the macrocell's output to the pin.
+     - The note: Table 1-1, page 3; Figure 4-1, page 7; Figure 4-5, page 8.
+   * - ``output_enable``
+     - ``tZX1``, ``tZX2``, ``tZX3`` (rule ``output_enable_delay``)
+     - The output buffer, from its enable to the signal at the pin.
+     - The note: Table 1-1, page 3.
+   * - ``output_disable``
+     - ``tXZ``
+     - The output buffer, from its enable being taken away to the pin at high impedance.
+     - The note: Table 1-1, page 3.
+   * - ``feedback``
+     - nothing
+     - A macrocell's feedback (of its register or of its combinatorial signal) to the switch matrix.
+     - The note: Figure 4-3, page 7. **In part this file's.** Adds nothing. For the register's feedback that is the note's: its tCNT has tUIM next to tRD, with nothing between. For the combinatorial feedback it is this file's: the same is taken after tCOMB (the note defines tPD2 as ending where the signal is feedback to another macrocell, and gives no equation).
+   * - ``register_in_logic``
+     - **none**
+     - The register's output as an input of its own macrocell's logic, without the switch matrix (a T flip-flop made with the XOR, a state held in the macrocell).
+     - Not covered. The note's only way from a register back to a register is tCNT, through the switch matrix and the logic array. The way inside the macrocell has no parameter and no equation. Nearest: ``tRD``, ``tLAD``.
+   * - ``term_data``
+     - **none**
+     - A product term as the register's data, past the OR and the XOR.
+     - Not covered. tFIN is the pin's way to the register (from the I/O pin, when fast input registers are enabled), not a product term's; tLAD is the way through the OR and the XOR. Taking tLAD for it is a safe reading and not the note's. Nearest: ``tFIN``, ``tLAD``.
+   * - ``latch_open``
+     - **none**
+     - A latch, from its data to its output while it is open.
+     - Not covered. The note counts latches with the registers (setup time, hold time, clock-to-output delay) and has no delay from the data of an open latch to its output. Nearest: ``tRD``, ``tCOMB``.
+   * - ``global_other``
+     - **none**
+     - A global network that is driven by something else than a dedicated input pin: an I/O pad (the third global clock's pin is one) or a macrocell's feedback.
+     - Not covered. tGLOB is from a dedicated input pin, and tIN from an input pin to the switch matrix or the global control array; a global network on an I/O pad or on a feedback is neither. tIOE is from a signal on the switch matrix to an output buffer's enable; whether it is also the delay of a global output enable network that a feedback drives is not said. Nearest: ``tGLOB``, ``tIN``, ``tIO``, ``tIOE``.
+
+Reading the table:
+
+* Every internal parameter of the tables is the parameter of exactly the steps above, or one that a step's rule chooses. Nothing is left over, and no step has a parameter that the tables lack.
+* A step's parameter grows by ``tRPA`` in a macrocell with :fuse:`low_power` on if the parameter is in ``reduced_power.added_to``: ``term_sum``, ``term_control``, ``term_clock``, ``term_enable`` and ``foldback``.
+* ``feedback`` is a step so that a tool does not look for a delay there: there is none.
+* The four that are not covered are the ones in :ref:`what the note settles <timing-parts>`. ``step_delay`` raises ``NoParameter`` for them; what a tool does then (refuse the path, or take the nearest parameter and say so) is the tool's decision.
+
+**The output buffer's choice** (rules ``output_delay`` and ``output_enable_delay``). The note words it by the slew rate and by whether "VCCIO = VCCINT" or "VCCIO operates at low voltage". As data (``selection``): with the fast slew rate ``tOD1`` and ``tZX1`` where the I/O supply is the internal logic's (``core``), ``tOD2`` and ``tZX2`` where it is lower (``low``); with the slow slew rate ``tOD3`` and ``tZX3`` on either. Which voltage is which is a matter of the part, and the tables do not always print what the rule's words give:
+
+.. list-table:: The I/O supplies of each document, and the rows for an output with the fast slew rate
+   :header-rows: 1
+
+   * - Document
+     - I/O supply
+     - Which is
+     - Output delay by the rule
+     - Printed for that voltage
+     - Enable delay by the rule
+     - Printed for that voltage
+   * - ATF1502AS/ATF1502ASL (0995L)
+     - 5.0V
+     - the internal logic's
+     - ``tOD1``
+     - ``tOD1``
+     - ``tZX1``
+     - ``tZX1``
+   * - ATF1504AS/ATF1504ASL (0950P)
+     - 5.0V
+     - the internal logic's
+     - ``tOD1``
+     - ``tOD1``
+     - ``tZX1``
+     - ``tZX1``
+   * - ATF1504AS/ATF1504ASL (0950P)
+     - 3.3V
+     - the low voltage
+     - ``tOD2``
+     - ``tOD2``
+     - ``tZX2``
+     - ``tZX2``
+   * - ATF1508AS/ATF1508ASL (0784P)
+     - 5.0V
+     - the internal logic's
+     - ``tOD1``
+     - ``tOD1``
+     - ``tZX1``
+     - ``tZX1``
+   * - ATF1508AS/ATF1508ASL (0784P)
+     - 3.3V
+     - the low voltage
+     - ``tOD2``
+     - ``tOD2``
+     - ``tZX2``
+     - ``tZX2``
+   * - ATF1502ASV (1615J)
+     - 3.3V
+     - the internal logic's
+     - ``tOD1``
+     - ``tOD1``
+     - ``tZX1``
+     - ``tZX2``
+   * - ATF1504ASV/ATF1504ASVL (1409J)
+     - 3.3V
+     - the internal logic's
+     - ``tOD1``
+     - ``tOD2``
+     - ``tZX1``
+     - ``tZX2``
+   * - ATF1508ASV/ATF1508ASVL (1408H)
+     - 3.3V
+     - the internal logic's
+     - ``tOD1``
+     - ``tOD2``
+     - ``tZX1``
+     - ``tZX2``
+   * - ATF1502AS/ATF1502ASL (DS20006619A)
+     - 5.0V
+     - the internal logic's
+     - ``tOD1``
+     - ``tOD1``
+     - ``tZX1``
+     - ``tZX1``
+   * - ATF1504AS/ATF1504ASL (DS20006580A)
+     - 5.0V
+     - the internal logic's
+     - ``tOD1``
+     - ``tOD1``
+     - ``tZX1``
+     - no row
+   * - ATF1504AS/ATF1504ASL (DS20006580A)
+     - 3.3V
+     - the low voltage
+     - ``tOD2``
+     - ``tOD2``
+     - ``tZX2``
+     - ``tZX1``, ``tZX2``
+   * - ATF1508AS/ATF1508ASL (DS20006682A)
+     - 5.0V
+     - the internal logic's
+     - ``tOD1``
+     - ``tOD1``
+     - ``tZX1``
+     - no row
+   * - ATF1508AS/ATF1508ASL (DS20006682A)
+     - 3.3V
+     - the low voltage
+     - ``tOD2``
+     - ``tOD2``
+     - ``tZX2``
+     - ``tZX1``, ``tZX2``
+
+* **The 5 V parts** with two I/O supplies (ATF1504AS(L), ATF1508AS(L)): 5.0 V is the internal logic's and 3.3 V the low voltage, and the earlier documents print exactly that. The later ones print ``tZX1`` for 3.3 V, as ``tZX2``, and no row for the enable delay at 5.0 V; the rule gives ``tZX1`` there, as the earlier documents print it.
+* **The ATF1502AS(L)** has one supply in its operating conditions and no ``tOD2`` and ``tOD3`` (``absent``): its output delay is ``tOD1`` with the fast slew rate and nothing with the slow one. Its table still has ``tZX2`` and ``tZX3``.
+* **The 3.3 V parts** have one supply, 3.3 V, which is the internal logic's: by the rule's words, ``tOD1`` and ``tZX1``. The ATF1502ASV's table prints ``tOD1`` for "VCC = 3.3V", as the rule has it. The ATF1504ASV(L)'s and the ATF1508ASV(L)'s print ``tOD1`` and ``tZX1`` for "VCCIO = 5V", a supply that these parts' operating conditions do not have, and ``tOD2`` and ``tZX2`` for 3.3 V: the conditions are those of the 5 V parts' tables. So the rule gives one row and the print another. For these two documents it does not matter to a number: ``tOD1`` is ``tOD2`` and ``tZX1`` is ``tZX2`` at both grades (3 and 4 ns; 7 and 9 ns). ``by_rule`` and ``by_print`` in the file have both, and the test holds the equality.
+
+**The cascade's count** (rule ``cascade``). The note: "For every group of up to five cascaded logic terms added to a single function, one additional tPEXP delay is added to the timing path." As a formula that is ``ceil(terms / 5)`` times ``tPEXP``, ``terms`` being the product terms that the function takes through the cascade (``count.formula``). One reading had to be taken and is marked (``count.reading``): a macrocell has five product terms and hands on what it has, so on the chip a group is what one macrocell lends, and the count is the number of macrocells that lend (``lenders``). That is the note's count when every lender lends five, and more when one lends fewer; it is never less, and it is the one to take for a guaranteed number. It was not checked against the manufacturer.
+
+**The dedicated input pins** of ``tIN`` and ``tGLOB`` (``model.dedicated_inputs``). Every datasheet counts them: in the words of 0784P (page 4), the part has "four dedicated input pins", and "Each dedicated pin can also serve as a global control signal, register clock, register reset or output enable." (The other eight say the same with small differences, the later documents on their first page.) The later documents' tables of dedicated pinouts (Table 2-1) name four pins ``INPUT``, and the third global clock's pin ``I/O``. In the chip database they are the four pads that are no macrocell's, which is how the file names them; that these are the same four pins was checked on the pin numbers of one package of each device.
+
+.. list-table:: The dedicated input pins
+   :header-rows: 1
+
+   * - Device
+     - Pad in the database
+     - The documents' name
+     - Special functions in the database
+     - Global networks that can take it
+     - Pin, by the document and the database
+   * - ATF1502AS
+     - ``C1``
+     - INPUT/GCLK1
+     - CLK1
+     - GCLK1, GCLK2, GCLK3
+     - 43 (PLCC44)
+   * - ATF1502AS
+     - ``C2``
+     - INPUT/OE2/GCLK2
+     - CLK2, OE2
+     - GCLK1, GCLK2, GCLK3, GOE2
+     - 2 (PLCC44)
+   * - ATF1502AS
+     - ``E1``
+     - INPUT/OE1
+     - OE1
+     - GOE5
+     - 44 (PLCC44)
+   * - ATF1502AS
+     - ``R``
+     - INPUT/GCLR
+     - CLR
+     - GCLR
+     - 1 (PLCC44)
+   * - ATF1504AS
+     - ``C1``
+     - INPUT/GCLK1
+     - CLK1
+     - GCLK1, GCLK2, GCLK3
+     - 83 (PLCC84)
+   * - ATF1504AS
+     - ``C2``
+     - INPUT/OE2/GCLK2
+     - CLK2, OE2
+     - GCLK1, GCLK2, GCLK3, GOE2
+     - 2 (PLCC84)
+   * - ATF1504AS
+     - ``E1``
+     - INPUT/OE1
+     - OE1
+     - GOE1
+     - 84 (PLCC84)
+   * - ATF1504AS
+     - ``R``
+     - INPUT/GCLR
+     - CLR
+     - GCLR
+     - 1 (PLCC84)
+   * - ATF1508AS
+     - ``C1``
+     - INPUT/GCLK1
+     - CLK1
+     - GCLK1, GCLK2, GCLK3
+     - 83 (PLCC84)
+   * - ATF1508AS
+     - ``C2``
+     - INPUT/OE2/GCLK2
+     - CLK2, OE2
+     - GCLK1, GCLK2, GCLK3, GOE4
+     - 2 (PLCC84)
+   * - ATF1508AS
+     - ``E1``
+     - INPUT/OE1
+     - OE1
+     - GOE1
+     - 84 (PLCC84)
+   * - ATF1508AS
+     - ``R``
+     - INPUT/GCLR
+     - CLR
+     - GCLR
+     - 1 (PLCC84)
+
+A global network on any other source is not "from a dedicated input pin": the third global clock (its pin is an I/O pin with a macrocell), and every output enable network on an I/O pad or on a macrocell's feedback. Those are the step ``global_other``, which has no parameter.
+
+**What tRPA does to a pulse width** (``reduced_power.pulse_widths``): open. The note lists ``tACL`` and ``tACH`` among the "register control delays" that the adder goes on; in the tables they are the minimum low time and high time of an array clock, no delays on a path, and no equation has them. Read as written, a clock made by a product term of a macrocell in reduced-power mode needs pulses longer by ``tRPA``. Whether that is meant is not said: the two may stand in the list for the array clock's path, whose delay ``tIC`` is in the list itself. The file marks it ``open`` and has the safe reading for a tool that needs a guaranteed width: ``tACL + tRPA`` and ``tACH + tRPA``.
 
 The model against the table
 ===========================
@@ -1006,7 +1358,7 @@ A reader of the table who walks through a macrocell finds parts of it for which 
      - No
      - ``tGLOB`` is "from a dedicated input pin to any global control function within a macrocell or I/O control block", and ``tIN`` is from an input pin to "the Universal Interconnect Matrix (UIM) or the global control array". A network whose mux is on an I/O pad or a macrocell's feedback is neither. ``tIOE`` is "from an internally generated signal on the UIM to the output enable of the tri-state buffer", which is an output enable made by a product term; whether it is also the delay of a ``GOE`` network that a feedback drives is not said.
 
-Also settled: the cascade costs one ``tPEXP`` for every group of up to five cascaded terms, not one for every macrocell that hands on (the file's ``cascade`` path said "each macrocell" before); and which of the three output delays and of the three output enable delays a path takes is a matter of the slew rate and of whether the I/O supply is the core's or "the low voltage" (:fuse:`slew_rate`; the tables have 5.0 V and 3.3 V).
+The four that are not settled are in the file as steps without a parameter (:ref:`above <timing-steps>`). Also settled: the cascade costs one ``tPEXP`` for every group of up to five cascaded terms (how that is counted: :ref:`above <timing-steps>`); and which of the three output delays and of the three output enable delays a path takes is a matter of the slew rate and of whether the I/O supply is the core's or "the low voltage" (:fuse:`slew_rate`; the tables have 5.0 V and 3.3 V).
 
 .. _timing-figures:
 
