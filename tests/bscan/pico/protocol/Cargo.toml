@@ -1,0 +1,7 @@
+[package]
+name = "bench-pico-protocol"
+version = "1.0.0"
+edition = "2021"
+license = "0BSD"
+description = "The commands of the bench's Pico firmware: parsing and the clock divider, without hardware (tested on the host)"
+publish = false

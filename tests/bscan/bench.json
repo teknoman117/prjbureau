@@ -22,6 +22,10 @@
     "81": "GPIO18 of the Raspberry Pi Pico (this pin is the third global clock, GCLK3)",
     "33": "GPIO19 of the Raspberry Pi Pico"
   },
+  "pico": {
+    "identity": "prjbureau-bench-pico 1",
+    "gpio_of_pin": {"4": 8, "5": 9, "6": 10, "8": 11, "9": 12, "10": 13, "11": 14, "12": 15, "24": 16, "15": 17, "81": 18, "33": 19}
+  },
   "do_not_drive": {
     "4": "the board's LED is on it, and GPIO8 of the Pico",
     "5": "GPIO9 of the Pico is on it",
