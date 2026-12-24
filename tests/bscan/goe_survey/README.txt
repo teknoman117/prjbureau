@@ -134,7 +134,7 @@ Added on 2026-12-23, after rounds 1 and 2 had been read. The designs are
 computed from the readings of those rounds (python3 -m util.goesurvey check
 builds them). NONE OF THEM HAS BEEN RUN: the bench was taken down before.
 
-jtag (rounds 3 and 4). Two positions of GOE1 and two of GOE6 always enable.
+jtag (rounds 3 and 4; 8 and 9 on the bench with the Pico). Two positions of GOE1 and two of GOE6 always enable.
 The pattern of the other sources says that they are the feedbacks of the four
 macrocells of the JTAG pins, which rounds 1 and 2 leave untouched. Rounds 3
 and 4 are rounds 1 and 2 with a code for those four macrocells as well, for
@@ -164,29 +164,38 @@ ends the run there (no second try).
   nothing either way: of some 339,000, 26 keep the JTAG pins, and none of
   those has logic in such a macrocell.
 
-ground (rounds 1 and 2, polarity option on). One position of each network
+ground (rounds 1 and 2, or 6 and 7; polarity option on). One position of each network
 never enables. One design has every network at that position; with the
 polarity option on an output that such a network enables has to be enabled
 always, if the source is constantly 0 as that of a position without a signal
 is. Read with the option off already (the survey itself).
 
-extra (round 5). The source of GOE6 position 25, M99_PAD, is the pad of an
+extra (round 5, or 7). The source of GOE6 position 25, M99_PAD, is the pad of an
 output in round 2, so only round 1 named it. Round 5 is round 2 with that
 output elsewhere; one design.
+
+Since 2026-12-23 twelve pins of the board go to a Raspberry Pi Pico and are not
+to be driven (../README.txt). Rounds 1 to 5 drive some of them (as outputs, or
+in the states that move one pad at a time): they stay what the recorded
+readings were read with, and are not run again. Rounds 6 and 7 are rounds 1 and
+2 for the bench as it is (outputs on pins 22 21 20 17 36 68, and 73 74 75 63 77
+65; 165 states, the twelve pins not moved), rounds 8 and 9 those two with a
+code for the macrocells of the JTAG pins. Round 7 has no output on pin 64, so it
+serves for `extra` as well.
 
 The bench session that remains, in this order (about 20 minutes):
 
   1. python3 -m util.bscan sample ; python3 -m util.bscan bridges
      (read-only: the adapter, the chain, the three bridges)
-  2. python3 -m util.goesurvey run 3 --kind jtag 0
+  2. python3 -m util.goesurvey run 8 --kind jtag 0
      one design that changes the macrocells of the JTAG pins; it ends with
      base.jed programmed and verified. Then python3 -m util.bscan sample: the
      chain has to answer with its IDCODE. Only then:
-  3. python3 -m util.goesurvey run 3 --kind jtag 1
-     python3 -m util.goesurvey run 4 --kind jtag
-  4. python3 -m util.goesurvey run 1 --kind ground --invert on
-     python3 -m util.goesurvey run 2 --kind ground --invert on
-  5. python3 -m util.goesurvey run 5 --kind extra
+  3. python3 -m util.goesurvey run 8 --kind jtag 1
+     python3 -m util.goesurvey run 9 --kind jtag
+  4. python3 -m util.goesurvey run 6 --kind ground --invert on
+     python3 -m util.goesurvey run 7 --kind ground --invert on
+  5. python3 -m util.goesurvey run 7 --kind extra
   6. python3 -m util.goesurvey table --write
      python3 -m util.fuzz --from 038-goe_survey     (no chip: the database gets
      what the new readings show, and nothing that they do not)

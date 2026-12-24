@@ -61,10 +61,10 @@ class DesignTestCase(unittest.TestCase):
             # code 0 is the one of a macrocell that does not answer
             self.assertEqual(arrangement.codes[goesurvey.ROUNDS[number]['quiet']], 0)
             self.assertEqual(len(arrangement.signed), 128 if arrangement.sign_jtag else 124)
-            self.assertEqual(arrangement.sign_jtag, number in (3, 4))
+            self.assertEqual(arrangement.sign_jtag, number in (3, 4, 8, 9))
 
     def test_networks_and_outputs(self):
-        arrangement = Arrangement(1, bench)
+        arrangement = Arrangement(6, bench)
         positions = dict(zip(NETWORKS, (0, 5, 26, None, 13, 7)))
         d = arrangement.build(positions)
         for network, position in positions.items():
@@ -78,8 +78,8 @@ class DesignTestCase(unittest.TestCase):
         for pin in arrangement.drivable + list(bench['do_not_drive']):
             self.assertEqual(d._get(device['macrocells'][d.mc(pin)]['oe_mux']), 'GND', pin)
         self.assertNotIn('4', arrangement.drivable)
-        self.assertEqual(set(Arrangement(1, bench).code_pins + list(Arrangement(1, bench).probes.values()))
-                         & set(Arrangement(2, bench).code_pins + list(Arrangement(2, bench).probes.values())),
+        self.assertEqual(set(Arrangement(6, bench).code_pins + list(Arrangement(6, bench).probes.values()))
+                         & set(Arrangement(7, bench).code_pins + list(Arrangement(7, bench).probes.values())),
                          set())
 
     def test_a_design_that_is_not_the_method_is_refused(self):
@@ -103,8 +103,8 @@ class DesignTestCase(unittest.TestCase):
         with open(os.path.join(goesurvey.cases_dir, 'base.jed')) as f:
             base, _ = read_jed(f)
         positions = {network: 3 for network in NETWORKS}
-        # rounds 1, 2 and 5: not one fuse of theirs differs from base.jed
-        for number in (1, 2, 5):
+        # rounds 1, 2, 5, 6 and 7: not one fuse of theirs differs from base.jed
+        for number in (1, 2, 5, 6, 7):
             arrangement = Arrangement(number, bench)
             d = arrangement.build(positions)
             for name in arrangement.jtag_macrocells:
@@ -115,8 +115,8 @@ class DesignTestCase(unittest.TestCase):
                 for first, last in macrocell['pterm_ranges'].values():
                     fuses += range(first, last)
                 self.assertTrue(all(d.fuses[fuse] == base[fuse] for fuse in fuses), name)
-        # rounds 3 and 4: three options and PT1, and the guard refuses anything else there
-        for number in (3, 4):
+        # rounds 3, 4, 8 and 9: three options and PT1, and the guard refuses anything else
+        for number in (3, 4, 8, 9):
             arrangement = Arrangement(number, bench)
             d = arrangement.build(positions)
             self.assertEqual(arrangement.problems(d), [])
@@ -156,6 +156,25 @@ class DesignTestCase(unittest.TestCase):
             with self.assertRaises(bscan.Refused):
                 goesurvey.run(arrangement, goesurvey.designs('survey', device)[:1], 'survey')
 
+    def test_rounds_and_the_bench(self):
+        # the rounds of the bench as it was drive pins that go to its Pico now: not run again
+        pico = set(goesurvey.PICO)
+        self.assertEqual(pico, set(bench['do_not_drive']))
+        for number in goesurvey.ROUNDS:
+            arrangement = Arrangement(number, bench)
+            used = set(arrangement.drivable) | set(arrangement.probes.values())
+            self.assertEqual(bool(used & pico), number <= 5, number)
+            self.assertEqual(bool(arrangement.bench_problems()), number <= 5)
+            if number <= 5:
+                with self.assertRaises(bscan.Refused):
+                    goesurvey.save(arrangement, 'test', {network: 3 for network in NETWORKS})
+            else:
+                d = arrangement.build({network: 3 for network in NETWORKS})
+                for pin in pico:
+                    self.assertEqual(d._get(device['macrocells'][d.mc(pin)]['oe_mux']), 'GND')
+                for label in arrangement.states():
+                    self.assertFalse(set(arrangement.state(label)) & pico)
+
     def test_designs(self):
         controls = goesurvey.designs('controls', device)
         self.assertEqual(len(controls), 5)
@@ -166,14 +185,15 @@ class DesignTestCase(unittest.TestCase):
         self.assertEqual([positions for _, positions in survey],
                          [{network: p for network in NETWORKS} for p in range(27)])
         # those that the readings of the survey call for
+        # (the networks that have no such position are at a named one that this bench can move)
         self.assertEqual(goesurvey.designs('jtag', device), [
-            ('always 0', {'GOE1': 0, 'GOE2': 4, 'GOE3': 17, 'GOE4': 15, 'GOE5': 3, 'GOE6': 19}),
-            ('always 1', {'GOE1': 6, 'GOE2': 6, 'GOE3': 19, 'GOE4': 21, 'GOE5': 11, 'GOE6': 24})])
+            ('always 0', {'GOE1': 0, 'GOE2': 4, 'GOE3': 19, 'GOE4': 15, 'GOE5': 11, 'GOE6': 19}),
+            ('always 1', {'GOE1': 6, 'GOE2': 9, 'GOE3': 22, 'GOE4': 21, 'GOE5': 11, 'GOE6': 24})])
         self.assertEqual(goesurvey.designs('ground', device), [
             ('never', {'GOE1': 5, 'GOE2': 2, 'GOE3': 1, 'GOE4': 17, 'GOE5': 2, 'GOE6': 3})])
         self.assertEqual([label for label, _ in goesurvey.designs('extra', device)],
                          ['once GOE6 25'])
-        d = Arrangement(1, bench).build(goesurvey.designs('ground', device)[0][1], 'on')
+        d = Arrangement(6, bench).build(goesurvey.designs('ground', device)[0][1], 'on')
         self.assertEqual({d._get(device['globals'][network]['invert']) for network in NETWORKS},
                          {'on'})
 
@@ -223,7 +243,8 @@ class ReadingsTestCase(unittest.TestCase):
         for number in goesurvey.ROUNDS:
             arrangement = Arrangement(number, bench)
             patterns = arrangement.candidates()
-            self.assertEqual(len(patterns), 183 if arrangement.sign_jtag else 179)
+            self.assertEqual(len(patterns), (183 if number <= 5 else 172) if arrangement.sign_jtag
+                             else (179 if number <= 5 else 168))
             inverted = ''.join('1' if bit == '0' else '0' for bit in patterns['never'])
             self.assertEqual(goesurvey.finding(arrangement, [inverted, inverted], 'on'), 'never')
             for name, pattern in patterns.items():

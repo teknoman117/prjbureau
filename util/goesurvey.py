@@ -44,6 +44,7 @@ BITS = 7
 # A round: the seven pads that carry the code, the six outputs whose enables are read (one for
 # each network), and which code each macrocell answers to. The rounds share no code pad and no
 # output, so a pad that one round cannot drive (an output's own pad) is driven in the other.
+PICO = ['4', '5', '6', '8', '9', '10', '11', '12', '15', '24', '33', '81']
 ROUNDS = {
     1: {'code_pins': [41, 40, 39, 31, 30, 29, 28], 'probe_pins': [12, 11, 10, 22, 21, 20],
         'quiet': 'MC32', 'reverse': False},
@@ -58,6 +59,18 @@ ROUNDS = {
     # round 2 with another output where round 2 has pin 64, for a pad that only round 1 drives
     5: {'code_pins': [44, 45, 46, 49, 50, 58, 61], 'probe_pins': [73, 74, 75, 63, 77, 65],
         'quiet': 'MC96', 'reverse': False},
+    # Rounds 1 to 5 are of the bench as it was until 2026-12-23, when only the LED's pin was not
+    # to be driven. Twelve pins go to a Raspberry Pi Pico since, which a round must not drive;
+    # the rounds for that bench have their outputs elsewhere and move fewer pads:
+    6: {'code_pins': [41, 40, 39, 31, 30, 29, 28], 'probe_pins': [22, 21, 20, 17, 36, 68],
+        'quiet': 'MC32', 'reverse': False, 'do_not_drive': PICO},
+    7: {'code_pins': [44, 45, 46, 49, 50, 58, 61], 'probe_pins': [73, 74, 75, 63, 77, 65],
+        'quiet': 'MC48', 'reverse': True, 'do_not_drive': PICO},
+    # and those two with a code for the macrocells of the JTAG pins (as rounds 3 and 4)
+    8: {'code_pins': [41, 40, 39, 31, 30, 29, 28], 'probe_pins': [22, 21, 20, 17, 36, 68],
+        'quiet': 'MC32', 'reverse': False, 'do_not_drive': PICO, 'jtag': True},
+    9: {'code_pins': [44, 45, 46, 49, 50, 58, 61], 'probe_pins': [73, 74, 75, 63, 77, 65],
+        'quiet': 'MC48', 'reverse': True, 'do_not_drive': PICO, 'jtag': True},
 }
 # what a round with a code for the macrocells of the JTAG pins changes in them, and nothing else:
 # their product terms get power, the XOR term takes the sum (as the vendor's fitter has them when
@@ -100,8 +113,11 @@ class Arrangement:
         self.pad_of = {pin: pad for pad, pin in pinout.items()}
         bridged = {str(b['from']): str(b['to']) for b in self.bench['bridges']}
         self.also = {pin: self.pad_of[to] for pin, to in bridged.items()}  # pin -> dedicated pad
+        # the pins that the round leaves alone: those that the bench it was made for does not
+        # let the boundary register drive (a round is its stimulus, whatever bench is there now)
+        self.do_not_drive = set(spec.get('do_not_drive', ['4']))
         self.drivable = sorted((pin for pin in self.bsdl.output
-                                if pin not in self.bench['do_not_drive']
+                                if pin not in self.do_not_drive
                                 and pin not in self.probes.values()), key=int)
         assert all(pin in self.drivable for pin in self.code_pins)
         self.others = [pin for pin in self.drivable if pin not in self.code_pins]
@@ -182,6 +198,12 @@ class Arrangement:
                 d.fuses[fuse] = 0 if n == positions.get(network) else 1
             d._set(node['invert'], invert)
         return d
+
+    def bench_problems(self):
+        """Why the round cannot be run on the bench as it is now: the pins that it would drive,
+        from the boundary register or from an output, and that the bench says are not to be."""
+        return sorted((set(self.drivable) | set(self.probes.values()))
+                      & set(self.bench['do_not_drive']), key=int)
 
     def problems(self, d):
         """What is wrong with a design of this survey, beyond what util.bscan's guard checks."""
@@ -336,6 +358,9 @@ def designs(kind, device, readings=None):
 def save(arrangement, label, positions, invert='off'):
     """Build a design and write it where util.bscan's guard lets a fuse map be programmed from;
     its path. Refuses a design that is not what the method says."""
+    if arrangement.bench_problems():
+        raise bscan.Refused(f"round {arrangement.number} drives pins that this bench does not let "
+                            f"it drive: {', '.join(arrangement.bench_problems())}")
     d = arrangement.build(positions, invert)
     problems = arrangement.problems(d)
     if problems:
@@ -1012,6 +1037,10 @@ def main():
     if args.command == 'check':
         for number in ROUNDS:
             arrangement = Arrangement(number, bench)
+            if arrangement.bench_problems():
+                print(f"round {number}: not for this bench (it drives pin "
+                      f"{', '.join(arrangement.bench_problems())})")
+                continue
             kinds = ('jtag',) if arrangement.sign_jtag else ('controls', 'survey', 'ground',
                                                              'extra')
             count = 0
