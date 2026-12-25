@@ -145,3 +145,18 @@ class FuseconvASTestCase(unittest.TestCase):
                                  [getattr(device, option + '_fuse')], f"{name} {option}")
                 checked += 1
         self.assertGreater(checked, 0)
+
+    def test_svfinfo_effect(self):
+        from .svfinfo import record, compare
+        device = AS_DEVICES['ATF1502AS']
+        jed = random_jed(device, 'svfinfo')
+        a = record(io.StringIO(svf(device, jed)))
+        b = record(io.StringIO(svf(device, jed, secure=True)))
+        self.assertEqual(compare(a, record(io.StringIO(svf(device, jed)))), [])
+        prot, rp_col, _ = protection_word(device)
+        diffs = compare(a, b)
+        self.assertEqual(len(diffs), 1)
+        self.assertTrue(diffs[0].startswith('programmed {:03x}'.format(prot)))
+        self.assertEqual(b.programmed[prot][rp_col], '0')
+        self.assertEqual(a.idcode, device.idcode)
+        self.assertEqual(a.erases, 1)
