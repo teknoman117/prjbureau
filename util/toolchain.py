@@ -7,11 +7,11 @@ import json
 from contextlib import contextmanager
 from bitarray import bitarray
 
-from . import root_dir, progress
+from . import root_dir, progress, vendor
 from .jesd3 import JESD3Parser
 
 
-vendor_dir = os.path.join(root_dir, "vendor")
+vendor_dir = vendor.vendor_dir
 work_dir   = os.path.join(root_dir, "work")
 cache_dir  = os.path.join(root_dir, "cache")
 has_cache  = os.path.exists(cache_dir)
@@ -115,6 +115,9 @@ def run(input, pins, device, *, strategy={}, options=[], name="work", format="v"
         'device': device,
         'strategy': strategy,
         'options': options,
+        # the fitter build: the builds differ in what they accept and what they write
+        'vendor': vendor.fingerprint(f"fit{device.split('-')[0][3:7]}.exe",
+                                     *vendor.FITTER_FILES),
     }).encode('ascii')).hexdigest()
 
     # quick and dirty caching code; i didn't bother making this properly portable because bitarray

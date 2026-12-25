@@ -6,7 +6,7 @@ Until an open-source place & route tool exists, fuse maps are produced by the ve
 Fitter versions
 ===============
 
-The fitters are distributed with two vendor packages, and the two builds are not interchangeable. ``vendor/README.txt`` lists the files of the former:
+The fitters are distributed with two vendor packages, and the two builds are not interchangeable. ``vendor/README.txt`` lists the files of both, and :doc:`util.vendor <tools/vendor>` says which build is in ``vendor/``:
 
 * **ProChip Designer** includes the builds the database was first made with, together with ``aprim.lib``, the primitive library needed to read EDIF. Their versions were not recorded.
 * **WinCUPL** (5.30.4) includes builds that report version 1.8.7.8 (dated 02-05-03). They accept ``-i design.tt2`` (the PLA files written by CUPL), and also ``-ifmt EQN``/``TT``/``EDIF``, but ship *without* ``aprim.lib``. With these, EDIF input fails with ``Error - File not found : aprim.lib``.

@@ -9,3 +9,4 @@ To use these tools, :ref:`set up <develop>` the development environment first.
    fuseconv
    svfinfo
    fusecli
+   vendor
