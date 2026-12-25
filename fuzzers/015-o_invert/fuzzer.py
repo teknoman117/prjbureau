@@ -1,9 +1,10 @@
-from util import database, toolchain, bitdiff, progress
+from util import database, toolchain, bitdiff, buried, progress
 
 
 with database.transact() as db:
     for device_name, device in db.items():
-        if device_name.startswith('ATF1508'):
+        if device_name.startswith('ATF1508') and toolchain.has_aprim:
+            # (as 013-pt5_mux: with TT2 input the two designs fit as on the other devices)
             progress()
             print(f"Skipping {device_name} because the fuzzer is broken on it")
             continue
@@ -12,9 +13,27 @@ with database.transact() as db:
 
         package, pinout = next(iter(device['pins'].items()))
         for macrocell_name, macrocell in device['macrocells'].items():
-            if macrocell['pad'] not in pinout:
-                continue
             progress(1)
+
+            if buried.needed(device, pinout):
+                # The same sum, not inverted and inverted, as the input of a flip-flop node.
+                def run_node(gate):
+                    return buried.run(
+                        device_name, device, package, pinout, macrocell_name,
+                        f"{gate} o(CLK1, CLK2, OE1, D); DFF dff(.CLK(1'b0), .D(D), .Q(Q));")
+                f_n = run_node("OR3")
+                f_p = run_node("AND3I3")
+                with_node = {
+                    'xor_invert':
+                        bitdiff.describe(1, {'off': f_n, 'on':  f_p}),
+                    'reset':
+                        bitdiff.describe(1, {'GND': f_p, 'VCC': f_n}),
+                }
+                if macrocell['pad'] not in pinout:
+                    macrocell.update(with_node)
+                    continue
+            elif macrocell['pad'] not in pinout:
+                continue
 
             def run(code):
                 return toolchain.run(
@@ -50,3 +69,6 @@ with database.transact() as db:
                 'reset':
                     bitdiff.describe(1, {'GND': f_p, 'VCC': f_n}),
             })
+            if buried.needed(device, pinout):
+                for option_name, option in with_node.items():
+                    buried.check(macrocell_name, option_name, macrocell[option_name], option)
