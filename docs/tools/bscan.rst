@@ -54,3 +54,16 @@ A case is Python (``tests/bscan/<directory>/case.py``) and what the chip read is
    The bench: the device, the package and the part's marking with its speed grade; the supplies; the oscillator on pin 83 (``oscillator``: 66.6 MHz, where that number is from, that it always runs, and that a step of a case is tens of thousands of its periods long); the LED's pin; the Pico's pins; the bridges; the pins that are not to be driven.
 
 ``util/test_bscandata.py`` holds the files together: every step of ``cases.json`` turned back into a tuple is the step of the ``case.py`` (the test has its own conversion, the other way round from the tool's); the readings of a case, put back together by pin and cell, are the values of its line in the record; judged as the runner judges, they give the verdict and outcome recorded; a case whose digests are not those of ``read.json`` gets no readings; and the files are what the tool writes. ``python3 -m util.bscancase check`` says the last without the tests.
+
+.. _bscan-open:
+
+Open: what still needs a chip
+=============================
+
+Four things about a device that the cases do not settle. A model of the device has no value for them. A replay of the cases does not need the first, the third and the fourth; of the second it has four readings of one pin (``pico_highz``), which it can hold as recorded and cannot derive.
+
+* **Whether a dedicated input pad has a keeper.** The keeper was asked of an I/O pad (:ref:`termination <termination>`). The four pads that are no macrocell's (the global clear, the first output enable, the first and second global clock: pins 1, 84, 83 and 2 of the PLCC84) were not: on the bench three of them are bridged to I/O pins, whose keepers would answer for them, and the fourth has the oscillator. A dedicated pin with nothing on it, driven once and read later, would settle it.
+* **What a pad without a keeper reads.** With :fuse:`termination <device-termination>` at ``high_z``, one pad (with an input of the Pico on it) read 0 five seconds after it was left at 1, and 0 after 0. What such a pad reads sooner, on another pin, or with nothing else on it is not known: it is the leakage of whatever is connected, and a model has to call it unknown. (Its giving way to the Pico's pull is no question: nothing holds it.)
+* **What the logic sees of a JTAG pad or a power-down pad while the option gives the pin away** (:fuse:`jtag_pin_func` at ``jtag``, :fuse:`pd1_pin_func` or :fuse:`pd2_pin_func` at ``pd``). The pad of such a macrocell is still a signal of the interconnect; whether a product term that has it reads the pin, a constant or something else was not asked. (The cases ``goe_jtag_fb*`` asked the *feedback* of the JTAG pins' macrocells, not their pads.) A design that shows such a pad on another pin, read while the JTAG pin moves, would settle the first; the power-down pads need a design with the option at ``pd``, which no case has.
+* **The state after a cold power-up.** Every case reads a device that was programmed in system just before; the storage elements are then 0 (:ref:`the storage element <storage>`). What they are after the supply has been off is not known from a chip: the bench has nothing that switches the chip's supply.
+

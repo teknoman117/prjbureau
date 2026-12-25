@@ -304,6 +304,6 @@ The state of the storage elements when the device starts, and how each part of i
 
   A value is named in the datasheet of an older part that is not in this database: Atmel, "ATF1500A / ATF1500AL", Rev. 0759F–6/05, page 11, "Power-up Reset": "all registers will be reset to the low state. As a result, the registered output state will always be low on power-up." That is the ATF1500A's sentence, not one about the AS series; the AS series' documents replaced it by the one above.
 * *Silicon* (case ``reset_option`` of ``tests/bscan/``, on an ATF1508AS, 2026-12-22): after in-system programming a storage element is 0, for both values of the fuse.
-* *Open*: the value after a cold power-up. The owner of this fork reads the datasheets as saying 0. A power cycle with the storage elements observed would settle it; boundary scan alone cannot do that, since the device has to be read after it has been without power, and the bench of ``tests/bscan/`` has nothing that switches the chip's supply under a program's control.
+* *Open* (one of four things that still need a chip: :ref:`the list <bscan-open>`): the value after a cold power-up. The owner of this fork reads the datasheets as saying 0. A power cycle with the storage elements observed would settle it; boundary scan alone cannot do that, since the device has to be read after it has been without power, and the bench of ``tests/bscan/`` has nothing that switches the chip's supply under a program's control.
 
 What else is not established about the storage element is :ref:`listed above <logic-open>`.

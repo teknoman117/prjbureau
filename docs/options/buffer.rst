@@ -44,6 +44,7 @@ What the two values do to a pad was read on an ATF1508AS with its I/O supply at 
 
 * With ``bus_keeper`` a pad that was driven to 1 still reads 1 five seconds after everything has let go of it, and one that was driven to 0 still reads 0.
 * With ``high_z`` the pad that was driven to 0 still reads 0 after five seconds, and the pad that was driven to 1 reads 0: without the keeper the level is not kept. (It went to 0 on this pin, with the inputs of the chip and of the Pico on it; where it goes is the leakage of whatever is connected.)
+* Not asked: whether the four dedicated input pads have a keeper, and what a pad without one reads on another pin or sooner (:ref:`open <bscan-open>`).
 * The keeper is weak. With ``bus_keeper``, the pull-down of the Pico's pin (50 to 80 kΩ in the RP2040's datasheet, so 41 to 66 µA at 3.3 V) brings a pad that was left at 1 to 0 within half a second, and its pull-up brings a pad that was left at 0 to 1; with ``high_z`` they do the same. So a keeper holds a pin that nothing drives and nothing loads, and gives way to a load of that size in either direction; how small a load it holds against was not measured.
 
 .. _output_driver:
