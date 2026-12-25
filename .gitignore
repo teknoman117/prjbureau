@@ -13,6 +13,8 @@ cache/
 /*.py
 !templates/*.jed
 !tests/atmisp/*.jed
+!tests/bscan/*.jed
+!tests/bscan/*/*.jed
 /dist/
 __pycache__/
 *.pyc

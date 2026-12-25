@@ -1,0 +1,79 @@
+{
+  "device": "ATF1508AS",
+  "part": "ATF1508AS",
+  "package": "PLCC84",
+  "openocd": {
+    "config": [
+      "interface/ftdi/um232h.cfg"
+    ],
+    "speed_khz": 400
+  },
+  "marking": {
+    "text": "ATF1508AS-10JU84",
+    "speed_grade": "-10",
+    "source": "Given by the person who runs the bench. Not read by a tool: the chip does not say its grade."
+  },
+  "supply": {
+    "VCCIO": "3.3 V, from the on-board regulator of the Raspberry Pi Pico (since 2026-12-23): the chip's I/O has no supply while the Pico has none. The sessions of 2026-12-22 and of 2026-12-23 before the Pico ran on the bench as it was then; its I/O supply was not recorded.",
+    "volts": {"VCCIO": 3.3, "VCCINT": 5.0},
+    "volts_source": "VCCIO: the Pico's regulator, 2026-12-23. VCCINT: the board's 5 V, the supply of a 5 V part; neither was measured here."
+  },
+  "oscillator": {
+    "pin": "83",
+    "network": "GCLK1",
+    "hz": 66600000,
+    "runs": "always: it cannot be stopped or held from the bench, and no case drives pin 83",
+    "source": "The board's oscillator, nominally 66.6 MHz.",
+    "measured": [
+      {"hz": 66670000, "date": "2026-12-03", "how": "On this board with the bench it had then (an Arduino counting two taps of a divider in the chip, the oscillator solved from the two counts)."},
+      {"hz": 66610000, "date": "2026-12-05", "how": "The same with a later firmware of that bench."}
+    ],
+    "on_this_bench": "Seen by SAMPLE as a pin that changes between samples (tests/bscan/results.txt). Its frequency has not been measured with the Pico: the oscillator reaches no pin of the Pico, and no case divides it onto one.",
+    "between_steps": "A step of a case takes at least one scan of the boundary register, 352 bits at 400 kHz: 0.88 ms, some 58000 periods of the oscillator. The cases that have the oscillator as a clock need only that edges have come between two steps, not how many."
+  },
+  "led": {
+    "pin": "4",
+    "what": "The board's LED. What it does to the level on the pin has not been measured (tests/bscan/pico/README.txt)."
+  },
+  "board": {
+    "83": "the board's oscillator (66.6 MHz): the first global clock pin is always clocked",
+    "84": "the board's jumper for 12 V on this pin (recovery of a device without JTAG pins): in its normal position",
+    "4": "the board's LED; GPIO8 of the Raspberry Pi Pico",
+    "5": "GPIO9 of the Raspberry Pi Pico",
+    "6": "GPIO10 of the Raspberry Pi Pico",
+    "8": "GPIO11 of the Raspberry Pi Pico",
+    "9": "GPIO12 of the Raspberry Pi Pico",
+    "10": "GPIO13 of the Raspberry Pi Pico",
+    "11": "GPIO14 of the Raspberry Pi Pico",
+    "12": "GPIO15 of the Raspberry Pi Pico",
+    "24": "GPIO16 of the Raspberry Pi Pico",
+    "15": "GPIO17 of the Raspberry Pi Pico",
+    "81": "GPIO18 of the Raspberry Pi Pico (this pin is the third global clock, GCLK3)",
+    "33": "GPIO19 of the Raspberry Pi Pico"
+  },
+  "pico": {
+    "identity": "prjbureau-bench-pico 3",
+    "gpio_of_pin": {"4": 8, "5": 9, "6": 10, "8": 11, "9": 12, "10": 13, "11": 14, "12": 15, "24": 16, "15": 17, "81": 18, "33": 19},
+    "rule": "The pins of gpio_of_pin are wired to the Pico. The chip's side (a design's output, the boundary register) drives one only while the Pico does not, and the Pico drives one only where no design output is enabled and the boundary register is not driving: util.bscan.Chip and util.benchpico.Pico each refuse the other way round, and the runner releases the Pico before every programming and every case."
+  },
+  "do_not_drive": {
+    "4": "the board's LED is on it (and GPIO8 of the Pico)"
+  },
+  "bridges": [
+    {
+      "from": 54,
+      "to": 1,
+      "for": "the global clear pin (GCLR)"
+    },
+    {
+      "from": 55,
+      "to": 2,
+      "for": "the second global clock and output enable pin (GCLK2/OE2)"
+    },
+    {
+      "from": 56,
+      "to": 84,
+      "for": "the first output enable pin (OE1)"
+    }
+  ]
+}
