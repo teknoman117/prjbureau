@@ -1,0 +1,30 @@
+on: [push, pull_request]
+name: Package
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the sdist and the wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+      - name: Install the wheel and use it outside the checkout
+        run: |
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/venv/bin/prjbureau-database
+          test -f "$(/tmp/venv/bin/prjbureau-database --path)"
+          test -f /tmp/venv/share/prjbureau/database.json
+          test -f /tmp/venv/share/prjbureau/schema.json
+          for device in ATF1502AS ATF1504AS; do
+            /tmp/venv/bin/prjbureau-fuseconv -d $device \
+              $GITHUB_WORKSPACE/templates/$device.jed $device.svf
+            /tmp/venv/bin/prjbureau-fuseconv -d $device $device.svf $device.jed
+          done
