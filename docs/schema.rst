@@ -674,6 +674,193 @@ Node ``device['idcodes']``
 
 This node maps the name of every part of this density that has a BSDL file (e.g. ``ATF1504AS``, ``ATF1504ASL``, ``ATF1504ASV`` and ``ATF1504ASVL``) to the IDCODE it reports: ``value`` and ``mask``, eight hexadecimal digits each. A bit that is 0 in ``mask`` may read either way. This node is read from the BSDL files (``bsdl/``), and is absent for densities without one.
 
+.. _schema-jtag:
+
+Node ``device['jtag']``
+=======================
+
+This node is what a programmer has to know about the device: the JTAG instructions, the words of the Flash memory, where each fuse of a fuse map is in them, and what is done to them in which order. :doc:`fuseconv <tools/fuseconv>` reads all of it from here. It is present for AS-series devices, and holds for every part of the density (``jtag['parts']``).
+
+Every value of it is derived by ``fuzzers/036-jtag`` from the SVF files that the vendor programming software (Atmel ATMISP 7.3) writes for inputs the fuzzer makes; nothing in it is entered by hand. :ref:`Below <schema-jtag-derived>` is, key by key, what is derived from that run, what is read from the vendor's BSDL files, and what is a naming convention; :ref:`how the run is analysed <jtagas-determined>` is on the AS-series programming page.
+
+Every number in this node is an integer (not a string of hexadecimal digits). Bit 0 of a register is the first bit shifted in (and out), the bit nearest TDO.
+
+Let ``jtag`` be ``device['jtag']``:
+
+``jtag['ir_length']``
+---------------------
+
+The length of the instruction register, in bits.
+
+``jtag['instructions']``
+------------------------
+
+A map from the names of the :ref:`JTAG instructions <jtagas-instrs>` to their codes.
+
+``jtag['key_length']``, ``jtag['enable_key']``, ``jtag['disable_key']``
+-----------------------------------------------------------------------
+
+The length of the data register that ``ISC_CONFIG`` selects, and the values shifted into it to :ref:`enter <flowas-enable>` and to :ref:`leave <flowas-disable>` programming mode.
+
+``jtag['address_length']``
+--------------------------
+
+The length of the data register that ``ISC_ADDRESS`` selects, which takes the address of a word.
+
+Sequence ``jtag['parts']``
+--------------------------
+
+The names of the parts that this node describes, e.g. ``ATF1504AS``, ``ATF1504ASL``, ``ATF1504ASV`` and ``ATF1504ASVL``. The IDCODE of a part is in ``device['idcodes']``. The ATF1502ASVL has none there: the vendor publishes no BSDL file for it.
+
+``jtag['words']``
+-----------------
+
+The :ref:`words of the Flash memory <jtagas-layout>`: an array of objects, in the order of their addresses, each for a run of words that are alike:
+
+* ``addresses``: a range of word addresses (the lower bound inclusive, the upper exclusive);
+* ``width``: the length of each of these words, in bits, which is the length of the data register when one of them is addressed;
+* ``instruction``: the code of the instruction that selects that data register (``ISC_DATA`` plus the address divided by 256).
+
+No other address has a word.
+
+``jtag['packing']``
+-------------------
+
+The :ref:`packing <jtagas-fusemap>` of the fuses of a fuse map into the words: an array of runs, in the order of their fuses. A run is an object:
+
+* ``fuses``: a range of fuse indexes;
+* ``address``, ``bit``: the cell of the first fuse of the run: the address of its word and the bit in it;
+* ``period``: after how many fuses the run moves one step along its other axis;
+* ``along``: ``"address"`` or ``"bit"``.
+
+For the fuse ``fuses[0] + k`` of a run, let ``q = k div period`` and ``r = k mod period``. Then its cell is
+
+* word ``address + r``, bit ``bit - q``, if ``along`` is ``"address"``;
+* word ``address + q``, bit ``bit - r``, if ``along`` is ``"bit"``.
+
+Every cell belongs to at most one fuse. The value of a word for a fuse map has, in each bit that a fuse has, the state of the fuse, and a 1 in every other bit. A fuse in no run (those of ``ranges['reserved']``) is not programmed. An erased device reads 1 in every bit.
+
+Example (ATF1502AS): the run ``{"fuses": [0, 7680], "address": 12, "bit": 79, "period": 96, "along": "address"}`` puts fuse 0 into bit 79 of word 12, fuse 1 into bit 79 of word 13, fuse 95 into bit 79 of word 107 and fuse 96 into bit 78 of word 12.
+
+Node ``jtag['flow']``
+---------------------
+
+The operations of a programmer, as the vendor programming software (Atmel ATMISP 7.3) performs them on a chain of this one device. Let ``flow`` be ``jtag['flow']``:
+
+``flow['waits']``
+~~~~~~~~~~~~~~~~~
+
+A map from names to times in microseconds. They are the vendor software's: each a round number of milliseconds and one microsecond, and ``start`` and ``end`` another 20 µs.
+
+``flow['order']``
+~~~~~~~~~~~~~~~~~
+
+An array of ranges of word addresses: the order in which the words are gone through. Every word is in exactly one range.
+
+``flow['status_length']``
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The number of bits of the ``dr_status`` step.
+
+``flow['operations']``
+~~~~~~~~~~~~~~~~~~~~~~
+
+A map from names to arrays of steps. An operation is what a programmer does from beginning to end (``program``, ``program_secure``, ``verify``, ``erase``, ``blank_check``, ``secure``, ``verify_secure``, ``read_ues``, ``read``, ``identify``; :ref:`what each is <jtagas-vendor>`). Each has all of its steps: there are no shared parts that operations refer to.
+
+An operation takes the part (for its IDCODE) and, where it has a step that uses them, the fuses of a fuse map and its security field (the ``G`` field of a JED file, 0 if it has none). Some steps are done on *the current word*, which the ``each_word`` and ``word`` steps set for the steps inside them: an address and a value of the word's width.
+
+A step is an array. Its first element says what it does:
+
+.. table::
+   :widths: auto
+
+   ========================================== ==========================================================================================
+   Step                                       What it does
+   ========================================== ==========================================================================================
+   ``["ir", NAME]``                           Shift the instruction ``jtag['instructions'][NAME]`` into IR.
+   ``["ir_data"]``                            Shift the ``instruction`` of the current word (``jtag['words']``) into IR.
+   ``["dr_key", "enable"]``                   Shift ``jtag['enable_key']`` into DR (``jtag['key_length']`` bits).
+   ``["dr_key", "disable"]``                  Shift ``jtag['disable_key']`` into DR.
+   ``["dr_address"]``                         Shift the address of the current word into DR (``jtag['address_length']`` bits).
+   ``["dr_word"]``                            Shift the value of the current word into DR.
+   ``["dr_word_expect", "mask"]``             Shift the value of the current word into DR and expect the same value out of it, every bit
+                                              compared.
+   ``["dr_word_expect", "nomask"]``           The same. (In an SVF file: without a ``MASK``, where the other has one of all ones.)
+   ``["dr_status"]``                          Shift ``flow['status_length']`` zeros into DR; what comes out is not compared. It needs
+                                              no current word: the register is the one that the instruction shifted last selects.
+                                              (Here that is always the ``ir_data`` of the ``word`` step before it, so the data
+                                              register of that word, which is one bit shorter.)
+   ``["dr_idcode", "exact"]``                 Shift 32 ones into DR and expect the IDCODE of the part (``device['idcodes'][part]``),
+                                              every bit compared, those that its ``mask`` leaves open as 0. For a part without an
+                                              IDCODE there: shift a single 1 and expect a 1 (the bit that every IDCODE begins with).
+   ``["idle"]``                               Go to Run-Test/Idle.
+   ``["reset"]``                              Go to Test-Logic-Reset.
+   ``["wait", NAME]``                         Stay in Run-Test/Idle (going there first) for ``flow['waits'][NAME]`` microseconds.
+   ``["each_word", SOURCE, STEPS, AFTER]``    For each range of ``flow['order']`` in turn: for each address in it, ascending, do
+                                              ``STEPS`` with the word at that address as the current word; then do ``AFTER`` once.
+                                              ``SOURCE`` gives the values: ``"fuses"``, those of the fuse map; ``"blank"``, all ones.
+   ``["word", ADDRESS, SOURCE, STEPS]``       Do ``STEPS`` with the word at ``ADDRESS`` as the current word. ``SOURCE`` is ``"fuses"``,
+                                              ``"blank"`` or an integer, the value itself: bit ``i`` of the word is bit ``i`` of the
+                                              integer (the one worth 2\ :sup:`i`), for every bit of the word's ``width``; the integer
+                                              is less than 2\ :sup:`width`. E.g. ``7`` for a word of 4 bits: bits 0 to 2 are 1, bit 3
+                                              is 0.
+   ``["if_security", STEPS]``                 Do ``STEPS`` if the security field of the fuse map is 1. ``STEPS`` are steps of the
+                                              place where the ``if_security`` stands, with its current word if it has one.
+   ========================================== ==========================================================================================
+
+Every shift ends in Run-Test/Idle. An ``idle`` step after one therefore moves nothing; the steps have it where the vendor software's files say so, so that a file written from the steps is the vendor's.
+
+What the steps of an operation may not do:
+
+An operation's steps stand in one of three places: at the top level of the operation, in the ``STEPS`` of an ``each_word`` or a ``word`` step (there is a current word), or in the ``AFTER`` of an ``each_word``. An ``if_security`` step may stand in any of the three, also inside another, and its ``STEPS`` stand in the same place as it does. So:
+
+* The steps ``ir_data``, ``dr_address``, ``dr_word`` and ``dr_word_expect`` need a current word. They occur only in the ``STEPS`` of an ``each_word`` or a ``word`` step, directly or in an ``if_security`` there. The top level and the ``AFTER`` of an ``each_word`` have no current word. Every other step needs none and may stand in any place; that includes ``dr_status``.
+* An ``each_word`` or a ``word`` step occurs only at the top level, directly or in an ``if_security`` there (as the security step of ``program`` is): the two do not nest, and neither occurs in an ``AFTER``.
+* The last instruction before a ``dr_status`` step, in the order the steps are done, is an ``ir_data``.
+* Every instruction of an ``ir`` and every wait of a ``wait`` exists.
+* The ``ADDRESS`` of a ``word`` step is the address of a word (``jtag['words']``).
+
+Which operations take a fuse map: those that have, at any depth, an ``each_word`` or a ``word`` step whose ``SOURCE`` is ``"fuses"``. In this database they are ``program``, ``program_secure`` and ``verify``; every other operation needs only the part. An ``if_security`` step does not make an operation take a fuse map: the security field belongs to the fuse map of an operation that takes one, and is 0 for one that takes none.
+
+``util/test_fuseconv_vendor.py`` checks all of this for the database.
+
+.. _schema-jtag-derived:
+
+Where each value comes from
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+*Run* means: derived by ``fuzzers/036-jtag`` from the vendor software's SVF files (:ref:`how <jtagas-determined>`). *Convention* means: a name or a grouping that the files do not give and a fixed rule does; a second run gives the same.
+
+.. table::
+   :widths: auto
+
+   ================================ ================================================================================================
+   Key                              Where it comes from
+   ================================ ================================================================================================
+   ``ir_length``                    Run: the one length of every instruction scan. The BSDL files say the same (checked).
+   ``instructions``                 ``EXTEST``, ``BYPASS``, ``SAMPLE``, ``IDCODE``: names and codes from the BSDL files. The others:
+                                    the codes from the run, the names a convention, each for what the files show of the instruction.
+   ``key_length``                   Run: the length of the scan after ``ISC_CONFIG``.
+   ``enable_key``, ``disable_key``  Run: what is scanned after the first and after the last ``ISC_CONFIG`` of every file.
+   ``address_length``               Run: the length of the scan that comes before each word.
+   ``parts``                        Run: of the names tried (the entry's name, and with ``L``, ``V`` and ``VL`` added), those that the
+                                    vendor software writes a file for.
+   ``words``                        Run: the addresses scanned before, the lengths of, and the instructions before the scans that differ
+                                    between two fuse maps. Convention: consecutive words that are alike are one entry.
+   ``packing``                      Run: the cell in which the programming of pattern fuse maps spells each fuse's number. Convention:
+                                    the folding of that map into runs (each run as long as it can be, from the lowest fuse up).
+   ``flow['waits']``                Run: the times. Convention: the names, each for what the wait follows.
+   ``flow['order']``                Run: the addresses in the order the files go through them, as ranges.
+   ``flow['status_length']``        Run: the length of the one scan through a word's register that is not as long as the word.
+   ``flow['operations']``           Run: the steps, from each operation's files for every part. Convention: the names of the operations
+                                    (the vendor software's, but ``read`` for its *Load* and ``identify`` for its *Bypass*), and the
+                                    gathering of the steps on words into ``each_word`` and ``word`` steps.
+   ================================ ================================================================================================
+
+What the vendor software expects of a part when it identifies it is not stored in this node: the run checks that it is what the step ``["dr_idcode", "exact"]`` says with ``device['idcodes']`` (the BSDL files' IDCODEs), for every part.
+
+Not in the node, because no file of the vendor software shows it: which cells the register of ``ISC_READ_UES`` holds (the step is written as a ``word`` step at the address of the one word that is as long as that register, which says nothing about it), what a device shifts out during ``dr_status``, and anything about what a device does.
+
 Node ``device['user']``
 =======================
 
@@ -685,6 +872,8 @@ Option ``user_byte``
 --------------------
 
 This option provides one byte (out of two) in the "user electronic signature" register accessible via JTAG (:ref:`ATF1502AS <flowas-read-ues>`, :ref:`ATF1502BE <flowbe-read-ues>`). Unlike with every other option, the values ``bit0``..\ ``bit7`` form a bit field rather than being mutually exclusive.
+
+In each of the two options the eight fuses are in ascending order, and ``bit0`` to ``bit7`` are the bits of the byte from the least significant up: ``bit7`` is the first fuse, ``bit0`` the last, and a fuse at ``1`` is a bit at ``1``. The first option is the first byte of the signature that the fitter is given (its option ``ues``), the second option the second byte. This is what ``fuzzers/032-user`` finds, by giving the fitter signatures of one bit each. The same sixteen fuses are the word at address ``300`` of the Flash memory (:ref:`device['jtag']['packing'] <schema-jtag>`).
 
 Node ``device['ranges']``
 =========================
@@ -726,4 +915,4 @@ This range is occupied by user signature fuses. It is only useful to the fuzzing
 Range ``ranges['reserved']``
 ----------------------------
 
-This range is reserved. All fuses in this range must be set to ``0``.
+This range is reserved. All fuses in this range must be set to ``0``. They are in no word of the Flash memory (:ref:`device['jtag']['packing'] <schema-jtag>`).
