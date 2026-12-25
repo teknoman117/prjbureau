@@ -244,4 +244,6 @@ FB routing group
 FF/latch configuration
 ----------------------
 
-.. todo:: write this
+:fuse:`storage` configures the storage element as a D flip-flop (``dff``) or a D latch (``latch``). Its data input is chosen by the :ref:`D/Q routing group <d_mux>`, its clock and clock enable by the :ref:`PT4 routing group <pt4_mux>`, its asynchronous reset by the :ref:`PT3 routing group <pt3_mux>`, and its asynchronous set by the :ref:`PT5 routing group <pt5_mux>`.
+
+:fuse:`reset` is the level of the storage element after power-on reset. It shares a fuse with :fuse:`xor_invert`: the level is ``VCC`` if that is ``off``, and ``GND`` if it is ``on``. The asynchronous reset and set are not affected by this option.
