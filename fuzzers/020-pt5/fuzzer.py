@@ -35,7 +35,7 @@ with database.transact() as db:
             f_pt = f_pta | f_ptb
 
             pt_range = range(*device['ranges']['pterms'])
-            pt_fuses = f_pt[pt_range.start:pt_range.stop].search(bitarray([1]))
+            pt_fuses = list(f_pt[pt_range.start:pt_range.stop].search(bitarray([1])))
             assert len(pt_fuses) == 96, \
                    f"found {pt_fuses} PT fuses, expected 96"
             assert pt_fuses == list(range(min(pt_fuses), max(pt_fuses) + 1)), \
