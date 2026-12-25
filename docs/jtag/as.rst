@@ -140,6 +140,20 @@ To read a configuration word ``data`` from address ``addr``:
   6. Shift ``data`` out of DR.
      DR length is determined by the address and the :ref:`memory layout <jtagas-layout>`.
 
+.. _flowas-order:
+
+Order of programming
+--------------------
+
+The :doc:`programming options <../options/program>` require the word with ``arming_switch`` (at ``100``) to be written after every other word except the one with ``jtag_pin_func`` and ``read_protection`` (at ``200``), and that one last. If it disables the JTAG port or enables read protection, it can only be verified while those cells are still 1. :doc:`fuseconv <../tools/fuseconv>` therefore programs the device in this order:
+
+  1. Every word except ``100`` and ``200``, then ``100``.
+  2. The word ``200`` with ``read_protection`` and ``jtag_pin_func`` both at 1 (off and JTAG).
+  3. Every word is verified.
+  4. Only if the configuration asks for read protection or for the JTAG pins as user I/O: ``200`` again with its final value.
+
+The vendor software writes the words in another order: after the rows ``200``, then the user signature (``300``), then ``100``. Whether a device that this disables the JTAG port of could be programmed that way depends on when ``jtag_pin_func`` takes effect. That has not been tested. The order above is correct either way.
+
 .. _jtagas-fusemap:
 
 Fuse packing

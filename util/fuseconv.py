@@ -63,7 +63,12 @@ class ATFSVFEventHandler(SVFEventHandler):
 
     def svf_runtest(self, run_state, run_count, run_clock, min_time, max_time, end_state):
         if not self.erase and self.ir == ATF15xxInstr.ISC_PROGRAM_ERASE:
-            self.bits[self.addr] = self.data
+            # Programming only clears cells, so a word written twice holds the AND of both
+            # (the protection word is written again at the end of a flow).
+            if self.addr in self.bits:
+                self.bits[self.addr] = self.bits[self.addr] & self.data
+            else:
+                self.bits[self.addr] = self.data
 
 
 def read_svf(file):
@@ -80,7 +85,22 @@ def _bitarray_to_hex(input_bits):
     return bits.tobytes().hex()
 
 
+def protection_word(device):
+    """The address of the word holding `read_protection` and `jtag_pin_func`, and those two cells."""
+    addr, rp_col = device.jed_to_svf_coords(device.read_protection_fuse)
+    addr2, jtag_col = device.jed_to_svf_coords(device.jtag_pin_func_fuse)
+    assert addr == addr2
+    return addr, rp_col, jtag_col
+
+
 def write_svf(file, svf_bits, device, *, comment):
+    """Write an SVF file that erases, programs, and verifies a single device.
+
+    The words are programmed in the order that docs/options/program.rst requires: the word with
+    `arming_switch` after every other, then the word with `read_protection` and `jtag_pin_func`,
+    written first with both off (1) so that everything can be verified, and once more at the very
+    end with its final value if the fuse map asks for read protection or user pins.
+    """
     # This code is kind of awful.
     def emit_header():
         for comment_line in comment.splitlines():
@@ -145,11 +165,25 @@ def write_svf(file, svf_bits, device, *, comment):
     emit_header()
     emit_check_idcode(device.idcode)
     emit_enable()
+    # The protection word last, and first with both options off so that the words before
+    # it, and itself, can be verified (docs/options/program.rst).
+    prot, rp_col, jtag_col = protection_word(device)
+    final = svf_bits[prot].copy()
+    safe = final.copy()
+    safe[rp_col] = 1
+    safe[jtag_col] = 1
+    config = device.jed_to_svf_coords(device.arming_switch_fuse)[0]
+    order = [r for r in svf_bits if r not in (prot, config)] + [config]
     emit_erase()
-    for svf_row in svf_bits:
+    for svf_row in order:
         emit_program(svf_row, svf_bits[svf_row])
-    for svf_row in svf_bits:
+    emit_program(prot, safe)
+    for svf_row in order:
         emit_verify(svf_row, svf_bits[svf_row])
+    emit_verify(prot, safe)
+    if final != safe:
+        file.write("// Protection word, final value (cannot be verified once it applies)\n")
+        emit_program(prot, final)
     emit_disable()
 
 
@@ -173,7 +207,7 @@ def arg_parser():
     """))
     parser.add_argument(
         '-d', '--device', metavar='DEVICE',
-        choices=('ATF1502AS', 'ATF1504AS', 'ATF1508AS'), default='ATF1502AS',
+        choices=tuple(AS_DEVICES), default='ATF1502AS',
         help='Select the device to use.')
     parser.add_argument(
         'input', metavar='INPUT', type=ATFFileType('r'),
@@ -186,15 +220,7 @@ def arg_parser():
 
 def main():
     args = arg_parser().parse_args()
-
-    if args.device == 'ATF1502AS':
-        device = ATF1502ASDevice
-    elif args.device == 'ATF1504AS':
-        device = ATF1504ASDevice
-    elif args.device == 'ATF1508AS':
-        device = ATF1508ASDevice
-    else:
-        assert False
+    device = AS_DEVICES[args.device]
 
     jed_bits = svf_bits = None
     if args.input.name.lower().endswith('.jed'):

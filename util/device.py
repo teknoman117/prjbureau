@@ -5,7 +5,7 @@ from bitarray import bitarray
 
 
 
-__all__ = ['ATF15xxInstr', 'ATF1502ASDevice', 'ATF1504ASDevice', 'ATF1508ASDevice']
+__all__ = ['ATF15xxInstr', 'ATF1502ASDevice', 'ATF1504ASDevice', 'ATF1508ASDevice', 'AS_DEVICES']
 
 
 class ATF15xxInstr(enum.IntEnum):
@@ -258,6 +258,28 @@ class ATF1508ASDevice(ATF15xxDevice):
         if svf_row == 768:
             return 74118 + (15 - svf_col)
         assert False
+
+
+# The cells the order of programming depends on (docs/options/program.rst), the same in every
+# density: `arming_switch` is column 31 of the configuration word (0x100), `read_protection` and
+# `jtag_pin_func` are columns 3 and 2 of the 4-bit word at 0x200. These are the database's fuses
+# (fuzzers 030-device, 033-arming, 034-security) for every device it has, checked by
+# util/test_fuseconv_as.py; for `read_protection` the vendor software agrees, as its "secure" step
+# clears column 3 of word 0x200 on every density (docs/jtag/as.rst).
+CONFIG_WORD, ARMING_SWITCH_COL = 0x100, 31
+PROTECTION_WORD, READ_PROTECTION_COL, JTAG_PIN_FUNC_COL = 0x200, 3, 2
+
+for _device in (ATF1502ASDevice, ATF1504ASDevice, ATF1508ASDevice):
+    _device.arming_switch_fuse   = _device.svf_to_jed_coords(CONFIG_WORD, ARMING_SWITCH_COL)
+    _device.read_protection_fuse = _device.svf_to_jed_coords(PROTECTION_WORD, READ_PROTECTION_COL)
+    _device.jtag_pin_func_fuse   = _device.svf_to_jed_coords(PROTECTION_WORD, JTAG_PIN_FUNC_COL)
+
+
+AS_DEVICES = {
+    'ATF1502AS': ATF1502ASDevice,
+    'ATF1504AS': ATF1504ASDevice,
+    'ATF1508AS': ATF1508ASDevice,
+}
 
 
 if __name__ == '__main__':
