@@ -122507,7 +122507,16 @@
             "M24_PAD": 134217471,
             "M56_PAD": 134216703,
             "M72_PAD": 134213631,
-            "GND1": 134217727
+            "GND1": 134217727,
+            "MC112_FB": 134217726,
+            "MC123_FB": 134217725,
+            "MC11_FB": 134217711,
+            "GND0": 134217695,
+            "MC32_FB": 134217663,
+            "MC43_FB": 134217599,
+            "MC64_FB": 134217215,
+            "MC80_FB": 134215679,
+            "MC91_FB": 134209535
           }
         },
         "invert": {
@@ -122557,7 +122566,16 @@
             "M27_PAD": 134201343,
             "M45_PAD": 134209535,
             "M93_PAD": 134217215,
-            "GND1": 134217727
+            "GND1": 134217727,
+            "MC19_FB": 134217726,
+            "MC8_FB": 134217725,
+            "GND0": 134217723,
+            "MC120_FB": 134217719,
+            "MC99_FB": 134217695,
+            "MC88_FB": 134217599,
+            "MC67_FB": 134217471,
+            "MC51_FB": 134215679,
+            "MC40_FB": 134213631
           }
         },
         "invert": {
@@ -122607,7 +122625,16 @@
             "M29_PAD": 125829119,
             "M61_PAD": 117440511,
             "M77_PAD": 130023423,
-            "GND1": 134217727
+            "GND1": 134217727,
+            "GND0": 134217725,
+            "MC3_FB": 134217723,
+            "MC35_FB": 134217663,
+            "MC115_FB": 134184959,
+            "MC104_FB": 134152191,
+            "MC83_FB": 133955583,
+            "MC72_FB": 133169151,
+            "MC56_FB": 132120575,
+            "MC24_FB": 100663295
           }
         },
         "invert": {
@@ -122657,7 +122684,16 @@
             "M32_PAD": 100663295,
             "M64_PAD": 125829119,
             "M80_PAD": 132120575,
-            "GND1": 134217727
+            "GND1": 134217727,
+            "MC3_FB": 134217725,
+            "MC21_FB": 134217723,
+            "MC35_FB": 134217663,
+            "MC115_FB": 134152191,
+            "GND0": 134086655,
+            "MC101_FB": 133955583,
+            "MC83_FB": 133169151,
+            "MC69_FB": 130023423,
+            "MC53_FB": 117440511
           }
         },
         "invert": {
@@ -122707,7 +122743,16 @@
             "M48_PAD": 134213631,
             "M59_PAD": 134215679,
             "M96_PAD": 134217471,
-            "GND1": 134217727
+            "GND1": 134217727,
+            "MC19_FB": 134217726,
+            "MC5_FB": 134217725,
+            "GND0": 134217723,
+            "MC117_FB": 134217711,
+            "MC99_FB": 134217663,
+            "MC85_FB": 134217599,
+            "MC67_FB": 134217215,
+            "MC51_FB": 134216703,
+            "MC37_FB": 134209535
           }
         },
         "invert": {
@@ -122754,7 +122799,19 @@
           "values": {
             "M8_PAD": 134152191,
             "MC16_FB": 134184959,
-            "GND1": 134217727
+            "GND1": 134217727,
+            "MC128_FB": 134217723,
+            "GND0": 134217719,
+            "M120_PAD": 134086655,
+            "MC27_FB": 133955583,
+            "MC48_FB": 133693439,
+            "M40_PAD": 133169151,
+            "MC59_FB": 132120575,
+            "MC75_FB": 130023423,
+            "M88_PAD": 125829119,
+            "MC96_FB": 117440511,
+            "M99_PAD": 100663295,
+            "MC107_FB": 67108863
           }
         },
         "invert": {
@@ -125340,6 +125397,173 @@
           "d_mux",
           "dfast_mux",
           "low_power"
+        ]
+      }
+    },
+    "measured": {
+      "globals": {
+        "GOE1": {
+          "mux": {
+            "MC112_FB": "tests/bscan/goe_survey",
+            "MC123_FB": "tests/bscan/goe_survey",
+            "MC11_FB": "tests/bscan/goe_survey",
+            "GND0": "tests/bscan/goe_survey",
+            "MC32_FB": "tests/bscan/goe_survey",
+            "MC43_FB": "tests/bscan/goe_survey",
+            "MC64_FB": "tests/bscan/goe_survey",
+            "MC80_FB": "tests/bscan/goe_survey",
+            "MC91_FB": "tests/bscan/goe_survey"
+          }
+        },
+        "GOE2": {
+          "mux": {
+            "MC19_FB": "tests/bscan/goe_survey",
+            "MC8_FB": "tests/bscan/goe_survey",
+            "GND0": "tests/bscan/goe_survey",
+            "MC120_FB": "tests/bscan/goe_survey",
+            "MC99_FB": "tests/bscan/goe_survey",
+            "MC88_FB": "tests/bscan/goe_survey",
+            "MC67_FB": "tests/bscan/goe_survey",
+            "MC51_FB": "tests/bscan/goe_survey",
+            "MC40_FB": "tests/bscan/goe_survey"
+          }
+        },
+        "GOE3": {
+          "mux": {
+            "GND0": "tests/bscan/goe_survey",
+            "MC3_FB": "tests/bscan/goe_survey",
+            "MC35_FB": "tests/bscan/goe_survey",
+            "MC115_FB": "tests/bscan/goe_survey",
+            "MC104_FB": "tests/bscan/goe_survey",
+            "MC83_FB": "tests/bscan/goe_survey",
+            "MC72_FB": "tests/bscan/goe_survey",
+            "MC56_FB": "tests/bscan/goe_survey",
+            "MC24_FB": "tests/bscan/goe_survey"
+          }
+        },
+        "GOE4": {
+          "mux": {
+            "MC3_FB": "tests/bscan/goe_survey",
+            "MC21_FB": "tests/bscan/goe_survey",
+            "MC35_FB": "tests/bscan/goe_survey",
+            "MC115_FB": "tests/bscan/goe_survey",
+            "GND0": "tests/bscan/goe_survey",
+            "MC101_FB": "tests/bscan/goe_survey",
+            "MC83_FB": "tests/bscan/goe_survey",
+            "MC69_FB": "tests/bscan/goe_survey",
+            "MC53_FB": "tests/bscan/goe_survey"
+          }
+        },
+        "GOE5": {
+          "mux": {
+            "MC19_FB": "tests/bscan/goe_survey",
+            "MC5_FB": "tests/bscan/goe_survey",
+            "GND0": "tests/bscan/goe_survey",
+            "MC117_FB": "tests/bscan/goe_survey",
+            "MC99_FB": "tests/bscan/goe_survey",
+            "MC85_FB": "tests/bscan/goe_survey",
+            "MC67_FB": "tests/bscan/goe_survey",
+            "MC51_FB": "tests/bscan/goe_survey",
+            "MC37_FB": "tests/bscan/goe_survey"
+          }
+        },
+        "GOE6": {
+          "mux": {
+            "MC128_FB": "tests/bscan/goe_survey",
+            "GND0": "tests/bscan/goe_survey",
+            "M120_PAD": "tests/bscan/goe_survey",
+            "MC27_FB": "tests/bscan/goe_survey",
+            "MC48_FB": "tests/bscan/goe_survey",
+            "M40_PAD": "tests/bscan/goe_survey",
+            "MC59_FB": "tests/bscan/goe_survey",
+            "MC75_FB": "tests/bscan/goe_survey",
+            "M88_PAD": "tests/bscan/goe_survey",
+            "MC96_FB": "tests/bscan/goe_survey",
+            "M99_PAD": "tests/bscan/goe_survey",
+            "MC107_FB": "tests/bscan/goe_survey"
+          }
+        }
+      },
+      "absent": {
+        "tests/bscan/goe_survey": [
+          73922,
+          73923,
+          73935,
+          73936,
+          73937,
+          73938,
+          73939,
+          73940,
+          73941,
+          73942,
+          73943,
+          73944,
+          73945,
+          73957,
+          73962,
+          73963,
+          73964,
+          73965,
+          73966,
+          73967,
+          73968,
+          73969,
+          73970,
+          73971,
+          73972,
+          73973,
+          73974,
+          73977,
+          73978,
+          73979,
+          73981,
+          73982,
+          73983,
+          73984,
+          73985,
+          73986,
+          73987,
+          73988,
+          74000,
+          74001,
+          74004,
+          74005,
+          74006,
+          74008,
+          74009,
+          74010,
+          74011,
+          74012,
+          74013,
+          74014,
+          74015,
+          74027,
+          74042,
+          74043,
+          74044,
+          74045,
+          74046,
+          74047,
+          74048,
+          74049,
+          74050,
+          74051,
+          74052,
+          74053,
+          74054,
+          74055,
+          74056,
+          74059,
+          74060,
+          74061,
+          74062,
+          74063,
+          74064,
+          74065,
+          74066,
+          74067,
+          74068,
+          74069
         ]
       }
     }
