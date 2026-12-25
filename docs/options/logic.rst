@@ -179,6 +179,7 @@ PT5 routing group
    ``sum``   —           ``GND``              ``pt5`` ``GND`` ``GND``
    ``sum``   —           ``GOE1``..\ ``GOE6`` ``pt5`` ``GND`` ``GOE1``..\ ``GOE6``
    ``sum``   ``as`` [3]_ ``VCC_pt5``          ``pt5`` ``GND`` ``VCC``
+   ``sum``   ``oe`` [5]_ ``VCC_pt5``          ``pt5`` ``GND`` ``GND``
    ``as_oe`` ``oe``      ``VCC_pt5``          ``GND`` ``GND`` ``pt5``
    ``as_oe`` ``as``      ``GND``              ``GND`` ``pt5`` ``GND``
    ``as_oe`` ``as``      ``GOE1``..\ ``GOE6`` ``GND`` ``pt5`` ``GOE1``..\ ``GOE6``
@@ -186,6 +187,7 @@ PT5 routing group
    ========= =========== ==================== ======= ======= ==================
 
 .. [3] Although ``PT5`` is not routed to to either ``FF.AS`` or ``IO.EN`` in this configuration, :fuse:`pt5_func` must be set to ``as``.
+.. [5] If :fuse:`pt5_func` is set to ``oe`` in this configuration, the output is never enabled, regardless of the state of ``PT5``.
 
 .. _d_mux:
 .. _dfast_mux:
