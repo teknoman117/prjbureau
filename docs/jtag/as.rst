@@ -140,6 +140,13 @@ To read a configuration word ``data`` from address ``addr``:
   6. Shift ``data`` out of DR.
      DR length is determined by the address and the :ref:`memory layout <jtagas-layout>`.
 
+.. _flowas-blank:
+
+Verify and blank check
+----------------------
+
+To verify a device against a configuration, :ref:`read <flowas-read>` every word and compare it with the expected one. To check that a device is blank, compare every word with all ones (the erased state).
+
 .. _flowas-secure:
 
 Secure

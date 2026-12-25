@@ -5,7 +5,7 @@ import unittest
 from bitarray import bitarray
 
 from .device import AS_DEVICES, ATF15xxInstr
-from .fuseconv import read_svf, write_svf, protection_word
+from .fuseconv import read_svf, write_svf, protection_word, blank_words
 
 
 def random_jed(device, seed, **fuses):
@@ -22,7 +22,8 @@ def random_jed(device, seed, **fuses):
 
 def svf(device, jed_bits, **kwargs):
     out = io.StringIO()
-    write_svf(out, device.jed_to_svf(jed_bits), device, comment='test', **kwargs)
+    write_svf(out, device.jed_to_svf(jed_bits) if jed_bits is not None else {}, device,
+              comment='test', **kwargs)
     return out.getvalue()
 
 
@@ -87,6 +88,23 @@ class FuseconvASTestCase(unittest.TestCase):
         self.assertEqual(st[-1][:2], ('program', prot))
         self.assertEqual(st[-1][2][jtag_col], '0')
         self.assertTrue(all(s[2][jtag_col] == '1' for s in st[:-1] if s[1] == prot))
+
+    def test_erase_and_blank_check(self):
+        device = AS_DEVICES['ATF1502AS']
+        blank = {a: w.to01() for a, w in blank_words(device).items()}
+        for operation, erases in (('erase', 1), ('blank-check', 0)):
+            text = svf(device, None, operation=operation)
+            st = steps(text)
+            self.assertEqual({a: w for k, a, w in st if k == 'verify'}, blank, operation)
+            self.assertFalse([s for s in st if s[0] == 'program'], operation)
+            self.assertEqual(text.count('SIR 10 TDI (2b3)'), erases, operation)
+
+    def test_verify(self):
+        device = AS_DEVICES['ATF1504AS']
+        jed = random_jed(device, 'verify')
+        st = steps(svf(device, jed, operation='verify'))
+        self.assertEqual({a: w for k, a, w in st}, {a: w.to01() for a, w in device.jed_to_svf(jed).items()})
+        self.assertEqual({k for k, _, _ in st}, {'verify'})
 
     def test_option_cells_are_the_database_fuses(self):
         import json, os
