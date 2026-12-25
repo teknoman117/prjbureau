@@ -90,6 +90,9 @@ def _bitarray_to_hex(input_bits):
 
 
 OPERATIONS = ('program', 'verify', 'erase', 'blank-check')
+# Operations that only the vendor software has (`--flow vendor`).
+VENDOR_OPERATIONS = OPERATIONS + ('secure', 'verify-secure', 'read-ues', 'read', 'identify')
+FLOWS = ('safe', 'vendor')
 
 
 def protection_word(device):
@@ -107,7 +110,117 @@ def blank_words(device):
     return device.jed_to_svf(ones)
 
 
-def write_svf(file, svf_bits, device, *, comment, operation='program', secure=False):
+class VendorSVF:
+    """An SVF file laid out as the vendor programming software (Atmel ATMISP 7.3) lays its files
+    out: revision D, CR LF line ends, `STATE` lines for every move, waits as `RUNTEST n E-6 SEC`,
+    scans as hex without padding beyond the last digit. The first line names the writer; apart
+    from it (and from the line with the date that the vendor's files have second, which this
+    one has not) a file written for one of the vendor's operations is the vendor's, byte for
+    byte (util/test_fuseconv_vendor.py)."""
+
+    def __init__(self, file):
+        self.file = file
+        if hasattr(file, 'reconfigure'):
+            file.reconfigure(newline='')  # the line ends are written as they are
+        self.line("//  SVF file written by prjbureau fuseconv")
+        self.line("//  SVF Rev. D  ")
+        for statement in ("TRST ABSENT", "ENDIR IDLE", "ENDDR IDLE", "HDR 0", "HIR 0", "TDR 0",
+                          "TIR 0"):
+            self.line(statement + ";")
+
+    def line(self, text):
+        self.file.write(text + "\r\n")
+
+    @staticmethod
+    def hex(length, value):
+        return "{:0{}x}".format(value, (length + 3) // 4)
+
+    def sir(self, length, value):
+        self.line("SIR {} TDI ({});".format(length, self.hex(length, value)))
+
+    def sdr(self, length, tdi, tdo=None, mask=None):
+        text = "SDR {} TDI ({})".format(length, self.hex(length, tdi))
+        if tdo is None:
+            return self.line(text + ";")
+        self.line(text)
+        if mask is None:
+            return self.line("\tTDO ({});".format(self.hex(length, tdo)))
+        self.line("\tTDO ({})".format(self.hex(length, tdo)))
+        self.line("\tMASK ({});".format(self.hex(length, mask)))
+
+    def state(self, name):
+        self.line("STATE {};".format(name))
+
+    def wait(self, microseconds):
+        self.line("RUNTEST {}E-6 SEC;".format(microseconds))
+
+
+def run_flow(out, device, operation, svf_bits, *, security=False):
+    """Perform `operation` of the database's flow (`jtag.flow.operations`, docs/schema.rst
+    "Programming") on `out`, which takes scans, state moves and waits (`VendorSVF`).
+    `svf_bits` are the words of the fuse map (not needed by every operation); `security` is
+    its security field."""
+    jtag, flow = device.jtag, device.jtag['flow']
+    blank = blank_words(device)
+    value = lambda word: sum(bit << index for index, bit in enumerate(word))
+
+    def run(steps, address=None, word=None):
+        for step in steps:
+            kind = step[0]
+            if kind == 'ir':
+                out.sir(jtag['ir_length'], jtag['instructions'][step[1]])
+            elif kind == 'ir_data':
+                out.sir(jtag['ir_length'], device.data_instruction(address))
+            elif kind == 'dr_key':
+                out.sdr(jtag['key_length'], jtag[step[1] + '_key'])
+            elif kind == 'dr_idcode':
+                assert step[1] == 'exact'
+                if not device.idcode_known:
+                    # only the bit that every IDCODE has
+                    out.sdr(1, 1, 1, 1)
+                else:
+                    out.sdr(32, 0xffffffff, device.idcode & device.idcode_mask, 0xffffffff)
+            elif kind == 'dr_address':
+                out.sdr(jtag['address_length'], address)
+            elif kind == 'dr_word':
+                out.sdr(len(word), value(word))
+            elif kind == 'dr_word_expect':
+                mask = (1 << len(word)) - 1 if step[1] == 'mask' else None
+                out.sdr(len(word), value(word), value(word), mask)
+            elif kind == 'dr_status':
+                out.sdr(flow['status_length'], 0)
+            elif kind == 'idle':
+                out.state('IDLE')
+            elif kind == 'reset':
+                out.state('RESET')
+            elif kind == 'wait':
+                out.wait(flow['waits'][step[1]])
+            elif kind == 'each_word':
+                words = svf_bits if step[1] == 'fuses' else blank
+                for first, last in flow['order']:
+                    for each in range(first, last):
+                        run(step[2], each, words[each])
+                    run(step[3])
+            elif kind == 'word':
+                if step[2] == 'fuses':
+                    data = svf_bits[step[1]]
+                elif step[2] == 'blank':
+                    data = blank[step[1]]
+                else:
+                    data = bitarray([(step[2] >> index) & 1
+                                     for index in range(device.word_size(step[1]))])
+                run(step[3], step[1], data)
+            elif kind == 'if_security':
+                if security:
+                    run(step[1], address, word)
+            else:
+                assert False, step
+
+    run(flow['operations'][operation])
+
+
+def write_svf(file, svf_bits, device, *, comment, operation='program', secure=False,
+              flow='safe', security=False):
     """Write an SVF file that performs `operation` on a single device.
 
     program      erase, program every word, verify it, as the vendor's software does; in the
@@ -122,7 +235,21 @@ def write_svf(file, svf_bits, device, *, comment, operation='program', secure=Fa
 
     `secure` sets read protection after programming and verifying (the vendor's
     Program/Verify/Secure, and its Program/Verify of a JED file with `G1`).
+
+    With `flow` "vendor" the file is the one the vendor programming software writes for the
+    operation (the database's `jtag.flow`, in the vendor's layout): the words in the vendor's
+    order, with its waits and its moves between them. There `security` is the fuse map's
+    security field, `secure` asks for the vendor's Program/Verify/Secure, and the other
+    operations of the database exist too (VENDOR_OPERATIONS).
     """
+    if flow == 'vendor':
+        assert operation in VENDOR_OPERATIONS
+        name = operation.replace('-', '_')
+        if name == 'program' and secure:
+            name = 'program_secure'
+        run_flow(VendorSVF(file), device, name, svf_bits, security=security)
+        return
+    secure = secure or security
     jtag, waits = device.jtag, device.jtag['flow']['waits']
     # This code is kind of awful.
     def emit_header():
@@ -253,41 +380,62 @@ def arg_parser():
         choices=tuple(AS_DEVICES), default='ATF1502AS',
         help='Select the device to use.')
     parser.add_argument(
-        '--operation', choices=OPERATIONS, default='program',
+        '--flow', choices=FLOWS, default='safe',
+        help='How the SVF file goes about the operation: safe (the default) programs the words '
+             'in the order the programming options require and applies the IDCODE mask; vendor '
+             'writes the file that the vendor programming software writes for the operation, '
+             'from the steps in the chip database (its order of the words, its waits, every bit '
+             'of the IDCODE compared, its layout).')
+    parser.add_argument(
+        '--operation', choices=VENDOR_OPERATIONS, default='program',
         help='The SVF file performs: program (erase, program, verify; the default), verify, '
-             'erase (and check that the device is blank), or blank-check. Erase and blank-check '
-             'take no input file.')
+             'erase (and check that the device is blank), or blank-check. Only program and '
+             'verify take an input file. With --flow vendor also: secure (set read protection), '
+             'verify-secure, read-ues, read (the vendor\'s Load) and identify (its Bypass: the '
+             'IDCODE check alone).')
     parser.add_argument(
         '--secure', action='store_true',
-        help='Set read protection after programming (also done when the JED file has G1).')
+        help='Set read protection after programming (also done when the JED file has G1). '
+             'With --flow vendor: the vendor\'s Program/Verify/Secure.')
     parser.add_argument(
         'input', metavar='INPUT', type=ATFFileType('r'), nargs='?',
-        help='Read fuses from file INPUT (not with --operation erase or blank-check).')
+        help='Read fuses from file INPUT (with --operation program or verify).')
     parser.add_argument(
         'output', metavar='OUTPUT', type=ATFFileType('w'),
         help='Write fuses to file OUTPUT.')
     return parser
 
 
-def main():
-    args = arg_parser().parse_args()
+def main(argv=None):
+    args = arg_parser().parse_args(argv)
+    try:
+        convert(args)
+    finally:
+        for file in (args.input, args.output):
+            if file is not None:
+                file.close()
+
+
+def convert(args):
     device = AS_DEVICES[args.device]
 
-    if args.operation in ('erase', 'blank-check'):
+    if args.operation not in OPERATIONS and args.flow != 'vendor':
+        raise SystemExit(f"--operation {args.operation} needs --flow vendor")
+    if args.operation not in ('program', 'verify'):
         if args.input is not None:
             raise SystemExit(f"--operation {args.operation} takes no input file")
         if not args.output.name.lower().endswith('.svf'):
             raise SystemExit(f"--operation {args.operation} writes an SVF file")
-        write_svf(args.output, {}, device, comment=args.device, operation=args.operation)
+        write_svf(args.output, {}, device, comment=args.device, operation=args.operation,
+                  flow=args.flow)
         return
     if args.input is None:
         raise SystemExit("an input file is required")
 
     jed_bits = svf_bits = None
-    secure = args.secure
+    security = False
     if args.input.name.lower().endswith('.jed'):
-        jed_bits, comment, g = read_jed(args.input, with_security=True)
-        secure = secure or g
+        jed_bits, comment, security = read_jed(args.input, with_security=True)
         if device.fuse_count != len(jed_bits):
             raise SystemExit(f"Device has {device.fuse_count} fuses, JED file "
                              f"has {len(jed_bits)}; wrong --device option?")
@@ -304,7 +452,8 @@ def main():
         if svf_bits is None:
             svf_bits = device.jed_to_svf(jed_bits)
         write_svf(args.output, svf_bits, device, comment=comment,
-                  operation=args.operation, secure=secure)
+                  operation=args.operation, secure=args.secure, flow=args.flow,
+                  security=security)
     else:
         assert False
 
