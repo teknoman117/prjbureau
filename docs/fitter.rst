@@ -24,4 +24,6 @@ TT2 (Berkeley PLA with CUPL extensions) is the most capable input format. As not
 
 Two things that the fitter does with TT2 input matter to the fuzzers. An output whose ``NAME.OE`` function has no product term (never enabled) is fitted as an output that is always enabled; ``fuzzers/022-oe_mux`` therefore takes the choice of an output that is never enabled from a pad that is only an input. And the fitter accepts a pad as the driver of a global output enable network only in some designs, and a buried node only with the ``OE_node`` property (``fuzzers/021-goe_mux``, ``022-oe_mux``).
 
+With the WinCUPL builds every fuzzer runs on the ATF1502AS, the ATF1504AS and the ATF1508AS, and finds every macrocell option; what it does not find is some of the networks that the interconnect and global output enable muxes of the ATF1508AS can select (:doc:`schema`, "Completeness").
+
 A sum-of-products netlist produced by Yosys (``synth``; ``dfflegalize`` to D flip-flops with optional clock enable and asynchronous reset or set, and to latches; ``abc -sop``) maps directly onto this format, which provides a synthesis flow from Verilog that works with both fitter builds.

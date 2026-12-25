@@ -50,6 +50,10 @@ Reducing macrocell power
 
 ATF15xxAS CPLDs provide a mechanism to reduce power consumed by a macrocell without completely disabling it. Setting the macrocell configuration option :fuse:`low_power` to ``on`` reduces power by approx. 50% and performance by approx. 80%; setting it to ``off`` results in nominal power and performance.
 
+.. admonition:: Completeness
+
+   In the database the ``low_power`` fuse of a macrocell whose pad has no pin (32 of the ATF1508AS) is named by a rule of the fuse layout, not found in a fit of its own (:ref:`device['derived'] <schema-derived>`); asked for low power for the whole design, the fitter sets these 32 fuses with the other 96. What the fuse does in such a macrocell has not been observed on a chip.
+
 .. _pt_power:
 
 Gating product term power

@@ -64,6 +64,13 @@ The inputs of global switches are driven by the :ref:`input/feedback bus <n-gbus
 
    While these names can be confusing, they're less confusing than the names assigned in the datasheet, where the global clock networks are called ``GCK[0..2]`` and the special functions are called ``GCLK[1..3]``.
 
+.. _n-gnd:
+
+Constant inputs
+===============
+
+An interconnect or global switch that selects no signal drives its network low. There are two names for this, which differ in the fuses only: ``GND1`` is the switch as an erased device has it (every fuse at ``1``), and ``GND0`` is the switch with the one fuse programmed that selects no signal, where it has such a fuse. See the :doc:`database schema <schema>` (``switch['mux']``) for how this is known.
+
 .. _n-pins:
 
 Pins, pads, and specials

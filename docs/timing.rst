@@ -1,7 +1,7 @@
 Timing
 ######
 
-The chip database has no timing: the fuzzers find fuses, and a fuse map says nothing about delays. What the manufacturer's datasheets print about timing is in a file of its own beside the database, ``timing.json`` (schema: ``timing.schema.json``), **transcribed by hand** from those datasheets, with the timing equations of the manufacturer's application note. It is not measured and it is not the output of a fuzzer. Every number in it names its source: the document, its revision, the table and the page.
+The chip database has no timing: the fuzzers find fuses, and a fuse map says nothing about delays. What the manufacturer's datasheets print about timing is in a file of its own beside the database, ``timing.json`` (schema: ``timing.schema.json``), **transcribed by hand** from those datasheets, with the timing equations of the manufacturer's application note. It is not measured and it is not the output of a fuzzer. One kind of number in it has been held against one device, with ring oscillators (:ref:`below <timing-rings>`); nothing in the file comes from that. Every number in it names its source: the document, its revision, the table and the page.
 
 .. code-block:: console
 
@@ -145,7 +145,7 @@ It is not the default because it is the better table. On its face the later docu
 * With the three numbers changed, the manufacturer's own equations (the application note's) no longer give the external numbers of the same column: ``tPD1`` sums to 11 ns where 10 is printed, ``tCOP`` to 6 where 5 is printed, ``tSU`` to 8 where 7 is printed, ``tCNT`` to 11 where 10 is printed. With the numbers of 2005 each of these sums is the printed number. (``tASU`` is the other way round: 3 is printed, the sum is 2 with the numbers of 2005 and 3 with those of 2022.)
 * The three numbers are the three in which the column of 2005 is not monotonic (a -10 that is faster than the -7: ``tOD1`` 2, 1.5; ``tOD2`` 2.5, 2.0; ``tSU_reg`` 3, 2); in 2022 they are monotonic (2, 2.5; 2.5, 3.0; 3, 3). The later documents of the other two parts keep the faster -10: the ATF1502AS(L)'s its 1.5, the ATF1504AS(L)'s its 1.5 and 2.0.
 
-So the two documents of the ATF1508AS(L) disagree on which is right at -10, the sums or the order of the grades, and nothing here decides it. A user who wants the internal numbers that add up to the external ones at -10 names ``0784P``; one who wants the larger takes the default.
+So the two documents of the ATF1508AS(L) disagree on which is right at -10, the sums or the order of the grades, and nothing here decides it. A user who wants the internal numbers that add up to the external ones at -10 names ``0784P``; one who wants the larger takes the default. The ring oscillators :ref:`below <timing-rings>` are compared with both.
 
 What else the later documents print that looks wrong is in the list :ref:`below <timing-odd>`.
 
@@ -1344,13 +1344,13 @@ A reader of the table who walks through a macrocell finds parts of it for which 
      - ``tLAD`` is the delay "through a macrocell's AND-OR-XOR structure": the XOR is inside it, and a term on its way to the XOR has no parameter of its own. One ``tLAD``, whichever way the term goes.
    * - The register's output inside the XOR (:fuse:`xor_b_mux` at ``ff_qn``: a T flip-flop)
      - No
-     - The note's only path from a register back to a register is ``tCNT``, out through the switch matrix and the logic array. The way from the register's output into the XOR of its own macrocell does not pass the switch matrix, and nothing is said of it. That it is no slower than ``tCNT`` is a guess.
+     - The note's only path from a register back to a register is ``tCNT``, out through the switch matrix and the logic array. The way from the register's output into the XOR of its own macrocell does not pass the switch matrix, and nothing is said of it. That it is no slower than ``tCNT`` is a guess; the counter of ``tests/bscan/pico_clock``, made of such flip-flops, counts at 62.5 MHz on a -10 part, which ``tCNT`` (10 ns) allows.
    * - The register's data from product term 2 (:fuse:`d_mux` at ``fast`` with :fuse:`dfast_mux` at ``pt2``)
      - No
      - ``tFIN`` is "from the I/O pin to the macrocell register when fast input registers are enabled": the pin's way, not the term's. A term that goes to the register past the OR and the XOR still passes the AND array; taking ``tLAD`` for it is a safe reading and not the note's.
    * - The feedback: which signal a macrocell gives the switch matrix (:fuse:`fb_mux`), and the pin's way back in
      - No
-     - ``tCOMB`` ends "at the macrocell output" and ``tRD`` at "the register output"; ``tPD2`` is defined as ending where the signal "appear[s] as feedback to another macrocell", and has no equation. Nothing tells a buried feedback from one that comes back through the pin; the sum for the pin's way in this file (the output buffer, then ``tIO``) is a reading of the figure.
+     - ``tCOMB`` ends "at the macrocell output" and ``tRD`` at "the register output"; ``tPD2`` is defined as ending where the signal "appear[s] as feedback to another macrocell", and has no equation. Nothing tells a buried feedback from one that comes back through the pin; the sum for the pin's way in this file (the output buffer, then ``tIO``) is a reading of the figure, and the :ref:`rings <timing-rings>` do not bear it out.
    * - A latch (:fuse:`storage` at ``latch``)
      - In part
      - The note counts latches with the registers: the register delays are the "timing characteristics associated with macrocell registers (flip-flops or latches), including setup time, hold time, and clock-to-output delay". So ``tSU``, ``tH`` and ``tRD`` are a latch's too. The delay from a latch's data to its output while it is open has no parameter.
@@ -1434,6 +1434,191 @@ What these are, and are not:
 * They are relative to the delay at 5.0 V and 25 °C, which no table gives: the tables' numbers are maxima over the operating range. The curves say how a delay moves with supply and temperature, typically; they do not turn a maximum into a typical delay or back. No document says how to use them, and that the two factors multiply is an assumption.
 * ``tCO`` is the figures' name; the tables have ``tCOP``. The figures do not say which ``tPD`` or which ``tSU``.
 * The 3.3 V parts have no such figures, and nothing for the I/O supply at 3.3 V.
+
+.. _timing-rings:
+
+Against a chip: six ring oscillators
+====================================
+
+One thing in the table has been held against a device: how long a stage of logic takes, by ring oscillators on the ATF1508AS-10 of the boundary-scan bench (2026-12-23; ``tests/bscan/pico_ring``, ``pico_ring_direct`` and ``pico_ring_single``, whose readings are in ``tests/bscan/results.txt``; :doc:`tools/bscan`).
+
+.. admonition:: How far this goes
+
+   It is one chip, at the temperature of a room, its core on the board's 5 V and its I/O on 3.3 V, and what was measured is how long its logic *does* take. The table's numbers are maxima that the manufacturer guarantees for every part over 0 to 70 °C and 5 V ± 5 % (the ATF1508AS(L)'s two documents: 0784P of 2005, "AC Characteristics", pages 19 and 20, and DS20006682A of 2022, Table 1-4, pages 11 to 13; the column of the ``-10`` grade in each; an output delay is into 35 pF). A measured delay that is shorter than the table's says that this chip keeps the table at this point, and nothing more. It is no number to compute with, it says nothing of another part, another temperature or another supply, and nothing in ``timing.json`` was changed for it.
+
+A ring is an odd number of inverting stages of one kind in a loop, so its period is twice the number of stages times the delay of one stage. The stages, and what each is in the parameters of the :ref:`timing model <timing-model>`. The application note has no equation for a stage of a ring (its equations go from a pin to a pin or from a register to a register), so each sum is this file's, put together from the note's definitions: ``tUIM`` through the switch matrix, ``tLAD`` through the AND-OR-XOR of a macrocell, ``tCOMB`` past the register to the macrocell's output, one ``tPEXP`` for a group of cascaded terms, ``tSEXP`` through the foldback array back into the logic array, ``tIO`` from an I/O pin to the switch matrix, and for the output buffer what the note's rule chooses on this bench: the I/O supply is 3.3 V and the core's 5 V, which is the note's "VCCIO operates at low voltage", so ``tOD2`` with the slow slew rate off and ``tOD3`` with it on.
+
+``feedback``, ``feedback_five``
+   A macrocell whose one product term is the feedback of the macrocell before it: through the switch matrix, a product term and the macrocell, ``tUIM + tLAD + tCOMB``. Three stages, and in a second ring five.
+
+``cascade``
+   The same, the product term in a macrocell that hands its sum to the next one, which is the stage's output: ``tUIM + tLAD + tPEXP + tCOMB``.
+
+``foldback``
+   The same through a foldback term and then a product term: ``tUIM + tSEXP + tLAD + tCOMB``.
+
+``pin``, ``pin_slow``
+   An output whose one product term is the pad of the output before it: out of the output buffer, in at the same pin, through the switch matrix, a product term and the macrocell. With :fuse:`slew_rate` at ``fast`` and the I/O supply at 3.3 V that is ``tIO + tUIM + tLAD + tCOMB + tOD2``; with ``slow``, ``tOD3`` in place of ``tOD2``. The pins of these two rings are connected to nothing but the board's traces, not to the 35 pF of the table.
+
+Every macrocell here has :fuse:`low_power` off, so ``tRPA`` is not in it. The six rings are in six different logic blocks of the chip.
+
+How a ring is counted. A pin of the bench's Raspberry Pi Pico lets the rings run or stand; standing, each stage is the complement of the one before, which the boundary register reads as the control. A ring clocks four T flip-flops in a row, and the last is on a pin of the Pico, which counts its rising edges for 100 ms by its crystal: a sixteenth of the ring. In ``pico_ring_single`` the Pico also chooses which one ring runs, and the ring itself is on a second pin: counted there edge by edge, in a second 100 ms, it came to 16.001 to 16.004 times its sixteenth for every ring, so the flip-flops take every edge of the ring and no other.
+
+.. list-table:: Six rings on one ATF1508AS-10, each running alone (edges of its sixteenth in 100 ms; ns; the tables' columns are the sums of the maxima at ``-10`` in the document of 2005 and in that of 2022)
+   :header-rows: 1
+
+   * - Ring
+     - Stages
+     - One stage, in the model's parameters
+     - Table of 2005, a stage
+     - Table of 2022, a stage
+     - Counted
+     - Frequency
+     - Period
+     - A stage
+     - Of the table of 2005
+     - Of the table of 2022
+   * - ``feedback``
+     - 3
+     - ``tUIM`` + ``tLAD`` + ``tCOMB``
+     - 8
+     - 8
+     - 168037
+     - 26.89 MHz
+     - 37.19
+     - 6.20
+     - 77 %
+     - 77 %
+   * - ``feedback_five``
+     - 5
+     - ``tUIM`` + ``tLAD`` + ``tCOMB``
+     - 8
+     - 8
+     - 102849
+     - 16.46 MHz
+     - 60.77
+     - 6.08
+     - 76 %
+     - 76 %
+   * - ``cascade``
+     - 3
+     - ``tUIM`` + ``tLAD`` + ``tPEXP`` + ``tCOMB``
+     - 8.8
+     - 8.8
+     - 159294
+     - 25.49 MHz
+     - 39.24
+     - 6.54
+     - 74 %
+     - 74 %
+   * - ``foldback``
+     - 3
+     - ``tUIM`` + ``tSEXP`` + ``tLAD`` + ``tCOMB``
+     - 13
+     - 13
+     - 119122
+     - 19.06 MHz
+     - 52.47
+     - 8.74
+     - 67 %
+     - 67 %
+   * - ``pin``
+     - 3
+     - ``tIO`` + ``tUIM`` + ``tLAD`` + ``tCOMB`` + ``tOD2``
+     - 10.5
+     - 11.5
+     - 185395
+     - 29.66 MHz
+     - 33.71
+     - 5.62
+     - 54 %
+     - 49 %
+   * - ``pin_slow``
+     - 3
+     - ``tIO`` + ``tUIM`` + ``tLAD`` + ``tCOMB`` + ``tOD3``
+     - 14
+     - 14
+     - 167096
+     - 26.74 MHz
+     - 37.40
+     - 6.23
+     - 45 %
+     - 45 %
+
+These are the counts of the session of 2026-12-23, which runs every case of the bench in one go. In their first runs, some twenty minutes before, the same six rings were 0.8 to 1.1 % faster; no temperature was measured.
+
+Read off the table, and no further than the admonition above allows:
+
+* Every stage is shorter than the table's sum for it: 45 % to 77 % of it, by either document. The two documents differ for one ring only: ``tOD2`` at -10 is 2.0 ns in 2005 and 3.0 ns in 2022, so the sum for the stage through a pin with the fast slew rate is 10.5 or 11.5 ns, and the chip's stage 54 % or 49 % of it. The two that have an output buffer in them are the furthest below, on pins without the table's load.
+* The ring of five stages and the ring of three give nearly the same stage (6.08 and 6.20 ns): the count is of the ring, and the stage is what divides it.
+* What a path adds, measured as the difference between two rings (which are in different logic blocks, so some of each difference may be the place and not the path): the cascade 0.34 ns over the plain feedback (``tPEXP`` is 0.8 in both tables; the note's rule makes it one ``tPEXP`` here, for one group of cascaded terms); the foldback 2.55 ns (``tSEXP`` is 5); ``slow`` over ``fast`` 0.62 ns (``tOD3`` less ``tOD2`` is 3.5 in 2005 and 2.5 in 2022).
+* The ring through pins with ``fast`` is *shorter* a stage than the ring through feedbacks, by 0.58 ns, where the model has it 2.5 ns longer with the numbers of 2005 and 3.5 ns longer with those of 2022. The note does not change this: its definitions are the ones the sum was made of (the output buffer's delay, then the I/O pin's way to the switch matrix), it has no equation for a way out through a pin and back in, and the later document's larger ``tOD2`` moves the table further from the chip, not nearer. The measurement is sound (sixteen to one, as above); what makes a stage through an unloaded pad shorter than a stage through a feedback is not known. The two rings are in different logic blocks, and nothing here separates the block from the path.
+* With the documents' own curves (:ref:`above <timing-figures>`), as far as they can be used here: the normalised ``tPD`` is 1.105 at 75 °C, the figures' last tick (the commercial range ends at 70 °C), and 1.053 at 4.75 V, the low end of the commercial supply. If the two multiply, and if the chip was at 25 °C and 5.0 V when it was read (neither was measured), a stage of 6.20 ns would be 7.21 ns there, which is 90 % of the table's 8 ns, and the stage through the foldback 10.17 of 13. That is the same statement as before with a smaller margin, and no more: the curves are typical ones for the family, not this chip's.
+
+Two more ways of counting the same rings, kept because the second went wrong:
+
+.. list-table:: The same rings counted in other ways (edges in 100 ms)
+   :header-rows: 1
+
+   * - Ring
+     - Alone: the ring's own pin
+     - Alone: its sixteenth, in the next 100 ms
+     - The one over the other
+     - All six running: its sixteenth
+     - Against alone
+     - All six running: the ring's own pin
+     - Over sixteen times its sixteenth
+   * - ``feedback``
+     - 2685051
+     - 167778
+     - 16.004
+     - 167977
+     - -0.0 %
+     - 3098285
+     - 1.15
+   * - ``feedback_five``
+     - 1644657
+     - 102775
+     - 16.003
+     - 102902
+     - +0.1 %
+     - 3325814
+     - 2.02
+   * - ``cascade``
+     - 2547388
+     - 159197
+     - 16.001
+     - 159203
+     - -0.1 %
+     - 2583249
+     - 1.01
+   * - ``foldback``
+     - 1905260
+     - 119068
+     - 16.001
+     - 119026
+     - -0.1 %
+     - 3442941
+     - 1.81
+   * - ``pin``
+     - 2964769
+     - 185269
+     - 16.003
+     - 185543
+     - +0.1 %
+     - 3735090
+     - 1.26
+   * - ``pin_slow``
+     - 2672509
+     - 167014
+     - 16.002
+     - 167604
+     - +0.3 %
+     - 3557870
+     - 1.33
+
+* With all six rings running at once (``pico_ring``), a ring's sixteenth is within 0.3 % of what it is alone.
+* With all six running and each ring's own output on a pin of the Pico (``pico_ring_direct``), the counts were 1.01 to 2.02 times what sixteen times the sixteenth gives, and all six much alike, which the rings are not. Six outputs switched at 17 to 30 MHz at once, each ring on its own time, on wires to neighbouring pins of the Pico, and the likely reason is that they disturb each other; with one ring running and its two pins apart, the counts agree. The reason was not shown: what was shown is that the disagreement goes away. A count on a pin of the Pico is to be trusted where one signal changes at a time.
 
 What is in no datasheet
 =======================

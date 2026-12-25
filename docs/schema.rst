@@ -104,7 +104,9 @@ Xpoints ``block['pterm_points']``
 
 This leaf relates block-local networks to product term fuse offsets. All macrocells in this block share an identical layout of product term fuses. To find a fuse that would include a specific network in a product term, add the index of the first fuse in the product term to the offset corresponding to the network in this leaf.
 
-The networks are ``UIMn_P`` and ``UIMn_N``, the signal selected by the interconnect switch ``UIMn`` of this block and its complement, and ``MCn_FLB``, the :ref:`foldback signal <n-flb>` of a macrocell in this block. A fuse at ``0`` includes its network in the product term; a fuse at ``1`` leaves it out. Therefore, a product term with every fuse at ``1`` (e.g. in an erased device) is constantly high. A product term with every fuse at ``0``, which is how the fitter leaves unused product terms, includes both a signal and its complement, and is constantly low.
+The networks are ``UIMn_P`` and ``UIMn_N``, the signal that the interconnect switch ``UIMn`` of the block selects and its complement, and ``MCn_FLB``, the :ref:`foldback signal <n-flb>` of a macrocell of the block. A fuse at ``0`` puts its network into the product term; a fuse at ``1`` leaves it out.
+
+How this is known: ``fuzzers/025-uim_mux`` fits a flip-flop whose input is one signal and requires that exactly one fuse of ``PT1`` and exactly one fuse of the interconnect muxes are ``0``; it calls the crosspoint it finds ``_P`` when the input is the signal and ``_N`` when it is its complement (through an inverter). ``fuzzers/016-pt1`` to ``020-pt5`` find the range of a product term as the fuses that are ``1`` when the term has one input in one design and another in a second. ``fuzzers/024-foldback`` finds the ``MCn_FLB`` crosspoints. A product term with every fuse at ``0`` (as the fitter leaves a term it does not use) is constantly 0, one with every fuse at ``1`` (as in an erased device) is constantly 1, and a term of a macrocell whose :fuse:`pt_power` is ``off`` is constantly 0 whatever its inputs are: the cases ``pterm_all_0``, ``pterm_all_1`` and ``pterm_power_off`` of ``tests/bscan/``, on an ATF1508AS, 2026-12-22.
 
 Node ``device['macrocells']``
 =============================
@@ -113,9 +115,7 @@ This node is a map from macrocell names (e.g. ``MC1``) to macrocell specificatio
 
 For ``macrocell_name, macrocell`` in ``device['macrocells']``:
 
-.. admonition:: Completeness
-
-   On ATF1508AS, 32 of 128 macrocells do not have a pin in any package. The options of these macrocells that concern the pad, or that the fitter only sets for signals that are on a pin, are not known: ``oe_mux``, ``o_mux``, ``d_mux``, ``dfast_mux``, ``output_driver``, ``slew_rate``, and ``low_power``.
+The options below are found by fitting designs that use the macrocell, most of them through its pad. A macrocell whose pad has a pin in no package (32 of the 128 of the ATF1508AS) gets from the fits only the options that can be found with a flip-flop node placed in it, which are all but ``oe_mux``, ``o_mux``, ``d_mux``, ``dfast_mux``, ``output_driver``, ``slew_rate`` and ``low_power``: the first six are about the pad or are found through it, and the fitter takes a request for low power for one signal only if the signal is on a pin. Of these seven such a macrocell has ``d_mux``, ``dfast_mux`` and ``low_power``, which are not about the pad, and it has them **from a rule of the fuse layout, not from a fit**: :ref:`device['derived'] <schema-derived>` lists these leaves and says what vouches for them. It has none of the four options of the output buffer (``oe_mux``, ``o_mux``, ``output_driver``, ``slew_rate``). What each value of an option means is in :ref:`the table at the end of this section <schema-mc-values>`.
 
 Reference ``macrocell['block']``
 --------------------------------
@@ -249,12 +249,20 @@ Option ``macrocell['d_mux']``
 
 This option :ref:`configures <d_mux>` whether the storage element samples the combinatorial function or the fast input.
 
+.. admonition:: Completeness
+
+   For a macrocell without a pin this leaf is named by the layout rule, not found in a fit: :ref:`device['derived'] <schema-derived>`.
+
 .. fuse:: dfast_mux
 
 Option ``macrocell['dfast_mux']``
 ---------------------------------
 
 This option :ref:`configures <dfast_mux>` whether the pad or the ``PT2`` product term is selected as the fast input.
+
+.. admonition:: Completeness
+
+   For a macrocell without a pin this leaf is named by the layout rule, not found in a fit: :ref:`device['derived'] <schema-derived>`. Such a macrocell has no ``o_mux``, so there this option shares its fuse with nothing.
 
 .. warning::
 
@@ -339,6 +347,10 @@ Option ``macrocell['low_power']``
 
 This option :ref:`configures <low_power>` whether the macrocell operates at reduced power and reduced switching speed.
 
+.. admonition:: Completeness
+
+   For a macrocell without a pin this leaf is named by the layout rule, not found in a fit: :ref:`device['derived'] <schema-derived>`. Its effect has not been observed on a chip, and a boundary scan cannot observe it.
+
 .. fuse:: macrocell-termination
 
 Option ``macrocell['termination']``
@@ -378,7 +390,7 @@ This option :ref:`configures <io_standard>` whether the input buffer of the macr
 Values of the macrocell options
 -------------------------------
 
-This table summarizes the meaning of the option values. It uses the signal names from the :doc:`routing tables <options/logic>`, which have the details.
+What a value means is given here in the names of the :doc:`routing tables <options/logic>`, where the signals are defined. The source of every row is the routing table of its option, unless another is given.
 
 .. list-table::
    :header-rows: 1
@@ -458,7 +470,7 @@ This table summarizes the meaning of the option values. It uses the signal names
      - It is the sum term (which then is not an input of the XOR term: the fuse is ``xor_a_mux``'s).
    * - ``xor_invert``
      - ``off``, ``on``
-     - The output of the XOR term is the exclusive OR of its inputs with ``off``, and the complement of that with ``on``.
+     - ``fuzzers/015-o_invert``: ``off`` is what the fitter sets for the output ``A + B + C``, ``on`` what it sets for the complement of that. It fits both with the one product term of the three complements (``tests/bscan/base.jed`` is its fit of the first): so the fitter has the output as the complement of the sum term with ``off``, and as the sum term with ``on``. Where in the macrocell the inversion is: the routing table, and :ref:`what it leaves open <logic-open>`.
    * - ``reset``
      - ``GND``, ``VCC``
      - The level of the storage element after power-on reset. It is the fuse of ``xor_invert``: ``GND`` with ``on``, ``VCC`` with ``off`` (``fuzzers/015-o_invert``, which cites the datasheet for it; ``notes/xor.txt`` reports it seen on a device).
@@ -512,7 +524,7 @@ This table summarizes the meaning of the option values. It uses the signal names
      - ``fuzzers/002-pt_power``; see :ref:`pt_power`.
    * - ``low_power``
      - ``off``, ``on``
-     - ``fuzzers/001-io_config``: without and with the fitter's option ``MC_power`` for the pin.
+     - ``fuzzers/001-io_config``: without and with the fitter's option ``MC_power`` for the pin. (A macrocell without a pin has the leaf from the layout rule: :ref:`device['derived'] <schema-derived>`.)
 
 Node ``device['switches']``
 ===========================
@@ -531,11 +543,21 @@ Option ``switch['mux']``
 
 This option configures the network selected by the switch.
 
-The mux has one fuse per network. Every value has at most one fuse at ``0``, that of the network it is named after: a :ref:`feedback signal <n-fb>` ``MCx_FB``, or an :ref:`input signal <n-pad>` ``Px_PAD``. The value ``GND1`` has every fuse at ``1``, as in an erased device, and the value ``GND0`` has the only fuse at ``0`` that the fitter never uses, if there is one. Both drive the output of the switch low.
+The mux has one fuse for each network it can select. Every named value has at most one fuse at ``0``: the one of the network it names (a :ref:`feedback signal <n-fb>` ``MCx_FB`` or an :ref:`input signal <n-pad>` ``Px_PAD``). Two values name no network:
+
+* ``GND1`` is the value with every fuse at ``1``, as in an erased device: the switch selects nothing, and its output is low.
+* ``GND0`` is the value with the one fuse at ``0`` that the fitter never uses for any network, in the muxes that have such a fuse. Its output is low as well.
+
+What is shown, and what is assumed:
+
+* The fuzzers show that the fitter leaves a mux at ``GND1`` when it does not use it, and never produces ``GND0``. They do not show a level.
+* Shown on a chip (an ATF1508AS; the cases of ``tests/bscan/ground``, 2026-12-23): a line at ``GND1`` is low, read on one line of every logic block; a line at ``GND0`` is low, read on three lines of every logic block, 24 in all, among them each of the 13 lines of a block that have a ``GND0``. Low means: a product term with the line and a pin was 0 and one with the line's complement and a pin followed the pin, both while every pad that a case may drive was 0 and while all were 1, with the feedback of every macrocell that the design does not otherwise use at 1 and at 0. A term whose only input is such a line is 0, and one whose only input is the line's complement is 1 (``gnd1_only_input``, ``gnd0_only_input``).
+* Shown for the global output enable muxes: with the mux at ``GND1`` an output enabled by the network is never enabled with the polarity option ``off`` and always with ``on`` (``goe_gnd1_off``, ``goe_gnd1_on``: ``GOE2`` and ``GOE3`` of the ATF1508AS).
+* Still assumed, on the statement of ``fuzzers/027-uim_mux`` and ``021-goe_mux`` (which refer to hardware tests that are not recorded here): the other 80 of the ATF1508AS's 104 ``GND0`` positions, which differ from the 24 read in the block only; ``GND1`` on the lines and the networks that were not read; ``GND0`` on a global output enable mux, which the ATF1508AS's entry does not have; and all of it on the ATF1502AS and the ATF1504AS, which were not on the bench. What the cases could not change while they read was the four dedicated inputs and the pads they may not drive (the JTAG pins, and on that bench the pins of the LED and of three wires). In the explorer and in ``util.fusecli`` the two values are told apart only by their fuses.
 
 .. admonition:: Completeness
 
-   On ATF1508AS, 40 of 320 muxes have fuses that are not included in any value (192 fuses in total), since the fitter never used them in the designs made by ``fuzzers/027-uim_mux``.
+   On the ATF1502AS and the ATF1504AS every fuse of every mux has a named value (five and nine fuses a mux). On the ATF1508AS 280 of the 320 muxes have (27 fuses a mux); the other 40, five in every logic block, have 2, 5 or 6 fuses that no value names (192 in all, with no ``GND0``): the fitter never produced a design that uses them (``fuzzers/027-uim_mux`` gives up after eight rounds without a new choice). Every feedback signal and the input signal of every pad that has a pin is named in 32 or 40 muxes. The unnamed fuses are not the pads of the 32 macrocells without a pin (there are too few of them); ``notes/layout.txt`` has where they are, and what that suggests they are: one a feedback that the fitter did not use there, the others without a signal. A chip (an ATF1508AS; cases of ``tests/bscan/predicted`` and ``tests/bscan/predicted_uim``, 2026-12-22 and 2026-12-23) read as that suggests wherever it was asked: at the one position of blocks A, B, C, E, F and G the line followed the feedback of ``MC88`` (blocks D and H were not asked), and at fifteen others (seven different positions of the first half's blocks, seven of the second half's) the line was low whatever the pads and the feedbacks were. None of these fuses has a name in the database.
 
 Node ``device['globals']``
 ==========================
@@ -552,18 +574,279 @@ Option ``switch['mux']``
 
 This option configures the network selected by the switch.
 
-The muxes of the ``GOEx`` networks have the same structure as those of the interconnect switches.
+The muxes of the global output enable networks ``GOE1`` to ``GOE6`` are like those of the interconnect switches: one fuse for each network, and the values ``GND1`` and ``GND0`` as there. The muxes of the global clock networks ``GCLK1`` to ``GCLK3`` have two fuses and three named values (the two dedicated clock pads and the pad with the special function :pin:`CLK3`); their fourth combination is not named. On an ATF1508AS it made the pad with :pin:`CLK3` the clock of ``GCLK2``, as the value named for that pad does, and neither of the dedicated pins (the cases ``gclk_fourth_*`` of ``tests/bscan/``, 2026-12-23).
 
 .. admonition:: Completeness
 
-   The ATF1508AS database was made with a fitter that only reads TT2 (see :doc:`fitter`). With this input format, the fitter rarely uses the GOE muxes for anything but a dedicated pin or the pads that can drive a single mux, so only 27 of their 162 fuses are included in a value.
+   On the ATF1502AS and the ATF1504AS every fuse of the ``GOEx`` muxes has a named value. On the ATF1508AS, whose entry was made with a fitter build that only reads TT2 (see :doc:`fitter`), 5 of the 27 fuses of ``GOE1`` to ``GOE5`` and 2 of ``GOE6`` have one, and there is no ``GND0``: with that input the fitter takes a pad as the driver of only one of the muxes it could drive, and a macrocell's feedback hardly ever (``fuzzers/021-goe_mux``). What the other positions select was read on a chip: :ref:`below <schema-goe-survey>`; 57 of them have their name from that, and the database says so in :ref:`device['measured'] <schema-measured>`, where the 78 fuses of these muxes that the device does not have are listed too.
+
+.. _schema-goe-survey:
+
+.. rubric:: The ATF1508AS's global output enable muxes, read on a chip
+
+The 135 positions that the fitter's runs do not name were asked of an ATF1508AS (``python3 -m util.goesurvey``; method, controls and what was expected beforehand in ``tests/bscan/goe_survey/README.txt``; readings in ``readings.json`` there, and ``results.txt`` computed from them; 2026-12-23). A design puts each network at one position and reads the device's own enable of an output on each network from the boundary register, while every macrocell's feedback answers to one 7-bit code on seven pads (but those of the four macrocells of the JTAG pins, which are left as the fitter left them) and every other pad that the bench may drive is moved by itself: 176 states, read twice, in two rounds with different code pads, outputs and codes. A position's source is the one of 124 feedbacks and 53 pads whose pattern over the states is exactly what was read.
+
+The controls came first: of the 27 positions that the database names, the 22 that the bench can move were found as named, in both rounds (19 pads, ``E1_PAD`` and ``C2_PAD`` through wires from two I/O pins, ``MC16_FB``); the five it cannot move (the pads of the JTAG pins and of the board's LED) read constantly 0 or 1; a run with a wrong expectation failed. Then all 162 positions were read in both rounds. No reading was unstable, none fitted no source, and the rounds agree at every position.
+
+.. list-table:: What each position of the ATF1508AS's global output enable muxes selects, as a chip read it (``*``: the fitter's runs have this name; —: the fuse does not program)
+   :header-rows: 1
+
+   * - Position
+     - ``GOE1``
+     - ``GOE2``
+     - ``GOE3``
+     - ``GOE4``
+     - ``GOE5``
+     - ``GOE6``
+   * - 0
+     - ``MC112_FB``
+     - ``MC19_FB``
+     - —
+     - —
+     - ``MC19_FB``
+     - —
+   * - 1
+     - ``MC123_FB``
+     - ``MC8_FB``
+     - ``GND0``
+     - ``MC3_FB``
+     - ``MC5_FB``
+     - —
+   * - 2
+     - —
+     - ``GND0``
+     - ``MC3_FB``
+     - ``MC21_FB``
+     - ``GND0``
+     - ``MC128_FB``
+   * - 3
+     - —
+     - ``MC120_FB``
+     - —
+     - —
+     - ``M128_PAD`` *
+     - ``GND0``
+   * - 4
+     - ``MC11_FB``
+     - ``M125_PAD`` *
+     - —
+     - —
+     - ``MC117_FB``
+     - —
+   * - 5
+     - ``GND0``
+     - ``MC99_FB``
+     - —
+     - —
+     - ``M16_PAD`` * (never)
+     - —
+   * - 6
+     - ``MC32_FB``
+     - ``M13_PAD`` *
+     - ``MC35_FB``
+     - ``MC35_FB``
+     - ``MC99_FB``
+     - —
+   * - 7
+     - ``MC43_FB``
+     - ``MC88_FB``
+     - —
+     - —
+     - ``MC85_FB``
+     - —
+   * - 8
+     - ``M24_PAD`` *
+     - ``MC67_FB``
+     - —
+     - —
+     - ``M96_PAD`` * (always)
+     - —
+   * - 9
+     - ``MC64_FB``
+     - ``M93_PAD`` *
+     - —
+     - —
+     - ``MC67_FB``
+     - —
+   * - 10
+     - ``M56_PAD`` *
+     - —
+     - —
+     - —
+     - ``MC51_FB``
+     - —
+   * - 11
+     - ``MC80_FB``
+     - ``MC51_FB``
+     - —
+     - —
+     - ``M59_PAD`` *
+     - —
+   * - 12
+     - ``M72_PAD`` *
+     - ``MC40_FB``
+     - —
+     - —
+     - ``M48_PAD`` * (never)
+     - —
+   * - 13
+     - ``MC91_FB``
+     - ``M45_PAD`` *
+     - —
+     - —
+     - ``MC37_FB``
+     - —
+   * - 14
+     - ``M104_PAD`` *
+     - ``M27_PAD`` *
+     - —
+     - —
+     - —
+     - —
+   * - 15
+     - —
+     - —
+     - ``MC115_FB``
+     - ``C2_PAD`` *
+     - —
+     - ``MC16_FB`` *
+   * - 16
+     - —
+     - —
+     - ``MC104_FB``
+     - ``MC115_FB``
+     - —
+     - ``M8_PAD`` *
+   * - 17
+     - —
+     - —
+     - ``M11_PAD`` *
+     - ``GND0``
+     - —
+     - ``M120_PAD``
+   * - 18
+     - —
+     - —
+     - ``MC83_FB``
+     - ``MC101_FB``
+     - —
+     - ``MC27_FB``
+   * - 19
+     - —
+     - —
+     - ``M109_PAD`` *
+     - ``M112_PAD`` * (always)
+     - —
+     - ``MC48_FB``
+   * - 20
+     - —
+     - —
+     - ``MC72_FB``
+     - ``MC83_FB``
+     - —
+     - ``M40_PAD``
+   * - 21
+     - —
+     - —
+     - ``MC56_FB``
+     - ``M80_PAD`` *
+     - —
+     - ``MC59_FB``
+   * - 22
+     - —
+     - —
+     - ``M77_PAD`` *
+     - ``MC69_FB``
+     - —
+     - ``MC75_FB``
+   * - 23
+     - —
+     - —
+     - ``M29_PAD`` *
+     - ``M64_PAD`` *
+     - —
+     - ``M88_PAD``
+   * - 24
+     - —
+     - —
+     - ``M61_PAD`` *
+     - ``MC53_FB``
+     - —
+     - ``MC96_FB``
+   * - 25
+     - —
+     - —
+     - ``MC24_FB``
+     - ``M32_PAD`` * (never)
+     - —
+     - ``M99_PAD``
+   * - 26
+     - ``E1_PAD`` *
+     - —
+     - —
+     - —
+     - —
+     - ``MC107_FB``
+
+* **78 fuses do not program.** Written 0, they read back 1, in both rounds (the survey then leaves that mux alone). Every mux has 13 of them: of its 27 positions 14 are there. That makes a mux of the ATF1508AS 13 signals and one position without, beside 8 and one on the ATF1504AS and 4 and one on the ATF1502AS.
+* **44 positions are a feedback** (43 of them without a name from the fitter's runs) and **23 a pad** (4 new: ``M40_PAD``, ``M88_PAD``, ``M99_PAD``, ``M120_PAD``). These 47 are in the database as values measured on a chip (:ref:`device['measured'] <schema-measured>`), and the cases ``goe_src1`` to ``goe_src9`` of ``tests/bscan/`` set each by its name (run on the chip, 2026-12-23: each enables its output when its source is 1, and no other network's). Further, two are the dedicated pins, where the reading cannot tell the pin from the pad of the I/O pin that the wire starts at (``M86_PAD`` or ``E1_PAD``; ``M85_PAD`` or ``C2_PAD``). Each position was read at least twice, with different codes: 2 times if the fitter's runs have no name for it, 4 or 5 times if they have.
+* **9 never enable**: the three named pads that the bench cannot move and that read 0 (``M16_PAD``, ``M32_PAD``, ``M48_PAD``), and one position of each network (``GOE1`` 5, ``GOE2`` 2, ``GOE3`` 1, ``GOE4`` 17, ``GOE5`` 2, ``GOE6`` 3). **6 always enable**: the two named pads that read 1 (``M112_PAD``, ``M96_PAD``: TDO and TCK), and positions 0 and 6 of ``GOE1`` and 19 and 24 of ``GOE6``. These ten were read in all 176 states of both rounds; what they are was not found there, since nothing that those rounds move moves them. They were settled afterwards, on the same chip, by designs made for them: see below. What was not tried at all: the pads that have no pin in this package; nothing suggests that a position selects one.
+
+The pattern is regular. Every network has two groups of four feedbacks and one group of four pads, each group of one place in the logic block (the 3rd, 5th, 8th, 11th, 13th or 16th macrocell) and of the blocks A, C, F, H or B, D, E, G, and with them a fifth pad or a dedicated pin:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Network
+     - Feedbacks
+     - Feedbacks
+     - Pads
+     - And
+   * - ``GOE1``
+     - macrocell 11 of A C F H
+     - macrocell 16 of B D E G (D, E read; two always)
+     - macrocell 8 of B D E G
+     - ``E1_PAD``
+   * - ``GOE2``
+     - macrocell 3 of B D E G
+     - macrocell 8 of A C F H
+     - macrocell 13 of A C F H
+     - ``M27_PAD``
+   * - ``GOE3``
+     - macrocell 3 of A C F H
+     - macrocell 8 of B D E G
+     - macrocell 13 of B D E G
+     - ``M11_PAD``
+   * - ``GOE4``
+     - macrocell 3 of A C F H
+     - macrocell 5 of B D E G
+     - macrocell 16 of B D E G
+     - ``C2_PAD``
+   * - ``GOE5``
+     - macrocell 3 of B D E G
+     - macrocell 5 of A C F H
+     - macrocell 16 of A C F H
+     - ``M59_PAD``
+   * - ``GOE6``
+     - macrocell 11 of B D E G
+     - macrocell 16 of A C F H (A, H read; two always)
+     - macrocell 8 of A C F H
+     - ``M99_PAD``
+
+The smaller devices, whose muxes the database names in full, are built the same way with smaller groups: on the ATF1504AS a group is mostly two macrocells of one place in the block, of the blocks A and D or B and C (a few are alone), on the ATF1502AS it is the two of blocks A and B, and there too two of the muxes have a dedicated pin and every mux one ``GND0``. A feedback or a pad is on more than one network only on the larger two: the eight macrocells that are the third of their block are each on two networks of the ATF1508AS. And all 74 feedbacks and pads of the ATF1508AS's muxes are at a position at which a line of the interconnect has the same signal (61) or next to one (13); for the names of the ATF1504AS that is 36 and 11 of 48, for the ATF1502AS 19 and 5 of 24.
+
+.. admonition:: Predicted, then read
+
+   The two regularities leave one reading for the ten positions that the first two rounds did not identify. The groups of ``GOE1`` and ``GOE6`` that have only two feedbacks lack exactly the macrocells of the JTAG pins (``MC32`` and ``MC112``; ``MC48`` and ``MC96``), whose feedback is constant in the survey's designs, and those networks have two positions each that always enable; the interconnect has ``MC112_FB`` at position 0, ``MC32_FB`` at 6, ``MC48_FB`` at 20 and ``MC96_FB`` at 24 and 25. So ``GOE1`` 0 would be ``MC112_FB``, ``GOE1`` 6 ``MC32_FB``, ``GOE6`` 19 ``MC48_FB`` and ``GOE6`` 24 ``MC96_FB``, and the one position of each network that never enables would be its ``GND0``. That was written before any reading showed it. The readings came on 2026-12-23 (the designs that ``tests/bscan/goe_survey/README.txt`` describes; by then the bench had its Pico, and the rounds for it leave twelve pins alone): with a code for the macrocells of the JTAG pins, in two rounds, the four positions are those four feedbacks, each at the predicted position; with the polarity option on, in two rounds, an output on a network at its never-position is always enabled. The table above has them, and so has the database.
 
 Option ``switch['invert']``
 ---------------------------
 
 This option configures the output buffer of the switch as inverting or non-inverting.
 
-If this option is ``off``, a ``GOEx`` network enables the outputs while its source is high, the ``GCLR`` network resets storage elements while the :pin:`CLR` pin is high, and flip-flops are clocked by the rising edge of the source of a ``GCLKx`` network. If it is ``on``, the polarity is opposite. This was observed on an ATF1508AS using boundary scan.
+``GCLR`` has no mux: it is driven by the pad ``R``, the pin with the special function :pin:`CLR` (``device['specials']``). That is how the vendor's pinout has it, and the cases ``gclr_off`` and ``gclr_on`` of ``tests/bscan/`` reset a storage element by driving that pin (pin 1 of the PLCC84).
+
+With ``off``, an output enabled by a ``GOEx`` network is enabled while the network's source is 1, a storage element on ``GCLR`` is reset while the pin is 1, and a flip-flop on a ``GCLKx`` network loads on the rising edge of the pin; with ``on``, while it is 0 and on the falling edge. Each named value of a ``GCLKx`` mux makes that pin the network's clock, and 19 of the 24 named pad values of the ``GOEx`` muxes of the ATF1508AS (the other five are the JTAG pads and the pad of the bench's LED), the two dedicated pins and ``MC16_FB`` select that signal (the cases ``goe*``, ``gclr_*`` and ``gclk*`` of ``tests/bscan/``, on an ATF1508AS, 2026-12-22; the cases that drive pin 81 or another pin that the bench's Pico is wired to were read again on 2026-12-23, the I/O supply then 3.3 V, with the same outcomes).
 
 Node ``device['config']['pins']``
 =================================
@@ -690,6 +973,29 @@ What vouches for them:
 What nothing vouches for but the rule: ``d_mux`` and ``dfast_mux`` of the macrocells that the cases did not use, and the effect of ``low_power`` in a macrocell without a pin, which **has not been observed on a chip and cannot be by boundary scan** (it changes a macrocell's speed and current, not its function).
 
 The rule also places the four options of the output buffer for these macrocells (``o_mux`` on the fuse of ``dfast_mux``); they are not in the database.
+
+.. _schema-measured:
+
+Node ``device['measured']``
+===========================
+
+This node lists what is in the database because a chip was asked, and not because a fit showed it or the layout rule gives it. It is present only where there is such a thing: in the ATF1508AS, for its global output enable muxes. Everything that neither this node nor :ref:`device['derived'] <schema-derived>` lists was found by the fuzzers in the fitter's output.
+
+``measured['globals']`` maps the name of a global network to ``{'mux': {...}}``, and that maps a value's name of the network's mux (``device['globals'][network]['mux']['values']``) to what read it: the directory of ``tests/bscan/`` that has the method and the recorded readings. In the ATF1508AS these are 57 values, 47 feedbacks, 4 pads and ``GND0`` on each of ``GOE1`` to ``GOE6`` (9, 9, 9, 9, 9 and 12), all from ``tests/bscan/goe_survey``. With the 27 values of the fitter's runs every mux has 14 positions named, and its other 13 fuses are the absent ones.
+
+``measured['absent']`` maps such a directory to a sorted list of fuses that are **not there**: fuses of the fuse map that the device does not have. In the ATF1508AS these are 78 fuses of the global output enable muxes, 13 of the 27 of every mux. How it is known: written 0, such a fuse read back 1, in every programming that tried, at least two (two rounds of the survey); no value of the database has such a fuse at 0. A fuse map with one of them at 0 does not verify. It is known for one chip.
+
+Both are written by ``fuzzers/038-goe_survey``, the last step of the database's build, which computes them from the recorded readings alone and writes nothing unless the readings are consistent: every position that the fitter's runs name, and that the bench could move, was found as named in every reading of it (the controls); every position of every mux was read in two rounds, and no two readings of a position contradict each other; no name is given twice. What vouches for a value:
+
+* a feedback was named by two rounds, in which its macrocell answered to different codes on different pads, read through different outputs;
+* a pad was named by every round that could drive it: two rounds for each of the four (``M99_PAD`` on ``GOE6`` by the first round and by a round made for it, the second round having one of its outputs on that pad);
+* the four feedbacks of the macrocells of the JTAG pins (``MC112_FB`` and ``MC32_FB`` on ``GOE1``, ``MC48_FB`` and ``MC96_FB`` on ``GOE6``) were named by two rounds that give those macrocells a code as well, which the survey's first two rounds do not (their product terms get power, the XOR term takes the sum, ``PT1`` is the code; nothing else of them is changed, as the vendor's fitter itself has them when it puts logic there with the JTAG pins kept). Before that, those four positions read "always enabled";
+* ``GND0`` is a network's one position that never enabled an output with the polarity option off, in two rounds, and always did with the option on, in two rounds: the two readings that the name stands for on the smaller devices;
+* the survey, read in the same two rounds, found all 22 values of the fitter's runs that the bench can move, as named.
+
+One chip was read, an ATF1508AS in PLCC84, on 2026-12-23; :ref:`the survey <schema-goe-survey>` has the method and the table.
+
+Nothing is in the database on the strength of a pattern alone. The pattern of the first 47 predicted the last ten (the four feedbacks, with their positions, and the six grounds); the step added them when the readings that show them were recorded, on 2026-12-23, and not before.
 
 Node ``device['idcodes']``
 ==========================
@@ -914,6 +1220,8 @@ Range ``ranges['macrocells']``
 
 This range is occupied by macrocell options. It is only useful to the fuzzing machinery itself.
 
+The range is rows of 80 fuses, six rows for every logic block. In a row, the last 64 fuses are four for each of the 16 macrocells of the block (a macrocell has 24 option fuses); the first 16 are named by no option. In every fit that the fuzzers made they are ``1`` (checked on the more than 300,000 fits of all three devices that the fitter cache of the fuzzers' runs held). Whether a device does anything with them is not known.
+
 Range ``ranges['uim_muxes']``
 -----------------------------
 
@@ -928,6 +1236,8 @@ Range ``ranges['config']``
 --------------------------
 
 This range is occupied by global clock muxes, global network inverters, special function options, pin termination options, and other device-wide configuration options. It is only useful to the fuzzing machinery itself.
+
+Eight of its 36 fuses are named by no option: the last six of the 32 that are the Flash word at address ``100``, and the last two of the four that are the word at ``200``. They, too, are ``1`` in every fit that the fuzzers made, and nothing more is known of them.
 
 Range ``ranges['user']``
 ------------------------
