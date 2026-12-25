@@ -1,0 +1,687 @@
+What the cases of this directory read on a chip.
+
+Device: an ATF1508AS in PLCC84 (IDCODE 0150803f) on the bench of bench.json.
+Dates: 2026-12-22 and 2026-12-23 (the session below is of the 23rd; what
+is of the 22nd says so). Each line: PASS or FAIL, the outcome read (A, B, or A=B where
+both outcomes say the same), the case, and the readings in the order they were
+taken, as pin:values ((control) marks the readings that have to be so whatever
+the answer is). What A and B are is in the case.py of the case.
+
+The self-test (python3 -m util.bscan selftest; the same on both days), what
+the boundary cells do:
+  * a pin's input cell reads the level on the pin, with the device running and
+    while the pins are taken over; a pin that the register drives reads what
+    is driven;
+  * a pin's output cell reads what the design would drive, also while the pins
+    are taken over, and a level driven onto another pin reaches the design
+    then: the output that copies pin 44 read 1 and 0 as pin 44 was driven;
+  * a pin's control cell reads the device's own enable: 1 for the design's
+    three outputs, 0 for the pads it does not use;
+  * while the pins are taken over the design's outputs do not reach the pins:
+    the pad of the copying output stayed where it was while its output cell
+    changed;
+  * an output with an empty sum read 1 with xor_invert off and 0 with it on.
+
+The bridges (python3 -m util.bscan bridges; the same on both days), (driven,
+I/O pin, dedicated pin):
+  54 -> 1, 55 -> 2, 56 -> 84: each (0, 0, 0), (1, 1, 1), (0, 0, 0).
+
+The session (python3 -m util.bscancase session), 2026-12-23: 172 of 172 PASS,
+8 min 39 s (the last of the day; with 108 cases it took 7 min 27 s, twice, and
+every reading of those was the same each time). A reading is of the pin's
+output cell unless it says `pad` or `enable`. The 92 cases that there were on 2026-12-22 read then what they read
+here (the two oe_pt5 cases have two readings more since). The sixteen cases of pt5_oe, fast_pt2_xor, latch_ce, clk_vcc,
+cascade_ends and gclk_fourth were committed with their outcomes before they
+were first run; each read one of its two outcomes the first time. The 64
+cases of fastin_cascade, foldback, tff_all, pt5_oe_goe and ground (the second
+block below) were committed with their outcomes before they were first run
+(python3 -m util.bscancase run fastin_cascade foldback tff_all pt5_oe_goe
+ground: 64 of 64 PASS); each read its outcome A the first time, and the same
+in the session. The session was run once more after the survey of
+tests/bscan/goe_survey (some 120 more programmings of the chip): 172 of 172
+PASS, 8 min 33 s, every reading as listed here.
+
+The bench changed on 2026-12-23 (README.txt): a Raspberry Pi Pico on twelve
+pins, which nothing on the chip's side drives, and the chip's I/O supply now
+3.3 V from the Pico's regulator. Everything above was read on the bench as it
+was before; what follows on the bench as it is.
+
+Before anything was programmed: the chain answered with IDCODE 0150803f; with
+base.jed in the chip only pin 45 was enabled; pin 83 toggled between samples;
+the twelve pins of the Pico read 0 in eight samples; the three bridges were
+there. Each of eleven of those pins (not pin 4) was then driven from the
+boundary register for one scan at 0 and at 1 and read back what was driven
+(util.bscan.pin_probe), and read 0 again when released: nothing else was
+driving them at that moment (the Pico was in its boot ROM).
+
+The session (python3 -m util.bscancase session), 2026-12-23, 3.3 V I/O: 217 of
+217 PASS, 10 min 14 s; 22 cases wait for a pin that the bench does not let a
+case drive (gclk_fourth_oscillator, gclk_fourth_pin2, gclk_fourth_pin81, gclk2_off_edge,
+gclk3_off_edge, gclk2_on_edge, gclk3_on_edge, gclk1_c1_pad, gclk2_c2_pad,
+gclk3_m128_pad, gclk1_c2_pad, gclk2_m128_pad, gclk3_c1_pad, gclk1_m128_pad,
+gclk2_c1_pad, gclk3_c2_pad, goe2_m13_pad, goe3_m11_pad, goe4_m64_pad,
+goe5_m128_pad, goe6_m8_pad, goe3_m29_pad).
+Of the 217, 131 read exactly the line of the session before (those 172 lines
+stand after this session's, in the two blocks that begin with cascade_neighbour
+and fastin_lends). No reading of a case that
+ran before differs at 3.3 V: the 23 other lines of such cases are the first
+block below, with the 63 that are new: 16
+with the same outcome and digits on the pins they were moved to, 7 (goe_sel2,
+goe_sel3) with one control reading fewer, since those designs have one network
+fewer. The 63 others had never run: goe_src1 to goe_src9, goe_gnd0_off,
+goe_gnd0_on, goe_jtag_fb1 and goe_jtag_fb2, committed with their outcomes
+before; each read its outcome A the first time.
+
+  PASS  A    cascade_chain                        67(control):01 67:1
+  PASS  A    cascade_16_to_next_block             29(control):10 22(control):1 22:1
+  PASS  A    cascade_16_to_first                  29(control):10 21(control):0 21:0
+  PASS  A    goe1_gnd0_off                        64 enable(control):01 63 enable:00
+  PASS  A    goe2_gnd0_off                        64 enable(control):01 68 enable:00
+  PASS  A    goe3_gnd0_off                        64 enable(control):01 70 enable:00
+  PASS  A    goe4_gnd0_off                        64 enable(control):01 75 enable:00
+  PASS  A    goe5_gnd0_off                        64 enable(control):01 79 enable:00
+  PASS  A    goe6_gnd0_off                        64 enable(control):01 80 enable:00
+  PASS  A    goe1_gnd0_on                         64 enable(control):01 63 enable:11
+  PASS  A    goe2_gnd0_on                         64 enable(control):01 68 enable:11
+  PASS  A    goe3_gnd0_on                         64 enable(control):01 70 enable:11
+  PASS  A    goe4_gnd0_on                         64 enable(control):01 75 enable:11
+  PASS  A    goe5_gnd0_on                         64 enable(control):01 79 enable:11
+  PASS  A    goe6_gnd0_on                         64 enable(control):01 80 enable:11
+  PASS  A    goe1_mc112_fb_untouched              64 enable(control):01 68 enable(control):00 63 enable:11
+  PASS  A    goe6_mc48_fb_untouched               64 enable(control):01 68 enable(control):00 80 enable:11
+  PASS  A    goe1_mc32_fb_untouched               64 enable(control):01 68 enable(control):00 63 enable:11
+  PASS  A    goe6_mc96_fb_untouched               64 enable(control):01 68 enable(control):00 80 enable:11
+  PASS  A    goe1_m104_pad                        63 enable(control):0 64 enable(control):00 65 enable(control):00 68 enable(control):00 73 enable(control):00 63 enable:10
+  PASS  A    goe2_m125_pad                        63 enable(control):00 64 enable(control):0 65 enable(control):00 68 enable(control):00 73 enable(control):00 64 enable:10
+  PASS  A    goe3_m109_pad                        63 enable(control):00 64 enable(control):00 65 enable(control):0 68 enable(control):00 73 enable(control):00 65 enable:10
+  PASS  A    goe4_m80_pad                         63 enable(control):00 64 enable(control):00 65 enable(control):00 68 enable(control):0 73 enable(control):00 68 enable:10
+  PASS  A    goe6_mc16_fb                         63 enable(control):00 64 enable(control):00 65 enable(control):00 68 enable(control):00 73 enable(control):0 73 enable:10
+  PASS  A    goe1_m56_pad                         63 enable(control):0 64 enable(control):00 63 enable:10
+  PASS  A    goe2_m27_pad                         63 enable(control):00 64 enable(control):0 64 enable:10
+  PASS  A    goe1_mc123_fb                        63 enable(control):0 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 63 enable:10
+  PASS  A    goe2_mc19_fb                         63 enable(control):00 68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc3_fb                          63 enable(control):00 68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc101_fb                        63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc85_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_mc128_fb                        63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe1_mc11_fb                         63 enable(control):0 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 63 enable:10
+  PASS  A    goe2_mc8_fb                          63 enable(control):00 68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc35_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc83_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc67_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_m120_pad                        63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe1_mc43_fb                         63 enable(control):0 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 63 enable:10
+  PASS  A    goe2_mc120_fb                        63 enable(control):00 68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc115_fb                        63 enable(control):00 68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc69_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc51_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_mc27_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe1_mc64_fb                         63 enable(control):0 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 63 enable:10
+  PASS  A    goe2_mc99_fb                         63 enable(control):00 68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc104_fb                        63 enable(control):00 68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc53_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc37_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_m40_pad                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe1_mc80_fb                         63 enable(control):0 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 63 enable:10
+  PASS  A    goe2_mc88_fb                         63 enable(control):00 68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc83_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc3_fb                          63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc19_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_mc59_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe1_mc91_fb                         63 enable(control):0 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 63 enable:10
+  PASS  A    goe2_mc67_fb                         63 enable(control):00 68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc72_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc21_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc5_fb                          63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_mc75_fb                         63 enable(control):00 68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe2_mc51_fb                         68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc56_fb                         68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc35_fb                         68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc117_fb                        68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_m88_pad                         68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe2_mc40_fb                         68 enable(control):0 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):00 68 enable:10
+  PASS  A    goe3_mc24_fb                         68 enable(control):00 70 enable(control):0 75 enable(control):00 79 enable(control):00 80 enable(control):00 70 enable:10
+  PASS  A    goe4_mc115_fb                        68 enable(control):00 70 enable(control):00 75 enable(control):0 79 enable(control):00 80 enable(control):00 75 enable:10
+  PASS  A    goe5_mc99_fb                         68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):0 80 enable(control):00 79 enable:10
+  PASS  A    goe6_m99_pad                         68 enable(control):00 70 enable(control):00 75 enable(control):00 79 enable(control):00 80 enable(control):0 80 enable:10
+  PASS  A    goe6_mc107_fb                        80 enable(control):0 80 enable:10
+  PASS  A    gnd0_block_a                         79(control):01 16(control):11 27(control):11 25(control):11 16:0101 27:0101 25:0101
+  PASS  A    gnd1_block_a                         79(control):01 46(control):11 46:0101
+  PASS  A    gnd0_only_input                      79(control):01 34:11 80:00
+  PASS  B    oe_pt5_in_sum_func_oe                40(control):10 31 enable:00 40 pad(control):01 31 pad:00
+  PASS  A    pt5_oe_goe_sum                       31(control):0 31:0
+  PASS  A    pt5_oe_goe5_enable                   63 enable(control):01 63 enable:0
+  PASS  A    pt5_oe_goe6_sum                      64(control):0 64:0
+  PASS  A    tff_sum_xor_VCC_pt2_on               22(control):0 22:000010100
+  PASS  A    tff_flb_xor_VCC_pt2_off              21(control):0 21:101000001
+  PASS  B    xor_flb_sum_VCC_pt2_ff_qn_on         22:1111111100000000
+  PASS  A=B  xor_flb_xor_VCC_pt2_ff_qn_off        21:1100110000110011
+  PASS  B    xor_sum_sum_VCC_pt2_ff_qn_on         22:1111111100000000
+  PASS  A=B  xor_sum_xor_VCC_pt2_ff_qn_off        21:1100110000110011
+
+  PASS  A    cascade_neighbour                    30(control):1 28(control):0 30:1 28:1
+  PASS  A    cascade_chain                        9(control):01 9:1
+  PASS  A    cascade_8_to_9                       17(control):1 17:1
+  PASS  A    cascade_16_to_next_block             10(control):10 22(control):1 22:1
+  PASS  A    cascade_16_to_first                  10(control):10 12(control):0 12:0
+  PASS  A    clk_vcc_ff                           41:01
+  PASS  A    clk_vcc_latch                        40:10
+  PASS  A    clock_enable                         41(control):101 41:0
+  PASS  B    fast_pt2_sum                         41(control):10 41:1 40(control):01
+  PASS  A    fast_pt2_xor_term                    41:0101
+  PASS  A    fast_pt2_xor_register                40:01
+  PASS  A    ff_edge                              41(control):10 41:111
+  PASS  A    latch_level                          40(control):01 40:00
+  PASS  A    gclk_fourth_oscillator               40:0
+  PASS  A    gclk_fourth_pin2                     40(control):0 40:0
+  PASS  B    gclk_fourth_pin81                    40(control):0 40:1
+  PASS  A    gclk2_off_edge                       40(control):10 40:111
+  PASS  A    gclk3_off_edge                       39(control):10 39:111
+  PASS  B    gclk2_on_edge                        40(control):10 40:000
+  PASS  B    gclk3_on_edge                        39(control):10 39:000
+  PASS  A    gclk1_c1_pad                         41:010
+  PASS  A    gclk2_c2_pad                         40(control):0 40:01
+  PASS  A    gclk3_m128_pad                       39(control):0 39:01
+  PASS  A    gclk1_c2_pad                         41(control):0 41:01
+  PASS  A    gclk2_m128_pad                       40(control):0 40:01
+  PASS  A    gclk3_c1_pad                         39:010
+  PASS  A    gclk1_m128_pad                       41(control):0 41:01
+  PASS  A    gclk2_c1_pad                         40:010
+  PASS  A    gclk3_c2_pad                         39(control):0 39:01
+  PASS  A    gclr_off                             41:10
+  PASS  B    gclr_on                              41:01
+  PASS  A    goe1_off                             63 enable:01 64 enable:0 65 enable:0 67 enable:0 68 enable:0 69 enable:0
+  PASS  A    goe2_off                             64 enable:01 63 enable:0 65 enable:0 67 enable:0 68 enable:0 69 enable:0
+  PASS  A    goe3_off                             65 enable:01 63 enable:0 64 enable:0 67 enable:0 68 enable:0 69 enable:0
+  PASS  A    goe4_off                             67 enable:01 63 enable:0 64 enable:0 65 enable:0 68 enable:0 69 enable:0
+  PASS  A    goe5_off                             68 enable:01 63 enable:0 64 enable:0 65 enable:0 67 enable:0 69 enable:0
+  PASS  A    goe6_off                             69 enable:01 63 enable:0 64 enable:0 65 enable:0 67 enable:0 68 enable:0
+  PASS  B    goe1_on                              63 enable:10 64 enable:1 65 enable:1 67 enable:1 68 enable:1 69 enable:1
+  PASS  B    goe2_on                              64 enable:10 63 enable:1 65 enable:1 67 enable:1 68 enable:1 69 enable:1
+  PASS  B    goe3_on                              65 enable:10 63 enable:1 64 enable:1 67 enable:1 68 enable:1 69 enable:1
+  PASS  B    goe4_on                              67 enable:10 63 enable:1 64 enable:1 65 enable:1 68 enable:1 69 enable:1
+  PASS  B    goe5_on                              68 enable:10 63 enable:1 64 enable:1 65 enable:1 67 enable:1 69 enable:1
+  PASS  B    goe6_on                              69 enable:10 63 enable:1 64 enable:1 65 enable:1 67 enable:1 68 enable:1
+  PASS  A    goe1_pin                             63 enable:01
+  PASS  A    goe4_pin                             67 enable:01
+  PASS  A    goe1_m104_pad                        63 enable(control):0 64 enable(control):00 65 enable(control):00 68 enable(control):00 69 enable(control):00 73 enable(control):00 63 enable:10
+  PASS  A    goe2_m125_pad                        63 enable(control):00 64 enable(control):0 65 enable(control):00 68 enable(control):00 69 enable(control):00 73 enable(control):00 64 enable:10
+  PASS  A    goe3_m109_pad                        63 enable(control):00 64 enable(control):00 65 enable(control):0 68 enable(control):00 69 enable(control):00 73 enable(control):00 65 enable:10
+  PASS  A    goe4_m80_pad                         63 enable(control):00 64 enable(control):00 65 enable(control):00 68 enable(control):0 69 enable(control):00 73 enable(control):00 68 enable:10
+  PASS  A    goe5_m128_pad                        63 enable(control):00 64 enable(control):00 65 enable(control):00 68 enable(control):00 69 enable(control):0 73 enable(control):00 69 enable:10
+  PASS  A    goe6_mc16_fb                         63 enable(control):00 64 enable(control):00 65 enable(control):00 68 enable(control):00 69 enable(control):00 73 enable(control):0 73 enable:10
+  PASS  A    goe1_m56_pad                         63 enable(control):0 64 enable(control):00 65 enable(control):00 63 enable:10
+  PASS  A    goe2_m27_pad                         63 enable(control):00 64 enable(control):0 65 enable(control):00 64 enable:10
+  PASS  A    goe3_m29_pad                         63 enable(control):00 64 enable(control):00 65 enable(control):0 65 enable:10
+  PASS  A    goe1_m72_pad                         63 enable(control):0 64 enable(control):00 65 enable(control):00 63 enable:10
+  PASS  A    goe2_m45_pad                         63 enable(control):00 64 enable(control):0 65 enable(control):00 64 enable:10
+  PASS  A    goe3_m61_pad                         63 enable(control):00 64 enable(control):00 65 enable(control):0 65 enable:10
+  PASS  A    goe2_m93_pad                         64 enable(control):0 65 enable(control):00 64 enable:10
+  PASS  A    goe3_m77_pad                         64 enable(control):00 65 enable(control):0 65 enable:10
+  PASS  A    latch_clock_enable                   41(control):101 41:0
+  PASS  B    oe_pt5_in_sum_func_oe                40(control):10 33 enable:00 40 pad(control):01 33 pad:00
+  PASS  A    oe_pt5_in_sum                        41(control):10 40(control):10 41 enable:11 40 pad(control):01 41 pad:01
+  PASS  A    disabled_output                      37(control):01 36:10
+  PASS  A    open_collector                       34 pad(control):01 35 pad(control):0 35 pad:0
+  PASS  A    pt5_oe_gnd_enable                    41 enable:00
+  PASS  A    pt5_oe_gnd_set                       40(control):1 40:1
+  PASS  A    pt5_oe_gnd_sum                       37(control):0 37:0
+  PASS  A    pt5_oe_goe_enable                    36 enable(control):01 36 enable:0
+  PASS  A    pt5_oe_goe_set                       35(control):1 35:1
+  PASS  A    pt5_oe_goe_sum                       33(control):0 33:0
+  PASS  A    pterm_all_0                          37(control):10 41:11
+  PASS  A    pterm_all_1                          37(control):10 40:00
+  PASS  A    pterm_power_off                      37(control):10 39:11
+  PASS  B    reset_option                         41:0 40:0 41(control):10 40(control):10
+  PASS  A    reset_and_set                        41(control):101 41:0
+  PASS  A    tff                                  41(control):0 40(control):00001 41:1011
+  PASS  A=B  xor_flb_sum_sum_VCC_pt12_off         41:1000100010001000
+  PASS  B    xor_flb_sum_sum_VCC_pt12_on          40:0111011101110111
+  PASS  A=B  xor_flb_sum_sum_ff_qn_off            39:1000100001110111
+  PASS  B    xor_flb_sum_sum_ff_qn_on             37:0111011110001000
+  PASS  A=B  xor_flb_sum_VCC_pt2_VCC_pt12_off     36:1111000011110000
+  PASS  B    xor_flb_sum_VCC_pt2_VCC_pt12_on      35:1111111111111111
+  PASS  A=B  xor_flb_sum_VCC_pt2_ff_qn_off        34:0000000011111111
+  PASS  B    xor_flb_sum_VCC_pt2_ff_qn_on         33:1111111100000000
+  PASS  A=B  xor_flb_xor_sum_VCC_pt12_off         31:0110011001100110
+  PASS  B    xor_flb_xor_sum_VCC_pt12_on          30:0101010101010101
+  PASS  A=B  xor_flb_xor_sum_ff_qn_off            29:1010101001010101
+  PASS  B    xor_flb_xor_sum_ff_qn_on             28:0101010110101010
+  PASS  A=B  xor_flb_xor_VCC_pt2_VCC_pt12_off     27:0011110000111100
+  PASS  B    xor_flb_xor_VCC_pt2_VCC_pt12_on      25:0011001100110011
+  PASS  A=B  xor_flb_xor_VCC_pt2_ff_qn_off        24:1100110000110011
+  PASS  B    xor_flb_xor_VCC_pt2_ff_qn_on         63:0011001111001100
+  PASS  A=B  xor_sum_sum_sum_VCC_pt12_off         41:1000000010000000
+  PASS  B    xor_sum_sum_sum_VCC_pt12_on          40:0111111101111111
+  PASS  A=B  xor_sum_sum_sum_ff_qn_off            39:1000000001111111
+  PASS  B    xor_sum_sum_sum_ff_qn_on             37:0111111110000000
+  PASS  A=B  xor_sum_sum_VCC_pt2_VCC_pt12_off     36:0000000000000000
+  PASS  B    xor_sum_sum_VCC_pt2_VCC_pt12_on      35:1111111111111111
+  PASS  A=B  xor_sum_sum_VCC_pt2_ff_qn_off        34:0000000011111111
+  PASS  B    xor_sum_sum_VCC_pt2_ff_qn_on         33:1111111100000000
+  PASS  A=B  xor_sum_xor_sum_VCC_pt12_off         31:0110110001101100
+  PASS  B    xor_sum_xor_sum_VCC_pt12_on          30:0101111101011111
+  PASS  A=B  xor_sum_xor_sum_ff_qn_off            29:1010000001011111
+  PASS  B    xor_sum_xor_sum_ff_qn_on             28:0101111110100000
+  PASS  A=B  xor_sum_xor_VCC_pt2_VCC_pt12_off     27:1100110011001100
+  PASS  B    xor_sum_xor_VCC_pt2_VCC_pt12_on      25:0011001100110011
+  PASS  A=B  xor_sum_xor_VCC_pt2_ff_qn_off        24:1100110000110011
+  PASS  B    xor_sum_xor_VCC_pt2_ff_qn_on         63:0011001111001100
+
+  PASS  A    fastin_lends                         28(control):0 28:1
+  PASS  A    fastin_passes_on                     28(control):01 28:1
+  PASS  A    fastin_lender_register               31:0101
+  PASS  A    fastin_not_lending_ends_chain        27(control):0 27:00
+  PASS  A    fastin_not_lending_receives          41(control):01 41:1
+  PASS  A    cascade_chain_of_three               34(control):01 34:11
+  PASS  A    foldback                             63:010
+  PASS  A    foldback_two_levels                  64:0100
+  PASS  A    foldback_of_input_register           67:010
+  PASS  A    foldback_input_register_loads        68:0101
+  PASS  A    foldback_of_lender_invert_off        69:000
+  PASS  A    foldback_of_lender_invert_on         70:010
+  PASS  A    gnd0_block_a                         79(control):01 12(control):11 11(control):11 10(control):11 12:0101 11:0101 10:0101
+  PASS  A    gnd0_block_b                         79(control):01 22(control):11 21(control):11 20(control):11 22:0101 21:0101 20:0101
+  PASS  A    gnd0_block_c                         79(control):01 31(control):11 30(control):11 29(control):11 31:0101 30:0101 29:0101
+  PASS  A    gnd0_block_d                         79(control):01 41(control):11 40(control):11 39(control):11 41:0101 40:0101 39:0101
+  PASS  A    gnd0_block_e                         79(control):01 49(control):11 50(control):11 51(control):11 49:0101 50:0101 51:0101
+  PASS  A    gnd0_block_f                         79(control):01 57(control):11 58(control):11 60(control):11 57:0101 58:0101 60:0101
+  PASS  A    gnd0_block_g                         79(control):01 63(control):11 64(control):11 65(control):11 63:0101 64:0101 65:0101
+  PASS  A    gnd0_block_h                         79(control):01 73(control):11 74(control):11 75(control):11 73:0101 74:0101 75:0101
+  PASS  A    gnd1_block_a                         79(control):01 9(control):11 9:0101
+  PASS  A    gnd1_block_b                         79(control):01 17(control):11 17:0101
+  PASS  A    gnd1_block_c                         79(control):01 28(control):11 28:0101
+  PASS  A    gnd1_block_d                         79(control):01 37(control):11 37:0101
+  PASS  A    gnd1_block_e                         79(control):01 52(control):11 52:0101
+  PASS  A    gnd1_block_f                         79(control):01 61(control):11 61:0101
+  PASS  A    gnd1_block_g                         79(control):01 67(control):11 67:0101
+  PASS  A    gnd1_block_h                         79(control):01 76(control):11 76:0101
+  PASS  A    gnd1_only_input                      79(control):01 36:11 35:00
+  PASS  A    gnd0_only_input                      79(control):01 34:11 33:00
+  PASS  A    goe_gnd1_off                         70 enable(control):01 68 enable:00
+  PASS  A    goe_gnd1_on                          70 enable(control):01 69 enable:11
+  PASS  A    unused_feedback                      79(control):01 77:11
+  PASS  A    pt5_oe_goe2_enable                   41 enable(control):01 41 enable:0
+  PASS  A    pt5_oe_goe2_set                      40(control):1 40:1
+  PASS  A    pt5_oe_goe2_sum                      37(control):0 37:0
+  PASS  A    pt5_oe_goe3_enable                   36 enable(control):01 36 enable:0
+  PASS  A    pt5_oe_goe3_set                      34(control):1 34:1
+  PASS  A    pt5_oe_goe3_sum                      30(control):0 30:0
+  PASS  A    pt5_oe_goe4_enable                   29 enable(control):01 29 enable:0
+  PASS  A    pt5_oe_goe4_set                      28(control):1 28:1
+  PASS  A    pt5_oe_goe4_sum                      25(control):0 25:0
+  PASS  A    pt5_oe_goe5_enable                   24 enable(control):01 24 enable:0
+  PASS  A    pt5_oe_goe5_set                      22(control):1 22:1
+  PASS  A    pt5_oe_goe5_sum                      20(control):0 20:0
+  PASS  A    pt5_oe_goe6_enable                   18 enable(control):01 18 enable:0
+  PASS  A    pt5_oe_goe6_set                      17(control):1 17:1
+  PASS  A    pt5_oe_goe6_sum                      15(control):0 15:0
+  PASS  A    tff_sum_sum_sum_off                  41(control):0 41:100000001
+  PASS  A    tff_sum_sum_sum_on                   40(control):0 40:001010100
+  PASS  A    tff_sum_sum_VCC_pt2_off              39(control):0 39:000000000
+  PASS  A    tff_sum_sum_VCC_pt2_on               37(control):0 37:101010101
+  PASS  A    tff_sum_xor_sum_off                  36(control):0 36:100010001
+  PASS  A    tff_sum_xor_sum_on                   35(control):0 35:001000100
+  PASS  A    tff_sum_xor_VCC_pt2_off              34(control):0 34:101000001
+  PASS  A    tff_sum_xor_VCC_pt2_on               33(control):0 33:000010100
+  PASS  A    tff_flb_sum_sum_off                  31(control):0 31:101000001
+  PASS  A    tff_flb_sum_sum_on                   30(control):0 30:000010100
+  PASS  A    tff_flb_sum_VCC_pt2_off              29(control):0 29:000000000
+  PASS  A    tff_flb_sum_VCC_pt2_on               28(control):0 28:101010101
+  PASS  A    tff_flb_xor_sum_off                  27(control):0 27:101010101
+  PASS  A    tff_flb_xor_sum_on                   25(control):0 25:000000000
+  PASS  A    tff_flb_xor_VCC_pt2_off              24(control):0 24:101000001
+  PASS  A    tff_flb_xor_VCC_pt2_on               63(control):0 63:000010100
+
+Of 2026-12-22:
+
+reset_option as it was first written (A: 1 where the fuse says VCC and 0 where
+it says GND; B: the other way round), run before it was restated:
+
+  FAIL  -    reset_option                         41:0 40:0 41(control):10 40(control):10
+      neither outcome fits: both registers read 0.
+
+oe_pt5_in_sum_func_oe asked as "always driven (A), or enabled by PT5 (B)?",
+run between its first form and the one above ("N enable" is the control cell
+of pin N):
+
+  FAIL  -    oe_pt5_in_sum_func_oe                40(control):1001 33 enable:00 33:00
+      neither outcome fits: the device's own enable is 0 for PT5 at 0 and at 1.
+
+A case made to fail (python3 -m util.bscancase run ff --expect ff_edge=B):
+  FAIL  A    ff_edge                              expected outcome B
+
+The predictions of util.layout (python3 -m util.bscancase run predicted):
+
+  PASS  A    predicted_d_mux                      10(control):101 12:101
+  PASS  A    predicted_mc88_fb                    8:101
+  PASS  A    predicted_spare                      9(control):11 6:11
+
+The Pico's firmware on the board (pico/README.txt), 2026-12-23. Before it was
+flashed the chip held base.jed and no OpenOCD ran; after it (each of the four
+times) the board answered `id` with its name, `read` gave 0 on the twelve
+pins, SAMPLE read the twelve pins undriven (pad 0, enable 0) as before, and
+the chain's IDCODE was 0150803f. The image that the cases use answers
+prjbureau-bench-pico 3. Two before it had a defect each, found on the board:
+the first never ended a `pulses` (found by the check, before any case); the
+second could give the chip one edge too many (found by the first case that
+used `pulses`: below). pico/README.txt has what they were. What
+`python3 -m util.benchpico check` printed with the third (the chip an
+ATF1508AS-10, I/O supply 3.3 V; an earlier run of it found that closing the
+port did not release the pins, also in pico/README.txt):
+
+  the Pico drives a pin, SAMPLE reads the chip's pins (the pins that read 1; then 0):
+    GPIO8 at 1: pin 4; at 0: none   as wired
+    GPIO9 at 1: pin 5; at 0: none   as wired
+    GPIO10 at 1: pin 6; at 0: none   as wired
+    GPIO11 at 1: pin 8; at 0: none   as wired
+    GPIO12 at 1: pin 9; at 0: none   as wired
+    GPIO13 at 1: pin 10; at 0: none   as wired
+    GPIO14 at 1: pin 11; at 0: none   as wired
+    GPIO15 at 1: pin 12; at 0: none   as wired
+    GPIO17 at 1: pin 15; at 0: none   as wired
+    GPIO16 at 1: pin 24; at 0: none   as wired
+    GPIO19 at 1: pin 33; at 0: none   as wired
+    GPIO18 at 1: pin 81; at 0: none   as wired
+  the boundary register drives a pin for one scan (0, 1, 0), the Pico reads it:
+    pin 4: not driven (the board's LED is on it (and GPIO8 of the Pico))
+    pin 5: (pad, GPIO9) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 6: (pad, GPIO10) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 8: (pad, GPIO11) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 9: (pad, GPIO12) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 10: (pad, GPIO13) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 11: (pad, GPIO14) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 12: (pad, GPIO15) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 15: (pad, GPIO17) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 24: (pad, GPIO16) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 33: (pad, GPIO19) read [(0, 0), (1, 1), (0, 0)]   follows
+    pin 81: (pad, GPIO18) read [(0, 0), (1, 1), (0, 0)]   follows
+  idle: pin 5 driven to 1 by the Pico, then
+    `release`: read 1 while driven; then [(0, 0), (1, 1), (0, 0)]   let go
+    the port closed, and opened again half a second later: the firmware says it holds nothing; the pin read 1 (kept), and driven to 0 for one scan it read 0   let go
+    11 s without a command: the firmware says it holds nothing; the pin read 1 (kept), and driven to 0 for one scan it read 0   let go
+  pin 4 (the board's LED is on it (and GPIO8 of the Pico)) beside pin 5: driven by the Pico, then let go; (chip, Pico) while driven, 0.3 s after, 5 s after:
+    pin 4 at 1: (1, 1), (1, 1), (1, 1)
+    pin 4 at 0: (0, 0), (0, 0), (0, 0)
+    pin 5 at 1: (1, 1), (1, 1), (1, 1)
+    pin 5 at 0: (0, 0), (0, 0), (0, 0)
+  `pulses` on pin 81, counted by the chip's counter (read by the boundary register):
+    1 at 477 Hz: the counter 0 -> 1   every pulse
+    1 at 1000 Hz: the counter 0 -> 1   every pulse
+    1 at 31250000 Hz: the counter 0 -> 1   every pulse
+    2 at 31250000 Hz: the counter 0 -> 2   every pulse
+    3 at 1000 Hz: the counter 0 -> 3   every pulse
+    255 at 100000 Hz: the counter 0 -> 255   every pulse
+    256 at 100000 Hz: the counter 0 -> 0   every pulse
+    1000 at 1000000 Hz: the counter 0 -> 232   every pulse
+    77 at 5000000 Hz: the counter 0 -> 77   every pulse
+    100001 at 10000000 Hz: the counter 0 -> 161   every pulse
+    200003 at 15625000 Hz: the counter 0 -> 67   every pulse
+    500007 at 20833333 Hz: the counter 0 -> 39   every pulse
+    1000005 at 31250000 Hz: the counter 0 -> 69   every pulse
+    1 at 476 Hz: 'err no divider gives that frequency'
+  `clock` on pin 81, seen by SAMPLE on the pin and by the chip's counter:
+    953 Hz: 'err no divider gives that frequency'
+    954 Hz: pin 81 in 24 samples 101100101111010101010010; the counter 132, then 182   edges
+    released at 0: pin 81 in 12 samples 000000000000; the counter stands   no edges
+  `pulses` after a clock that was stopped where it was (the level it stopped at; the counter after 1 pulse; reset, and after 1 more):
+    1:1,1 1:1,1 0:1,1 1:1,1 1:1,1 0:1,1 1:1,1 1:1,1 1:1,1 1:1,1 0:1,1 1:1,1   one edge each
+    the pin at 1 before 3 pulses, and driven to 0 after them: the counter 3, then 3   three edges
+  `count`, 100 ms, of the Pico's own clock: on pin 81 itself, on pin 12 (through the chip), pin 24 (the chip's counter: half), pin 15 (a sixteenth)
+         954 Hz:      96      96      47       6   every edge
+       10000 Hz:    1000    1000     500      62   every edge
+     1000000 Hz:  100001   99999   50000    6250   every edge
+     5000000 Hz:  500006  500006  249999   31250   every edge
+    10000000 Hz: 1000012 1000012  499997   62501   every edge
+    12500000 Hz: 1250015 1249993  625008   78126   every edge
+    15625000 Hz: 1562519 1562519  781260   97656   every edge
+    17857143 Hz: 1785735 1785736  892868  111607   every edge
+    20833333 Hz: 2083322 2083322 1041679  130210   every edge
+    25000000 Hz: 2499987 2499987 1249993  156252   every edge
+    31250000 Hz: 3125038 3125037 1562491  195315   every edge
+    41666667 Hz: 4166717 4166716 2083322  260420   every edge
+    50000000 Hz: 2500031 2500030 2500030  312499   not every edge on the fast pins; the chip's sixteenth is right
+    62500000 Hz: 3125037 3125038 3125037  390629   not every edge on the fast pins; the chip's sixteenth is right
+    a window of 1000 us at 1000000 Hz, pin 12: [1000, 999, 1001]   right
+    a window of 10000 us at 1000000 Hz, pin 12: [10001, 10000, 10000]   right
+    a window of 1000000 us at 1000000 Hz, pin 12: [1000001, 1000001, 1000001]   right
+    no clock: [0, 0, 0, 0]   no edges
+  the chip holds tests/bscan/base.jed
+  the board is as bench.json has it, and the firmware does what it says
+
+The first run of a case with the Pico, 2026-12-23, with the second image
+(python3 -m util.bscancase run pico_clock: 10 of 11 PASS). The first case of
+the directory failed, the ten after it read their outcome A:
+
+  FAIL  -    pico_pulses_1                        41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:0 40:1 39:0 37:0 36:0 35:0 34:0 31:0
+
+One pulse, and the counter held 2: neither outcome. The case was right and
+the instrument was not (pico/README.txt): the firmware check had ended with a
+clock, which left the PIO block's level for the pin at 1, and the pin went
+high as it was handed to the block for the pulses. Asked directly with the
+same design (a clock stopped where it was, the pin driven low, the counter
+reset, one pulse; the counter reset, one pulse more), twelve times:
+
+  the clock stopped high (8 times): the counter read 2, then 1
+  the clock stopped low (4 times):  the counter read 1, then 1
+
+With the third image the same twelve read 1 and 1 (9 times high, 3 low: in
+the check above), and the case, unchanged, reads its outcome A (below).
+
+The session with the Pico (python3 -m util.bscancase session), 2026-12-23, the
+third image on the Pico, 3.3 V I/O: 287 of 287 PASS, none waits, 14 min 28 s.
+The bridges and the self-test read as above.
+
+Of the 217 cases of the session before, 216 read what they read then. The one
+reading that differs is the pad of pin 31 in oe_pt5_in_sum_func_oe, which that
+case does not judge (its finding is that the output is never enabled, so
+nothing drives the pin):
+
+  PASS  B    oe_pt5_in_sum_func_oe                40(control):10 31 enable:00 40 pad(control):01 31 pad:11
+
+It read 0 twice in every session before and 1 twice in this one. Between the
+two sessions pin 31 was an output of pico_clock (the highest bit of its
+counter, last left by a free-running clock) and was driven by nothing after
+that; a pad that nothing drives reads what it was left at (the keeper cases
+below).
+
+The 22 cases that waited while the Pico's pins were not to be driven at all
+(the boundary register drives pins 81, 6, 8, 9, 15 and 33 in them, the Pico
+released). They were run on their own first (22 of 22 PASS, the readings
+those of the session). The sixteen global clock cases read what they read on
+the bench as it was before the Pico (above); the six output enable cases
+were arranged anew when the bench changed and had not been read:
+
+  PASS  A    gclk_fourth_oscillator               40:0
+  PASS  A    gclk_fourth_pin2                     40(control):0 40:0
+  PASS  B    gclk_fourth_pin81                    40(control):0 40:1
+  PASS  A    gclk2_off_edge                       40(control):10 40:111
+  PASS  A    gclk3_off_edge                       39(control):10 39:111
+  PASS  B    gclk2_on_edge                        40(control):10 40:000
+  PASS  B    gclk3_on_edge                        39(control):10 39:000
+  PASS  A    gclk1_c1_pad                         41:010
+  PASS  A    gclk2_c2_pad                         40(control):0 40:01
+  PASS  A    gclk3_m128_pad                       39(control):0 39:01
+  PASS  A    gclk1_c2_pad                         41(control):0 41:01
+  PASS  A    gclk2_m128_pad                       40(control):0 40:01
+  PASS  A    gclk3_c1_pad                         39:010
+  PASS  A    gclk1_m128_pad                       41(control):0 41:01
+  PASS  A    gclk2_c1_pad                         40:010
+  PASS  A    gclk3_c2_pad                         39(control):0 39:01
+  PASS  A    goe2_m13_pad                         64 enable(control):0 65 enable(control):00 68 enable(control):00 69 enable(control):00 73 enable(control):00 64 enable:10
+  PASS  A    goe3_m11_pad                         64 enable(control):00 65 enable(control):0 68 enable(control):00 69 enable(control):00 73 enable(control):00 65 enable:10
+  PASS  A    goe4_m64_pad                         64 enable(control):00 65 enable(control):00 68 enable(control):0 69 enable(control):00 73 enable(control):00 68 enable:10
+  PASS  A    goe5_m128_pad                        64 enable(control):00 65 enable(control):00 68 enable(control):00 69 enable(control):0 73 enable(control):00 69 enable:10
+  PASS  A    goe6_m8_pad                          64 enable(control):00 65 enable(control):00 68 enable(control):00 69 enable(control):00 73 enable(control):0 73 enable:10
+  PASS  A    goe3_m29_pad                         65 enable(control):0 65 enable:10
+
+The 48 cases with the Pico. Readings marked `pico` are the Pico's of the pin;
+`edges` is the count of rising edges on the pin in 100 ms; `edges over` two
+counts, each of 100 ms, one after the other, and their quotient. Each
+directory was committed with its outcomes before it was first run, and run on
+its own then: pico_clock (below: its first run of all failed in one case, with
+the second image, and is kept above), pico_pins, pico_ring, then
+pico_ring_direct, pico_keeper and pico_highz, then pico_ring_single; 48 of
+48 PASS. In the session 22 of the 48 read exactly what they read first; the
+others are counts, which are never twice the same (the first readings follow
+the list).
+
+  PASS  A    pico_pulses_1                        41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:1 40:0 39:0 37:0 36:0 35:0 34:0 31:0
+  PASS  A    pico_pulses_5                        41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:1 40:0 39:1 37:0 36:0 35:0 34:0 31:0
+  PASS  A    pico_pulses_200                      41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:0 40:0 39:0 37:1 36:0 35:0 34:1 31:1
+  PASS  A    pico_pulses_1000_10mhz               41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:0 40:0 39:0 37:1 36:0 35:1 34:1 31:1
+  PASS  A    pico_pulses_100001_20mhz             41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:1 40:0 39:0 37:0 36:0 35:1 34:0 31:1
+  PASS  A    pico_pulses_250003_31mhz             41(control):0 40(control):0 39(control):0 37(control):0 36(control):0 35(control):0 34(control):0 31(control):0 41:1 40:1 39:0 37:0 36:1 35:0 34:0 31:1
+  PASS  A    pico_ff_edge                         30(control):00 30:10
+  PASS  A    pico_clock_seen_1mhz                 12 edges(control):0 12 edges:100001
+  PASS  A    pico_clock_seen_10mhz                12 edges(control):0 12 edges:999995
+  PASS  A    pico_clock_halved_10mhz              24 edges(control):0 24 edges:499997
+  PASS  A    pico_clock_sixteenth_31mhz           15 edges(control):0 15 edges:195315
+  PASS  B    highz_keeps_1                        15 pico(control):1 15 pico:0 15 pad:0
+  PASS  A    highz_keeps_0                        15 pico(control):0 15 pico:0 15 pad:0
+  PASS  B    highz_pull_down                      15 pico(control):1 15 pico:0 15 pad:0
+  PASS  B    highz_pull_up                        15 pico(control):0 15 pico:1 15 pad:1
+  PASS  A    keeper_keeps_1                       15 pico(control):1 15 pico:1 15 pad:1
+  PASS  A    keeper_keeps_0                       15 pico(control):0 15 pico:0 15 pad:0
+  PASS  A    pico_output_from_outside             5 pico:101
+  PASS  A    pico_output_released                 5 pico(control):10 5 pico:10
+  PASS  A    pico_pad_input_running               10 pico:101
+  PASS  A    pico_input_register_running          12 pico(control):11 12 pico:001
+  PASS  A    pico_pad_let_go                      15 pico:10 15 pad:10
+  PASS  B    pico_keeper_high                     15 pico(control):1 15 pico:0 15 pad:0
+  PASS  B    pico_keeper_low                      15 pico(control):0 15 pico:1 15 pad:1
+  PASS  A    ring_feedback                        63(control):11 64(control):00 65(control):11 5 edges(control):0,0 5 edges:167977
+  PASS  A    ring_feedback_five                   73(control):11 74(control):00 75(control):11 76(control):00 77(control):11 8 edges(control):0,0 8 edges:102902
+  PASS  A    ring_cascade                         46(control):11 50(control):00 51(control):11 9 edges(control):0,0 9 edges:159203
+  PASS  A    ring_foldback                        31(control):11 30(control):00 29(control):11 10 edges(control):0,0 10 edges:119026
+  PASS  A    ring_pin                             41 pad(control):11 40 pad(control):00 39 pad(control):11 11 edges(control):0,0 11 edges:185543
+  PASS  A    ring_pin_slow                        37 pad(control):11 36 pad(control):00 35 pad(control):11 12 edges(control):0,0 12 edges:167604
+  PASS  A    ring_direct_feedback                 63(control):11 64(control):00 65(control):11 5 edges(control):0,0 5 edges:3098285
+  PASS  A    ring_direct_feedback_five            73(control):11 74(control):00 75(control):11 76(control):00 77(control):11 8 edges(control):0,0 8 edges:3325814
+  PASS  A    ring_direct_cascade                  46(control):11 50(control):00 51(control):11 9 edges(control):0,0 9 edges:2583249
+  PASS  A    ring_direct_foldback                 31(control):11 30(control):00 29(control):11 10 edges(control):0,0 10 edges:3442941
+  PASS  A    ring_direct_pin                      41 pad(control):11 40 pad(control):00 39 pad(control):11 11 edges(control):0,0 11 edges:3735090
+  PASS  A    ring_direct_pin_slow                 37 pad(control):11 36 pad(control):00 35 pad(control):11 12 edges(control):0,0 12 edges:3557870
+  PASS  A    ring_single_feedback                 63(control):1 64(control):0 65(control):1 5 edges(control):0 10 edges(control):0,0 10 edges:168037
+  PASS  A    ring_ratio_feedback                  63(control):1 64(control):0 65(control):1 5 edges(control):0 10 edges(control):0,167866,0 5 edges over 10 edges:2685051/167778=16.004
+  PASS  A    ring_single_feedback_five            73(control):1 74(control):0 75(control):1 76(control):0 77(control):1 5 edges(control):0 10 edges(control):0,0 10 edges:102849
+  PASS  A    ring_ratio_feedback_five             73(control):1 74(control):0 75(control):1 76(control):0 77(control):1 5 edges(control):0 10 edges(control):0,102810,0 5 edges over 10 edges:1644657/102775=16.003
+  PASS  A    ring_single_cascade                  46(control):1 50(control):0 51(control):1 8 edges(control):0 11 edges(control):0,0 11 edges:159294
+  PASS  A    ring_ratio_cascade                   46(control):1 50(control):0 51(control):1 8 edges(control):0 11 edges(control):0,159250,0 8 edges over 11 edges:2547388/159197=16.001
+  PASS  A    ring_single_foldback                 31(control):1 30(control):0 29(control):1 8 edges(control):0 11 edges(control):0,0 11 edges:119122
+  PASS  A    ring_ratio_foldback                  31(control):1 30(control):0 29(control):1 8 edges(control):0 11 edges(control):0,119098,0 8 edges over 11 edges:1905260/119068=16.001
+  PASS  A    ring_single_pin                      41 pad(control):1 40 pad(control):0 39 pad(control):1 9 edges(control):0 12 edges(control):0,0 12 edges:185395
+  PASS  A    ring_ratio_pin                       41 pad(control):1 40 pad(control):0 39 pad(control):1 9 edges(control):0 12 edges(control):0,185358,0 9 edges over 12 edges:2964769/185269=16.003
+  PASS  A    ring_single_pin_slow                 37 pad(control):1 36 pad(control):0 35 pad(control):1 9 edges(control):0 12 edges(control):0,0 12 edges:167096
+  PASS  A    ring_ratio_pin_slow                  37 pad(control):1 36 pad(control):0 35 pad(control):1 9 edges(control):0 12 edges(control):0,167072,0 9 edges over 12 edges:2672509/167014=16.002
+
+Read first, where the session's line is another (all of them counts; the six
+rings ran 0.8 to 1.1 % faster in their first runs, some twenty minutes before
+the session reached them):
+
+  PASS  A    pico_clock_seen_1mhz                 12 edges(control):0 12 edges:100000
+  PASS  A    pico_clock_halved_10mhz              24 edges(control):0 24 edges:500006
+  PASS  A    ring_feedback                        63(control):11 64(control):00 65(control):11 5 edges(control):0,0 5 edges:169106
+  PASS  A    ring_feedback_five                   73(control):11 74(control):00 75(control):11 76(control):00 77(control):11 8 edges(control):0,0 8 edges:103573
+  PASS  A    ring_cascade                         46(control):11 50(control):00 51(control):11 9 edges(control):0,0 9 edges:160241
+  PASS  A    ring_foldback                        31(control):11 30(control):00 29(control):11 10 edges(control):0,0 10 edges:119794
+  PASS  A    ring_pin                             41 pad(control):11 40 pad(control):00 39 pad(control):11 11 edges(control):0,0 11 edges:186761
+  PASS  A    ring_pin_slow                        37 pad(control):11 36 pad(control):00 35 pad(control):11 12 edges(control):0,0 12 edges:168660
+  PASS  A    ring_direct_feedback                 63(control):11 64(control):00 65(control):11 5 edges(control):0,0 5 edges:3193128
+  PASS  A    ring_direct_feedback_five            73(control):11 74(control):00 75(control):11 76(control):00 77(control):11 8 edges(control):0,0 8 edges:3290519
+  PASS  A    ring_direct_cascade                  46(control):11 50(control):00 51(control):11 9 edges(control):0,0 9 edges:2643228
+  PASS  A    ring_direct_foldback                 31(control):11 30(control):00 29(control):11 10 edges(control):0,0 10 edges:3385758
+  PASS  A    ring_direct_pin                      41 pad(control):11 40 pad(control):00 39 pad(control):11 11 edges(control):0,0 11 edges:3748404
+  PASS  A    ring_direct_pin_slow                 37 pad(control):11 36 pad(control):00 35 pad(control):11 12 edges(control):0,0 12 edges:3640742
+  PASS  A    ring_single_feedback                 63(control):1 64(control):0 65(control):1 5 edges(control):0 10 edges(control):0,0 10 edges:169629
+  PASS  A    ring_ratio_feedback                  63(control):1 64(control):0 65(control):1 5 edges(control):0 10 edges(control):0,169430,0 5 edges over 10 edges:2709943/169328=16.004
+  PASS  A    ring_single_feedback_five            73(control):1 74(control):0 75(control):1 76(control):0 77(control):1 5 edges(control):0 10 edges(control):0,0 10 edges:103782
+  PASS  A    ring_ratio_feedback_five             73(control):1 74(control):0 75(control):1 76(control):0 77(control):1 5 edges(control):0 10 edges(control):0,103735,0 5 edges over 10 edges:1659394/103692=16.003
+  PASS  A    ring_single_cascade                  46(control):1 50(control):0 51(control):1 8 edges(control):0 11 edges(control):0,0 11 edges:160709
+  PASS  A    ring_ratio_cascade                   46(control):1 50(control):0 51(control):1 8 edges(control):0 11 edges(control):0,160647,0 8 edges over 11 edges:2569828/160590=16.002
+  PASS  A    ring_single_foldback                 31(control):1 30(control):0 29(control):1 8 edges(control):0 11 edges(control):0,0 11 edges:120161
+  PASS  A    ring_ratio_foldback                  31(control):1 30(control):0 29(control):1 8 edges(control):0 11 edges(control):0,120130,0 8 edges over 11 edges:1921724/120100=16.001
+  PASS  A    ring_single_pin                      41 pad(control):1 40 pad(control):0 39 pad(control):1 9 edges(control):0 12 edges(control):0,0 12 edges:187445
+  PASS  A    ring_ratio_pin                       41 pad(control):1 40 pad(control):0 39 pad(control):1 9 edges(control):0 12 edges(control):0,187391,0 9 edges over 12 edges:2997225/187288=16.003
+  PASS  A    ring_single_pin_slow                 37 pad(control):1 36 pad(control):0 35 pad(control):1 9 edges(control):0 12 edges(control):0,0 12 edges:168477
+  PASS  A    ring_ratio_pin_slow                  37 pad(control):1 36 pad(control):0 35 pad(control):1 9 edges(control):0 12 edges(control):0,168453,0 9 edges over 12 edges:2694605/168388=16.002
+
+What the keeper cases say together: with termination bus_keeper a pad keeps
+1 and keeps 0 for five seconds with nothing on it; with high_z it keeps 0 and
+loses 1; with either, the RP2040's pull-down takes a 1 away and its pull-up a
+0, within half a second. What the ring cases say together is in
+docs/timing.rst: the rings run at 45 % to 77 % of the period that the
+datasheet's maxima give; one ring at a time, the count on the ring's own pin
+is 16.00 times the count of its sixteenth; with all six running, the counts on
+the rings' own pins (pico_ring_direct) are 1.01 to 2.02 times too high, and
+are not to be taken for the rings'.
+
+Of 2026-12-23, after the database got d_mux, dfast_mux and low_power of the
+macrocells without a pin from the layout rule (fuzzers/037-layout; the
+`derived` node). (These readings, and those of predicted_uim below, are of the
+two directories as they were on the bench before the Pico. Both were rearranged
+when the Pico came, its pins taken out of them, and have not been run since:
+the cases as they are now have no reading.)
+
+The same three cases again (python3 -m util.bscancase run predicted), with
+predicted_d_mux's design setting d_mux and dfast_mux of MC2 by name where it
+had set the rule's fuses by number (the fuse map built from the names was the
+one built from the numbers, fuse for fuse, before the macrocells below were
+added to the design), and five cases more, written with their outcomes
+before they were run and committed with these results: d_mux at `fast` in a macrocell without a pin of each
+other parity and half (MC7, MC82, MC87), and dfast_mux at `pad` in two (MC10,
+MC95), where pin 21 is the control: a macrocell with a pin and the same
+options, which has to load its own pin (driven opposite to PT2). 8 of 8 PASS:
+
+  PASS  A    predicted_d_mux                      10(control):101 12:101
+  PASS  A    predicted_d_mux_mc7                  10(control):101 60:101
+  PASS  A    predicted_d_mux_mc82                 10(control):101 61:101
+  PASS  A    predicted_d_mux_mc87                 10(control):101 58:101
+  PASS  A    predicted_dfast_mux_mc10             21(control):010 5:111
+  PASS  A    predicted_dfast_mux_mc95             21(control):010 63:111
+  PASS  A    predicted_mc88_fb                    8:101
+  PASS  A    predicted_spare                      9(control):11 6:11
+
+      predicted_dfast_mux: the pin shows the complement of the register, so the
+      register read 0 at every reading: not PT2 (0, 1, 0) and not the
+      combinatorial function (1). 0 is also what a register holds after
+      programming; the cases do not show what it loads.
+
+The session again, after that (python3 -m util.bscancase session): 108 of 108
+PASS, 7 min 27 s, every reading the one listed above.
+
+More of the interconnect positions that the database does not name (python3 -m
+util.bscancase run predicted_uim), 2026-12-23, committed with their outcomes
+before they were run: 19 of 19 PASS, each its outcome A the first time. For
+MC88_FB the pin shows the complement of the line while pin 44 (MC88's
+feedback) is 0, 1, 0. For a spare position the readings are: both gating pins
+at 0 (control), the line itself, its complement; first with every other pin
+that the case may drive at 0 (pin 48 with them, so the feedback of every
+otherwise unused macrocell at 1, which pin 79 shows as the control), then with
+all of them at 1 (those feedbacks at 0).
+
+  PASS  A    predicted_mc88_fb_block_b            22:101
+  PASS  A    predicted_mc88_fb_block_c            31:101
+  PASS  A    predicted_mc88_fb_block_e            51:101
+  PASS  A    predicted_mc88_fb_block_f            58:101
+  PASS  A    predicted_mc88_fb_block_g            63:101
+  PASS  A    predicted_spare_b_36_7               79(control):01 21(control):11 21:0101
+  PASS  A    predicted_spare_b_37_10              79(control):01 20(control):11 20:0101
+  PASS  A    predicted_spare_b_38_24              79(control):01 17(control):11 17:0101
+  PASS  A    predicted_spare_b_39_14              79(control):01 16(control):11 16:0101
+  PASS  A    predicted_spare_d_24_3               79(control):01 41(control):11 41:0101
+  PASS  A    predicted_spare_d_36_3               79(control):01 40(control):11 40:0101
+  PASS  A    predicted_spare_d_37_11              79(control):01 39(control):11 39:0101
+  PASS  A    predicted_spare_g_36_11              79(control):01 64(control):11 64:0101
+  PASS  A    predicted_spare_g_37_7               79(control):01 65(control):11 65:0101
+  PASS  A    predicted_spare_g_38_10              79(control):01 67(control):11 67:0101
+  PASS  A    predicted_spare_g_39_24              79(control):01 68(control):11 68:0101
+  PASS  A    predicted_spare_h_25_3               79(control):01 73(control):11 73:0101
+  PASS  A    predicted_spare_h_36_14              79(control):01 74(control):11 74:0101
+  PASS  A    predicted_spare_h_38_3               79(control):01 75(control):11 75:0101
+
+Earlier runs of the same day are not kept: two defects of the tool spoiled them
+(designs that were not what their case.py said, and an OpenOCD that stopped
+answering); the commit "bscan: three defects found in the first bench session"
+has what they were. The designs that the first defect did not touch read the
+same then as here.

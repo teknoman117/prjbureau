@@ -223,7 +223,8 @@ class RevisionsTestCase(unittest.TestCase):
             self.assertEqual([(d[4], d[5]) for d in found if d[3] == 'grades'],
                              [(['-7', '-10', '-15', '-20', '-25'], ['-7', '-10', '-25'])]
                              if part == 'ATF1508AS' else [])
-        # the earlier document can still be selected
+        # the ring oscillator cases of tests/bscan were written from the earlier ATF1508AS
+        # document and stay on it (tests/bscan/pico_ring/case.py)
         earlier = timing.document(self.timing, 'ATF1508AS', revision='0784P')
         self.assertEqual([timing.number(earlier, ident, '-10') for ident in ('tOD1', 'tOD2', 'tOD3')],
                          [1.5, 2.0, 5.5])
