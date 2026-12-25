@@ -625,9 +625,12 @@ def arg_parser():
     to its design.jed, keeps the JTAG pins, and its cases drive only pins they may). run: on the
     bench, through OpenOCD: program each design and run its cases, PASS or FAIL for each and a
     summary; at the end the chip holds tests/bscan/base.jed. session: the bridges and the
-    self-test of util.bscan first, then run.
+    self-test of util.bscan first, then run. data: write the cases and what the chip read as
+    data, tests/bscan/cases.json and results.json (util.bscandata), for a reader that does not
+    run Python; with --read, note first that the directories or cases named are, as they are
+    now, what a run of tests/bscan/results.txt read.
     """))
-    parser.add_argument('command', choices=('list', 'build', 'check', 'run', 'session'))
+    parser.add_argument('command', choices=('list', 'build', 'check', 'run', 'session', 'data'))
     parser.add_argument('names', nargs='*', help='directories or cases (default: all)')
     parser.add_argument('--no-bridges', action='store_true',
                         help='leave out the cases that need a bridge')
@@ -635,6 +638,9 @@ def arg_parser():
                         help='fail the case if its outcome is another (to see a case fail)')
     parser.add_argument('--no-pico', action='store_true',
                         help="do not look for the bench's Pico: the cases that need it wait")
+    parser.add_argument('--read', metavar='RUN',
+                        help="with data: the run of results.txt (util.bscandata.RUNS) that read "
+                             "the directories or cases named, as they are now")
     return parser
 
 
@@ -660,12 +666,27 @@ def main():
             print(f"{directory}/design.jed")
         return
     if args.command == 'check':
+        from . import bscandata
         failed = 0
         for directory in directories():
             problems = static_check(directory, bench)
             print(f"{directory}: {'; '.join(problems) if problems else 'builds, keeps JTAG, drives only what it may'}")
             failed += bool(problems)
+        for problem in bscandata.problems(bench):
+            print(problem)
+            failed += 1
         raise SystemExit(1 if failed else 0)
+    if args.command == 'data':
+        from . import bscandata
+        if args.read:
+            if args.read not in bscandata.RUNS or not args.names:
+                raise SystemExit(f"--read takes a run ({', '.join(bscandata.RUNS)}) and the "
+                                 f"directories or cases that it read")
+            noted = bscandata.note_read(args.names, args.read)
+            print(f"{len(noted)} cases noted as read by {args.read} (tests/bscan/read.json)")
+        for path in bscandata.write(bench):
+            print(path)
+        return
 
     expect = dict(item.split('=') for item in args.expect)
     # the bench's Pico, if it is there with this repository's firmware: without it the cases

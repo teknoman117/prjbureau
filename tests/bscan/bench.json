@@ -8,8 +8,32 @@
     ],
     "speed_khz": 400
   },
+  "marking": {
+    "text": "ATF1508AS-10JU84",
+    "speed_grade": "-10",
+    "source": "The owner of the bench, as the work log of the owner's project has it (open-atf15xx, docs/worklog/06-silicon.md: \"The part is an ATF1508AS-10JU84 (speed grade -10, per the user)\"). Not read by a tool: the chip does not say its grade."
+  },
   "supply": {
-    "VCCIO": "3.3 V, from the on-board regulator of the Raspberry Pi Pico (since 2026-12-23): the chip's I/O has no supply while the Pico has none. The sessions of 2026-12-22 and of 2026-12-23 before the Pico ran on the bench as it was then; its I/O supply was not recorded."
+    "VCCIO": "3.3 V, from the on-board regulator of the Raspberry Pi Pico (since 2026-12-23): the chip's I/O has no supply while the Pico has none. The sessions of 2026-12-22 and of 2026-12-23 before the Pico ran on the bench as it was then; its I/O supply was not recorded.",
+    "volts": {"VCCIO": 3.3, "VCCINT": 5.0},
+    "volts_source": "VCCIO: the owner of the bench, 2026-12-23 (the Pico's regulator). VCCINT: the board's 5 V, the supply of a 5 V part; neither was measured here."
+  },
+  "oscillator": {
+    "pin": "83",
+    "network": "GCLK1",
+    "hz": 66600000,
+    "runs": "always: it cannot be stopped or held from the bench, and no case drives pin 83",
+    "source": "The board's oscillator, 66.6 MHz by the owner's project (open-atf15xx, docs/worklog/06-silicon.md: \"66.6 MHz oscillator on P83 (GCLK1)\").",
+    "measured": [
+      {"hz": 66670000, "date": "2026-12-03", "how": "On this board with the bench it had then (an Arduino counting two taps of a divider in the chip, the oscillator solved from the two counts): the same work log."},
+      {"hz": 66610000, "date": "2026-12-05", "how": "The same with a later firmware of that bench: the same work log."}
+    ],
+    "on_this_bench": "Seen by SAMPLE as a pin that changes between samples (tests/bscan/results.txt). Its frequency has not been measured with the Pico: the oscillator reaches no pin of the Pico, and no case divides it onto one.",
+    "between_steps": "A step of a case takes at least one scan of the boundary register, 352 bits at 400 kHz: 0.88 ms, some 58000 periods of the oscillator. The cases that have the oscillator as a clock need only that edges have come between two steps, not how many."
+  },
+  "led": {
+    "pin": "4",
+    "what": "The board's LED. What it does to the level on the pin has not been measured (tests/bscan/pico/README.txt)."
   },
   "board": {
     "83": "the board's oscillator (66.6 MHz): the first global clock pin is always clocked",

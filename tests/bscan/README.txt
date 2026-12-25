@@ -9,11 +9,49 @@ outcomes apart when a stand-in for OpenOCD reads back what each outcome says
 about a device: that is what a bench session is for. What every case read on a
 chip is in results.txt, with the device and the date.
 
+The same as data, for a reader that does not run Python (a simulator that
+replays the cases against the fuse maps): python3 -m util.bscancase data writes
+
+  cases.json    every case.py step by step: for each directory its design.jed
+                (with a digest) and whether it is in the session; for each case
+                its question, its two outcomes, the bridges it needs and its
+                steps, one object a step, pins as pin numbers of the package.
+                A reading names its cell: output (what the design would drive),
+                input (the level on the pin) or control (the device's own
+                enable), and whether the boundary register has the pins then
+                (extest) or the device runs (sample). The file's `about` and
+                `steps` say what each kind of step does and when a case
+                passes.
+  results.json  what results.txt records of the chip, reading by reading: for
+                each case of the last session its verdict and outcome and one
+                entry for each pin of each step that reads (the step's index,
+                the pin, the cell, the value). Taken from the record's lines,
+                never from what a case expects.
+  read.json     which cases were read as they are now: a digest of each one's
+                design and steps at the time. A case that has changed since, or
+                was never read in its present form, has no readings in
+                results.json and is listed there under `not_given`. After a
+                bench run is written into results.txt:
+                python3 -m util.bscancase data --read pico DIRECTORY ...
+
+One file each, not one a directory: a replay reads the whole set, and a change
+of a case shows as one diff beside the case.py. util/test_bscandata.py holds the
+data to the Python (every step of cases.json is the case.py's, and the other way
+round) and to the record (the readings of a case, put back together, are its
+line in results.txt), and python3 -m util.bscancase check says if a file is not
+what the tool writes.
+
+Not in results.json: the 27 cases of predicted and predicted_uim. Both
+directories were rearranged when the Pico came (its pins taken out of them), and
+were read only before that; their lines in results.txt are of the earlier
+arrangement.
+
 The bench (bench.json): an ATF1508AS in PLCC84 on a breakout board, and an
 FT232H as the JTAG adapter (OpenOCD, interface/ftdi/um232h.cfg, 400 kHz). What
 the board itself has on the chip's pins:
 
-  pin 83  its oscillator (66.6 MHz): the first global clock pin is always clocked
+  pin 83  its oscillator (66.6 MHz; bench.json `oscillator` has where the number
+          is from): the first global clock pin is always clocked
   pin 84  its jumper for 12 V (to recover a device without JTAG pins), in its
           normal position
   pin 4   its LED: no design drives this pin and the boundary register does not

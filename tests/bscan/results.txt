@@ -61,8 +61,11 @@ gclk3_off_edge, gclk2_on_edge, gclk3_on_edge, gclk1_c1_pad, gclk2_c2_pad,
 gclk3_m128_pad, gclk1_c2_pad, gclk2_m128_pad, gclk3_c1_pad, gclk1_m128_pad,
 gclk2_c1_pad, gclk3_c2_pad, goe2_m13_pad, goe3_m11_pad, goe4_m64_pad,
 goe5_m128_pad, goe6_m8_pad, goe3_m29_pad).
-Of the 217, 131 read exactly the line listed above. No reading of a case that
-ran before differs at 3.3 V: the 23 other lines of such cases are below, 16
+Of the 217, 131 read exactly the line of the session before (those 172 lines
+stand after this session's, in the two blocks that begin with cascade_neighbour
+and fastin_lends). No reading of a case that
+ran before differs at 3.3 V: the 23 other lines of such cases are the first
+block below, with the 63 that are new: 16
 with the same outcome and digits on the pins they were moved to, 7 (goe_sel2,
 goe_sel3) with one control reading fewer, since those designs have one network
 fewer. The 63 others had never run: goe_src1 to goe_src9, goe_gnd0_off,
@@ -615,7 +618,10 @@ are not to be taken for the rings'.
 
 Of 2026-12-23, after the database got d_mux, dfast_mux and low_power of the
 macrocells without a pin from the layout rule (fuzzers/037-layout; the
-`derived` node):
+`derived` node). (These readings, and those of predicted_uim below, are of the
+two directories as they were on the bench before the Pico. Both were rearranged
+when the Pico came, its pins taken out of them, and have not been run since:
+the cases as they are now have no reading.)
 
 The same three cases again (python3 -m util.bscancase run predicted), with
 predicted_d_mux's design setting d_mux and dfast_mux of MC2 by name where it
