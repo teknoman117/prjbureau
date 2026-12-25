@@ -106,6 +106,32 @@ class FuseconvASTestCase(unittest.TestCase):
         self.assertEqual({a: w for k, a, w in st}, {a: w.to01() for a, w in device.jed_to_svf(jed).items()})
         self.assertEqual({k for k, _, _ in st}, {'verify'})
 
+    def test_variants(self):
+        for name, device in AS_DEVICES.items():
+            text = svf(device, None, operation='blank-check')
+            self.assertIn('TDO ({:08x})\n\tMASK ({:08x})'.format(device.idcode, device.idcode_mask), text, name)
+
+    def test_idcodes_are_the_database_ones(self):
+        import json, os
+        with open(os.path.join(os.path.dirname(__file__), '..', 'database.json')) as f:
+            db = json.load(f)
+        checked, missing = 0, set()
+        for name, device in AS_DEVICES.items():
+            density = name[:len('ATF1502AS')]
+            if 'idcodes' not in db.get(density, {}):
+                continue
+            entry = db[density]['idcodes']
+            if name not in entry:
+                missing.add(name)
+                continue
+            self.assertEqual((device.idcode, device.idcode_mask),
+                             (int(entry[name]['value'], 16), int(entry[name]['mask'], 16)), name)
+            checked += 1
+        self.assertGreater(checked, 0)
+        # there is no BSDL file for the ATF1502ASVL; fuseconv assumes the
+        # ATF1502ASV's IDCODE for it
+        self.assertEqual(missing, {'ATF1502ASVL'})
+
     def test_option_cells_are_the_database_fuses(self):
         import json, os
         with open(os.path.join(os.path.dirname(__file__), '..', 'database.json')) as f:

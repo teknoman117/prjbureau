@@ -177,6 +177,32 @@ The :doc:`programming options <../options/program>` require the word with ``armi
 
 The vendor software writes the words in another order: after the rows ``200``, then the user signature (``300``), then ``100``. Whether a device that this disables the JTAG port of could be programmed that way depends on when ``jtag_pin_func`` takes effect. That has not been tested. The order above is correct either way.
 
+.. _jtagas-variants:
+
+Device variants
+---------------
+
+Every density has standard, low-power (``L``), 3.3 V (``V``) and 3.3 V low-power (``VL``) parts. They share the memory layout and the fuse packing. Their IDCODEs, as the vendor's BSDL files (``bsdl/``) give them (database ``idcodes``, read by ``fuzzers/035-idcode``); bit 12 may read either way (an ``X`` in the BSDL files), so the IDCODE check masks it:
+
+.. table::
+   :widths: auto
+
+   ============= ============= ==============================================================
+   Device        IDCODE        Source
+   ============= ============= ==============================================================
+   ATF1502AS     ``0150203f``  BSDL
+   ATF1502ASV    ``0151203f``  BSDL
+   ATF1504AS     ``0150403f``  BSDL
+   ATF1504ASV    ``0151403f``  BSDL
+   ATF1508AS     ``0150803f``  BSDL
+   ATF1508ASV    ``0151803f``  BSDL
+   ``…L``        as without L  BSDL of the part without L, which the vendor gives for both; the vendor software expects the same IDCODE
+   ATF1502ASVL   ``0151203f``  assumed, as the ATF1502ASV's: there is no BSDL file for it, and the vendor software checks no IDCODE for it
+   ============= ============= ==============================================================
+
+The vendor software expects these values with every bit compared, and for the ATF1502ASVL it checks no IDCODE.
+The database (``device['idcodes']``) has every value here but the assumed one.
+
 .. _jtagas-fusemap:
 
 Fuse packing
