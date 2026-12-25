@@ -104,6 +104,8 @@ Xpoints ``block['pterm_points']``
 
 This leaf relates block-local networks to product term fuse offsets. All macrocells in this block share an identical layout of product term fuses. To find a fuse that would include a specific network in a product term, add the index of the first fuse in the product term to the offset corresponding to the network in this leaf.
 
+The networks are ``UIMn_P`` and ``UIMn_N``, the signal selected by the interconnect switch ``UIMn`` of this block and its complement, and ``MCn_FLB``, the :ref:`foldback signal <n-flb>` of a macrocell in this block. A fuse at ``0`` includes its network in the product term; a fuse at ``1`` leaves it out. Therefore, a product term with every fuse at ``1`` (e.g. in an erased device) is constantly high. A product term with every fuse at ``0``, which is how the fitter leaves unused product terms, includes both a signal and its complement, and is constantly low.
+
 Node ``device['macrocells']``
 =============================
 
