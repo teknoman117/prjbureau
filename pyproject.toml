@@ -51,3 +51,8 @@ sources = {"util" = "prjbureau"}
 [tool.hatch.build.targets.wheel.force-include]
 "database.json" = "prjbureau/database.json"
 "schema.json" = "prjbureau/schema.json"
+
+# for tools that are not written in Python
+[tool.hatch.build.targets.wheel.shared-data]
+"database.json" = "share/prjbureau/database.json"
+"schema.json" = "share/prjbureau/schema.json"
