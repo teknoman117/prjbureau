@@ -187,12 +187,15 @@ PT5 routing group
    ``sum``   ``as`` [3]_ ``VCC_pt5``          ``pt5`` ``GND`` ``VCC``
    ``sum``   ``oe`` [5]_ ``VCC_pt5``          ``pt5`` ``GND`` ``GND``
    ``as_oe`` ``oe``      ``VCC_pt5``          ``GND`` ``GND`` ``pt5``
+   ``as_oe`` ``oe`` [6]_ ``GND``              ``GND`` ``GND`` ``GND``
+   ``as_oe`` ``oe`` [6]_ ``GOE1``..\ ``GOE6`` ``GND`` ``GND`` ``GOE1``..\ ``GOE6``
    ``as_oe`` ``as``      ``GND``              ``GND`` ``pt5`` ``GND``
    ``as_oe`` ``as``      ``GOE1``..\ ``GOE6`` ``GND`` ``pt5`` ``GOE1``..\ ``GOE6``
    ``as_oe`` ``as``      ``VCC_pt5``          ``GND`` ``pt5`` ``VCC``
    ========= =========== ==================== ======= ======= ==================
 
 .. [3] Although ``PT5`` is not routed to to either ``FF.AS`` or ``IO.EN`` in this configuration, :fuse:`pt5_func` must be set to ``as``.
+.. [6] ``PT5`` is not used in these configurations. This was observed on an ATF1508AS using boundary scan.
 .. [5] If :fuse:`pt5_func` is set to ``oe`` in this configuration, the output is never enabled, regardless of the state of ``PT5``.
 
 .. _d_mux:
@@ -222,7 +225,7 @@ D/Q routing group
 
 .. note::
 
-   The routing of ``PT2`` through :fuse:`dfast_mux` violates rule (1) because it happens regardless of the state of other fuses that affect ``PT2`` (:fuse:`pt2_mux`, etc).
+   The routing of ``PT2`` through :fuse:`dfast_mux` violates rule (1) if :fuse:`pt2_mux` is ``xor``, because ``PT2`` is then an input of both the storage element and the XOR term. If :fuse:`pt2_mux` is ``sum``, ``PT2`` is an input of the storage element only: it is disconnected from the sum term, and ``y2`` is ``VCC``. This was observed on an ATF1508AS using boundary scan.
 
 .. _fb_mux:
 
