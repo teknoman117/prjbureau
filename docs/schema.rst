@@ -651,6 +651,11 @@ Option ``config['reset_hysteresis']``
 
 This option :ref:`configures <reset_hysteresis>` the behavior of the power-on reset circuitry when V\ :sub:`CC` is close to V\ :sub:`RST`.
 
+Node ``device['idcodes']``
+==========================
+
+This node maps the name of every part of this density that has a BSDL file (e.g. ``ATF1504AS``, ``ATF1504ASL``, ``ATF1504ASV`` and ``ATF1504ASVL``) to the IDCODE it reports: ``value`` and ``mask``, eight hexadecimal digits each. A bit that is 0 in ``mask`` may read either way. This node is read from the BSDL files (``bsdl/``), and is absent for densities without one.
+
 Node ``device['user']``
 =======================
 
