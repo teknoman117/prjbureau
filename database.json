@@ -33387,6 +33387,50 @@
             "flb": 1,
             "sum": 0
           }
+        },
+        "oe_mux": {
+          "fuses": [
+            32602,
+            32603,
+            32613
+          ],
+          "values": {
+            "GND": 0,
+            "GOE1": 4,
+            "GOE2": 1,
+            "GOE3": 5,
+            "GOE4": 2,
+            "GOE5": 6,
+            "GOE6": 3,
+            "VCC_pt5": 7
+          }
+        },
+        "o_mux": {
+          "fuses": [
+            32452
+          ],
+          "values": {
+            "comb": 1,
+            "sync": 0
+          }
+        },
+        "d_mux": {
+          "fuses": [
+            32442
+          ],
+          "values": {
+            "comb": 1,
+            "fast": 0
+          }
+        },
+        "dfast_mux": {
+          "fuses": [
+            32452
+          ],
+          "values": {
+            "pad": 0,
+            "pt2": 1
+          }
         }
       },
       "MC47": {
