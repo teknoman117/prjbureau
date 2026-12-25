@@ -10,8 +10,8 @@ name = "prjbureau"
 version = "0.1.0"
 description = "Documentation, chip database and tools for the Microchip (Atmel) ATF15xx CPLDs"
 readme = "README.md"
-license = "0BSD"
-license-files = ["LICENSE.txt"]
+license = "0BSD AND LicenseRef-Atmel-BSDL"
+license-files = ["LICENSE.txt", "bsdl/README.txt"]
 requires-python = ">=3.8"
 dependencies = ["bitarray"]
 
@@ -32,6 +32,7 @@ only-include = [
     "LICENSE.txt",
     "database.json",
     "schema.json",
+    "bsdl",
     "util",
 ]
 
@@ -56,3 +57,4 @@ sources = {"util" = "prjbureau"}
 [tool.hatch.build.targets.wheel.shared-data]
 "database.json" = "share/prjbureau/database.json"
 "schema.json" = "share/prjbureau/schema.json"
+"bsdl" = "share/prjbureau/bsdl"
