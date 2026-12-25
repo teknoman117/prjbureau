@@ -54,7 +54,7 @@ Virtually every aspect of the ATF15xx architecture is well-understood. However, 
    ===================== ============= ============
    **ATF1502AS/ASV/ASL** **Complete**  **Complete**
    ATF1504AS/ASV/ASL     Near-complete Untested
-   ATF1508AS/ASV/ASL     Partial       Untested
+   ATF1508AS/ASV/ASL     Near-complete Untested
    ATF1502BE             Near-complete None
    ATF1504BE             Near-complete None
    ATF1508BE             Partial       None

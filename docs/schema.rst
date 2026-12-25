@@ -113,6 +113,10 @@ This node is a map from macrocell names (e.g. ``MC1``) to macrocell specificatio
 
 For ``macrocell_name, macrocell`` in ``device['macrocells']``:
 
+.. admonition:: Completeness
+
+   On ATF1508AS, 32 of 128 macrocells do not have a pin in any package. The options of these macrocells that concern the pad, or that the fitter only sets for signals that are on a pin, are not known: ``oe_mux``, ``o_mux``, ``d_mux``, ``dfast_mux``, ``output_driver``, ``slew_rate``, and ``low_power``.
+
 Reference ``macrocell['block']``
 --------------------------------
 
@@ -527,6 +531,12 @@ Option ``switch['mux']``
 
 This option configures the network selected by the switch.
 
+The mux has one fuse per network. Every value has at most one fuse at ``0``, that of the network it is named after: a :ref:`feedback signal <n-fb>` ``MCx_FB``, or an :ref:`input signal <n-pad>` ``Px_PAD``. The value ``GND1`` has every fuse at ``1``, as in an erased device, and the value ``GND0`` has the only fuse at ``0`` that the fitter never uses, if there is one. Both drive the output of the switch low.
+
+.. admonition:: Completeness
+
+   On ATF1508AS, 40 of 320 muxes have fuses that are not included in any value (192 fuses in total), since the fitter never used them in the designs made by ``fuzzers/027-uim_mux``.
+
 Node ``device['globals']``
 ==========================
 
@@ -541,6 +551,12 @@ Option ``switch['mux']``
    This option is absent for the ``GCLR`` global network.
 
 This option configures the network selected by the switch.
+
+The muxes of the ``GOEx`` networks have the same structure as those of the interconnect switches.
+
+.. admonition:: Completeness
+
+   The ATF1508AS database was made with a fitter that only reads TT2 (see :doc:`fitter`). With this input format, the fitter rarely uses the GOE muxes for anything but a dedicated pin or the pads that can drive a single mux, so only 27 of their 162 fuses are included in a value.
 
 Option ``switch['invert']``
 ---------------------------

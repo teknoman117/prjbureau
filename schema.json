@@ -165,15 +165,9 @@
                 "xor_b_mux",
                 "cas_mux",
                 "xor_invert",
-                "d_mux",
-                "dfast_mux",
                 "storage",
                 "reset",
-                "fb_mux",
-                "o_mux",
-                "oe_mux",
-                "slew_rate",
-                "output_driver"
+                "fb_mux"
               ],
               "additionalProperties": false
             }

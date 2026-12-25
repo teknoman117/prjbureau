@@ -246,7 +246,7 @@ Every statement on this page that is about the vendor software comes from the SV
 What does not come from the vendor software's files:
 
 * The IDCODEs fuseconv checks: the BSDL files, by ``fuzzers/035-idcode``; for the ATF1502ASVL, which no file is for, the ATF1502ASV's, an assumption.
-* The meaning of the cells: ``read_protection``, ``jtag_pin_func`` and ``arming_switch`` are the database's (fuzzers 030, 033 and 034) for the ATF1502AS and ATF1504AS, as ``util/device.py`` has them (``util/test_fuseconv_as.py`` checks it); the vendor's *secure* step agrees for ``read_protection``.
+* The meaning of the cells: ``read_protection``, ``jtag_pin_func`` and ``arming_switch`` are the database's (fuzzers 030, 033 and 034) for the ATF1502AS, ATF1504AS and ATF1508AS, as ``util/device.py`` has them (``util/test_fuseconv_as.py`` checks it); the vendor's *secure* step agrees for ``read_protection``.
 * The :ref:`order of programming <flowas-order>` that fuseconv uses: it follows the requirements of the :doc:`programming options <../options/program>`, and it was not tested on a device.
 * That programming a word only clears cells, so that a word written twice holds the AND of both writes: the :doc:`programming options <../options/program>` (the "wired-AND nature" of the Flash memory); the vendor's *secure* step, which writes ones into the cells it leaves alone, agrees with it.
 
