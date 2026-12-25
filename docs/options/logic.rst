@@ -21,8 +21,47 @@ In reality, these "rules" could well have been a natural consequence of conservi
 Overview
 --------
 
-.. todo:: write this
+A macrocell has five product terms, a sum term, an XOR term, a storage element and, if its pad is bonded out, an output buffer. The tables below say, for every group of options, what each of these is connected to. Their columns use two kinds of names.
 
+Names in capitals are the inputs and outputs of the parts of the macrocell:
+
+.. table::
+   :widths: auto
+
+   ================================ =======================================================================================
+   Name                             What it is
+   ================================ =======================================================================================
+   ``ST.I1`` … ``ST.I5``            The inputs of the sum term, one for each product term. (The sum term also has the
+                                    cascade output of the macrocell before it in its logic block as an input: see the
+                                    PT1/PT2 routing group.)
+   ``XT.A``, ``XT.B``               The two inputs of the XOR term.
+   ``FF.D``, ``FF.CLK``, ``FF.CE``, The data input, the clock, the clock enable, the asynchronous reset and the asynchronous
+   ``FF.AR``, ``FF.AS``             set of the storage element.
+   ``IO.A``, ``IO.EN``              The data input and the enable of the output buffer of the pad.
+   ``MC.CASOUT``                    The cascade output of the macrocell.
+   ``MC.FLB``                       Its :ref:`foldback signal <n-flb>` ``MCx_FLB``.
+   ``MC.FB``                        Its :ref:`feedback signal <n-fb>` ``MCx_FB``.
+   ================================ =======================================================================================
+
+Names in small letters are signals inside the macrocell:
+
+.. table::
+   :widths: auto
+
+   ====================== =================================================================================================
+   Name                   What it is
+   ====================== =================================================================================================
+   ``pt1`` … ``pt5``      The product terms ``PT1`` to ``PT5``.
+   ``y1``, ``y2``, ``yf`` What ``PT1`` and ``PT2`` are for the XOR term and the foldback: defined by the first table of the
+                          :ref:`PT1/PT2 routing group <pt1_mux>`.
+   ``st``                 The output of the sum term.
+   ``xt``                 The output of the XOR term: the combinatorial function of the macrocell.
+   ``ffq``, ``ffqn``      The output of the storage element, and its complement.
+   ``ioq``                The signal on the pad.
+   ``GND``, ``VCC``       Constantly low, constantly high.
+   ====================== =================================================================================================
+
+``¬`` is the complement, ``∨`` the OR. ``GCLR``, ``GCLKx`` and ``GOEx`` are the :ref:`global networks <n-gnet>`.
 
 .. _pt1_mux:
 .. _pt2_mux:
