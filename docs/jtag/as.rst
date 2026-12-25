@@ -140,6 +140,22 @@ To read a configuration word ``data`` from address ``addr``:
   6. Shift ``data`` out of DR.
      DR length is determined by the address and the :ref:`memory layout <jtagas-layout>`.
 
+.. _flowas-secure:
+
+Secure
+------
+
+To set :ref:`read protection <read_protection>` on a programmed device:
+
+  1. Shift ``ATF_ADDRESS`` into IR.
+  2. Shift ``200`` into DR.
+  3. Shift ``ATF_DATA2`` into IR.
+  4. Shift a word with the ``read_protection`` cell (column 3) at 0 and every other cell at 1 into DR. Programming only clears cells, so the ones leave the word's other options as they are.
+  5. Shift ``ATF_PROGRAM_ERASE`` into IR.
+  6. Wait 30 ms.
+
+The vendor software does this after programming and verifying the device for its *Program/Verify/Secure* operation, and for *Program/Verify* of a JED file whose ``G`` (security) field is 1. It writes the word ``1110`` (columns 0 to 2 at 1, column 3 at 0).
+
 .. _flowas-order:
 
 Order of programming

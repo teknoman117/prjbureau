@@ -7,9 +7,13 @@ from .svf import SVFParser, SVFEventHandler
 from .device import *
 
 
-def read_jed(file):
+def read_jed(file, *, with_security=False):
+    """The fuse array and the design specification; with `with_security`, also the security
+    field (`G`: 1 asks the programmer to set read protection, 0 or absent does not)."""
     parser = JESD3Parser(file.read().encode('ascii'))
     parser.parse()
+    if with_security:
+        return parser.fuse, parser.design_spec.decode('ascii'), bool(parser.security_fuse)
     return parser.fuse, parser.design_spec.decode('ascii')
 
 
@@ -93,13 +97,16 @@ def protection_word(device):
     return addr, rp_col, jtag_col
 
 
-def write_svf(file, svf_bits, device, *, comment):
+def write_svf(file, svf_bits, device, *, comment, secure=False):
     """Write an SVF file that erases, programs, and verifies a single device.
 
     The words are programmed in the order that docs/options/program.rst requires: the word with
     `arming_switch` after every other, then the word with `read_protection` and `jtag_pin_func`,
     written first with both off (1) so that everything can be verified, and once more at the very
-    end with its final value if the fuse map asks for read protection or user pins.
+    end with its final value if the fuse map or `secure` asks for read protection or user pins.
+
+    `secure` sets read protection after programming and verifying (the vendor's
+    Program/Verify/Secure, and its Program/Verify of a JED file with `G1`).
     """
     # This code is kind of awful.
     def emit_header():
@@ -169,6 +176,8 @@ def write_svf(file, svf_bits, device, *, comment):
     # it, and itself, can be verified (docs/options/program.rst).
     prot, rp_col, jtag_col = protection_word(device)
     final = svf_bits[prot].copy()
+    if secure:
+        final[rp_col] = 0
     safe = final.copy()
     safe[rp_col] = 1
     safe[jtag_col] = 1
@@ -210,6 +219,9 @@ def arg_parser():
         choices=tuple(AS_DEVICES), default='ATF1502AS',
         help='Select the device to use.')
     parser.add_argument(
+        '--secure', action='store_true',
+        help='Set read protection after programming (also done when the JED file has G1).')
+    parser.add_argument(
         'input', metavar='INPUT', type=ATFFileType('r'),
         help='Read fuses from file INPUT.')
     parser.add_argument(
@@ -223,8 +235,10 @@ def main():
     device = AS_DEVICES[args.device]
 
     jed_bits = svf_bits = None
+    secure = args.secure
     if args.input.name.lower().endswith('.jed'):
-        jed_bits, comment = read_jed(args.input)
+        jed_bits, comment, g = read_jed(args.input, with_security=True)
+        secure = secure or g
         if device.fuse_count != len(jed_bits):
             raise SystemExit(f"Device has {device.fuse_count} fuses, JED file "
                              f"has {len(jed_bits)}; wrong --device option?")
@@ -240,7 +254,7 @@ def main():
     elif args.output.name.lower().endswith('.svf'):
         if svf_bits is None:
             svf_bits = device.jed_to_svf(jed_bits)
-        write_svf(args.output, svf_bits, device, comment=comment)
+        write_svf(args.output, svf_bits, device, comment=comment, secure=secure)
     else:
         assert False
 

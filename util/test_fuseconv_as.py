@@ -64,6 +64,20 @@ class FuseconvASTestCase(unittest.TestCase):
             self.assertEqual(prog[-2:], [config, prot], name)
             self.assertNotIn('Protection word, final value', text)
 
+    def test_secure(self):
+        device = AS_DEVICES['ATF1504AS']
+        jed = random_jed(device, 'secure')
+        st = steps(svf(device, jed, secure=True))
+        prot, rp_col, jtag_col = protection_word(device)
+        # every verify comes before the last program, which is the protection word with read
+        # protection on and JTAG kept
+        last = max(i for i, s in enumerate(st) if s[0] == 'verify')
+        self.assertEqual([s[:2] for s in st[last + 1:]], [('program', prot)])
+        self.assertEqual(st[-1][2][rp_col], '0')
+        self.assertEqual(st[-1][2][jtag_col], '1')
+        verified = [s for s in st if s[:2] == ('verify', prot)]
+        self.assertEqual(verified[0][2][rp_col], '1')
+
     def test_user_pins(self):
         # JTAG pins as user I/O: the word is verified with JTAG kept, then written last
         device = AS_DEVICES['ATF1508AS']

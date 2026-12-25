@@ -19,3 +19,9 @@ To convert the resulting SVF file back to a fuse map:
 .. code-block:: console
 
    $ python3 -m util.fuseconv design.svf design.jed
+
+To program a device and set read protection (also done for a JED file with ``G1``):
+
+.. code-block:: console
+
+   $ python3 -m util.fuseconv --secure -d ATF1504AS design.jed design.svf
