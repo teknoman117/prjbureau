@@ -109,6 +109,12 @@ PT1/PT2 routing group
 
 The ``xt`` column is the combinatorial function of the macrocell. When :fuse:`xor_invert` is ``on``, it is the complement of the exclusive OR of ``XT.A`` and ``XT.B``. For example, if only the sum term is used, ``xt`` is ``st`` when :fuse:`xor_invert` is ``on``, and ``¬st`` when it is ``off``. The truth tables that were collected from a device for every combination of these options are in ``notes/xor.txt``.
 
+The cascade output of a macrocell is an input of the sum term of the next macrocell in the logic block; e.g. ``MC2`` receives the cascade output of ``MC1``. If :fuse:`cas_mux` is ``sum``, a macrocell passes on the cascade input it receives together with its own product terms. There are two independent cascade chains in each logic block, one for the first eight macrocells, and one for the last eight. The first macrocell of each chain does not have a cascade input, and the cascade output of the last one is not connected to anything.
+
+.. note::
+
+   The direction and the extent of cascade chains were observed on an ATF1508AS using boundary scan.
+
 .. [1] Options :fuse:`xor_a_mux` and :fuse:`cas_mux` share a fuse.
 .. [2] Options :fuse:`xor_invert` and :fuse:`reset` share a fuse.
 
