@@ -563,6 +563,8 @@ Option ``switch['invert']``
 
 This option configures the output buffer of the switch as inverting or non-inverting.
 
+If this option is ``off``, a ``GOEx`` network enables the outputs while its source is high, the ``GCLR`` network resets storage elements while the :pin:`CLR` pin is high, and flip-flops are clocked by the rising edge of the source of a ``GCLKx`` network. If it is ``on``, the polarity is opposite. This was observed on an ATF1508AS using boundary scan.
+
 Node ``device['config']['pins']``
 =================================
 
