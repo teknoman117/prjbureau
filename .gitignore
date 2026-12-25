@@ -12,3 +12,6 @@ cache/
 *.bak
 /*.py
 !templates/*.jed
+/dist/
+__pycache__/
+*.pyc

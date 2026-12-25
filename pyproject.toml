@@ -1,0 +1,51 @@
+# The Python package `prjbureau`: the database and those modules of util/ that work without
+# a checkout of this repository. The fuzzers, and the modules they need, are not installed.
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "prjbureau"
+version = "0.1.0"
+description = "Documentation, chip database and tools for the Microchip (Atmel) ATF15xx CPLDs"
+readme = "README.md"
+license = "0BSD"
+license-files = ["LICENSE.txt"]
+requires-python = ">=3.8"
+dependencies = ["bitarray"]
+
+[project.urls]
+Documentation = "https://whitequark.github.io/prjbureau"
+Source = "https://github.com/whitequark/prjbureau"
+
+[project.scripts]
+prjbureau-database = "prjbureau.database:main"
+prjbureau-fuseconv = "prjbureau.fuseconv:main"
+prjbureau-fusecli = "prjbureau.fusecli:main"
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+    "pyproject.toml",
+    "README.md",
+    "LICENSE.txt",
+    "database.json",
+    "schema.json",
+    "util",
+]
+
+[tool.hatch.build.targets.wheel]
+only-include = [
+    "util/__init__.py",
+    "util/database.py",
+    "util/device.py",
+    "util/fusecli.py",
+    "util/fuseconv.py",
+    "util/jesd3.py",
+    "util/svf.py",
+]
+sources = {"util" = "prjbureau"}
+
+[tool.hatch.build.targets.wheel.force-include]
+"database.json" = "prjbureau/database.json"
+"schema.json" = "prjbureau/schema.json"
