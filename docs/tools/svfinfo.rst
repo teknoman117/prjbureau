@@ -21,3 +21,5 @@ To check that fuseconv does the same to the device:
    $ python3 -m util.fuseconv -d ATF1504AS design.jed fuseconv.svf
    $ python3 -m util.svfinfo vendor.svf fuseconv.svf
    same effect
+
+See :ref:`how the flows were determined <jtagas-determined>`.

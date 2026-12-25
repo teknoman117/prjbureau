@@ -203,6 +203,53 @@ Every density has standard, low-power (``L``), 3.3 V (``V``) and 3.3 V low-power
 The vendor software expects these values with every bit compared, and for the ATF1502ASVL it checks no IDCODE.
 The database (``device['idcodes']``) has every value here but the assumed one.
 
+.. _jtagas-vendor:
+
+The vendor software's flows
+---------------------------
+
+The flows above, the order of programming excepted, are those the vendor software (Atmel ATMISP 7.3) writes into the SVF files it produces: for one-device chains of every device name above and each of its operations, every word that :doc:`fuseconv <../tools/fuseconv>` programs and verifies equals the vendor's. The vendor's files also:
+
+* enter programming mode (:ref:`enable <flowas-enable>`) before the IDCODE check;
+* between erase and program, reset the TAP, :ref:`disable <flowas-disable>` and enable programming mode again;
+* wait 50 ms around every TAP reset, 10 ms after leaving programming mode and 20 ms after ``ATF_READ_UES``;
+* in *Read UES*, expect every bit of the user signature to be 0, which fails on a device whose signature is programmed;
+* in *Program/Verify/Secure*, after setting read protection, leave and re-enter programming mode and shift 33 zero bits through the 32-bit configuration register after ``ATF_READ``, without comparing them.
+
+It is not known whether a device needs any of this; fuseconv does not do it.
+
+.. _jtagas-determined:
+
+How the flows were determined
+-----------------------------
+
+Every statement on this page that is about the vendor software comes from the SVF files it writes, read with :doc:`svfinfo <../tools/svfinfo>`. To repeat it, write the SVF files in the vendor software, for a chain of one device each and with *Write SVF file* selected (the files used were written with ATMISP 7.3, SVF revision D, TCK 1 µs, with the TAP reset option on); a JED file written by the fitter for any design will do where one is needed, as long as it leaves ``read_protection`` off; for a JED file with ``G1``, add the field ``G1*`` after ``QF``. Then:
+
+.. table::
+   :widths: auto
+
+   =================================== =========================================== ===========================================================================================
+   Statement                           Vendor operation(s)                         What to look at
+   =================================== =========================================== ===========================================================================================
+   What the vendor expects as IDCODE   *Blank Check* of each name                  ``svfinfo FILE``: "IDCODE expected" (none: a one-bit scan, for the ATF1502ASVL)
+   Erase, blank check, verify          *Erase*, *Blank Check*, *Verify*            ``svfinfo VENDOR.svf FUSECONV.svf`` with the same device and ``--operation``: "same effect"
+   Program                             *Program/Verify*                            the same, with the JED file
+   Secure, and ``G1``                  *Program/Verify/Secure*; *Program/Verify*   ``svfinfo``: the steps end with ``IR 292`` ``DR 4 (7)``, written to ``200`` (the last of
+                                       of the JED file with ``G1``                 "last writes") after the verification: column 3 cleared, columns 0 to 2 left at 1; and
+                                                                                   ``svfinfo VENDOR.svf FUSECONV.svf`` against ``fuseconv --secure`` (or the ``G1`` file):
+                                                                                   "same effect", on every density
+   Vendor's order of the last words    *Program/Verify*                            "last writes": ``200 300 100``
+   Memory layout                       *Program/Verify*                            "addresses scanned before each data instruction" (``ATF_DATA0`` to ``ATF_DATA3``)
+   The vendor's other steps and waits  all of the above, and *Read UES*            ``svfinfo FILE``, the steps
+   =================================== =========================================== ===========================================================================================
+
+What does not come from the vendor software's files:
+
+* The IDCODEs fuseconv checks: the BSDL files, by ``fuzzers/035-idcode``; for the ATF1502ASVL, which no file is for, the ATF1502ASV's, an assumption.
+* The meaning of the cells: ``read_protection``, ``jtag_pin_func`` and ``arming_switch`` are the database's (fuzzers 030, 033 and 034) for the ATF1502AS and ATF1504AS, as ``util/device.py`` has them (``util/test_fuseconv_as.py`` checks it); the vendor's *secure* step agrees for ``read_protection``.
+* The :ref:`order of programming <flowas-order>` that fuseconv uses: it follows the requirements of the :doc:`programming options <../options/program>`, and it was not tested on a device.
+* That programming a word only clears cells, so that a word written twice holds the AND of both writes: the :doc:`programming options <../options/program>` (the "wired-AND nature" of the Flash memory); the vendor's *secure* step, which writes ones into the cells it leaves alone, agrees with it.
+
 .. _jtagas-fusemap:
 
 Fuse packing
