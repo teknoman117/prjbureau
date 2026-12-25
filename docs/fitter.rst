@@ -1,7 +1,7 @@
 Using the vendor fitter
 #######################
 
-Until an open-source place & route tool exists, fuse maps are produced by the vendor fitters ``fit1502.exe``, ``fit1504.exe`` and ``fit1508.exe`` (run under Wine on non-Windows hosts). ``v2svf.sh`` and ``util.toolchain`` use them with EDIF input. This page collects practical notes on running them.
+Until an open-source place & route tool exists, fuse maps are produced by the vendor fitters ``fit1502.exe``, ``fit1504.exe`` and ``fit1508.exe`` (run under Wine on non-Windows hosts). ``v2svf.sh`` and ``util.toolchain`` use them with EDIF input, through ``util.runner``. This page collects practical notes on running them.
 
 Fitter versions
 ===============
@@ -14,8 +14,8 @@ The fitters are distributed with two vendor packages, and the two builds are not
 Running the fitter
 ==================
 
-* The fitter locates ``atmel.std`` (and ``aprim.lib``) and writes its temporary files (``*.tmp``, ``*.ren``) in the directory named by the ``FITTERDIR`` environment variable, which must therefore be writable. (The WinCUPL installer sets ``FITTERDIR`` in the registry of its own Wine prefix; ``v2svf.sh`` sets it explicitly.) If ``FITTERDIR`` is unset, the root of the current drive is used.
-* The fitter runs without a display; only ``wine`` (32-bit) is needed, so it works in a container.
+* The fitter locates ``atmel.std`` (and ``aprim.lib``) and writes its temporary files (``*.tmp``, ``*.ren``) in the directory named by the ``FITTERDIR`` environment variable, which must therefore be writable. (The WinCUPL installer sets ``FITTERDIR`` in the registry of its own Wine prefix.) If ``FITTERDIR`` is unset, the root of the current drive is used. The temporary files have fixed names, so two fitters running at once must not share the directory. :doc:`util.runner <tools/runner>`, which ``util.toolchain`` and ``v2svf.sh`` run the fitter through, gives each run a ``FITTERDIR`` of its own (links to the files of ``vendor/``).
+* The fitter runs without a display; only ``wine`` (32-bit) is needed, so it works in a container (``util.runner`` with ``PRJBUREAU_RUNNER=podman`` or ``docker``, which also runs several at once).
 
 Input formats
 =============
