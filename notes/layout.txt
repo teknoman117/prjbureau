@@ -1,0 +1,175 @@
+Where the fuses are: regularities in the chip database
+=======================================================
+
+`python3 -m util.layout` looks at database.json and nothing else. It finds that
+the places of the fuses that the fuzzers named follow rules without exception,
+and says what those rules would make of the places that have no name. That is a
+prediction, not a finding of the fuzzers.
+
+One part of it is in the database since 2026-12-23: d_mux, dfast_mux and
+low_power of the ATF1508AS's 32 macrocells
+without a pin (96 leaves), which the last step of the database's build,
+fuzzers/037-layout, names by the rule for macrocell options below, if the
+rule's checks hold (`derivation` in util/layout.py). The device's `derived`
+node lists them; docs/schema.rst says what vouches for them. Nothing else of
+what is predicted here is in the database: not the four output buffer options
+of those macrocells, and nothing of the interconnect.
+
+What was put to a chip (tests/bscan/predicted; an ATF1508AS, 2026-12-22 and
+2026-12-23; tests/bscan/results.txt), all of it read as predicted:
+
+  * d_mux of a macrocell without a pin at `fast` (dfast_mux at `pt2`, the value
+    the fitter leaves there): the register loaded PT2. MC2 on 2026-12-22, with
+    the fuses set by number from the rule (predicted_d_mux); on 2026-12-23,
+    with the options set by name, MC2 again and MC7, MC82 and MC87, which makes
+    one macrocell of each parity and half (predicted_d_mux_mc7, _mc82, _mc87);
+  * dfast_mux of a macrocell without a pin at `pad` (d_mux at `fast`): the
+    register no longer loaded PT2; it read 0, which is neither PT2 nor the
+    combinatorial function (1 in that design), and is what a register holds
+    after programming. MC10 and MC95 (predicted_dfast_mux_mc10, _mc95);
+  * the unnamed position 6 of line 24 of block A selected: the line followed
+    the feedback of MC88 (predicted_mc88_fb); on 2026-12-23 the same in blocks
+    B and C (line 24) and E, F and G (line 25) (tests/bscan/predicted_uim:
+    predicted_mc88_fb_block_b and so on). Blocks D and H were not asked: their
+    line 24/25 was used for the position 3 below;
+  * the unnamed position 3 of line 36 of block A selected: the line was low, as
+    the line with the GND0 position 3 of line 2 was (predicted_spare); on
+    2026-12-23 fourteen more, (line, position) (36, 7), (37, 10), (38, 24),
+    (39, 14) in block B, (24, 3), (36, 3), (37, 11) in block D, (36, 11),
+    (37, 7), (38, 10), (39, 24) in block G and (25, 3), (36, 14), (38, 3) in
+    block H: each line was low while every pad that the case may drive was 0
+    and while all were 1, with the feedback of every otherwise unused macrocell
+    at 1 and at 0 (predicted_spare_b_36_7 and so on).
+
+That is twelve of the 256 placed option fuses (d_mux and dfast_mux of six
+macrocells; dfast_mux away from the value the fitter leaves in two of them) and
+21 of the 192 unnamed positions (MC88_FB's in six blocks of eight; fifteen of
+the 184 others, which are 23 different places in each half, of which seven of
+the first half and seven of the second were read); the rest is not read. low_power of a
+macrocell without a pin cannot be read by boundary scan.
+The output of `python3 -m util.layout` for the database of this commit is at
+the end.
+
+Macrocell options. The macrocell range is rows of 80 fuses. The first 16
+columns of every row have no named fuse. A macrocell has four columns, which
+depend only on its index in its block (16 + 2i, 17 + 2i, 78 - 2i, 79 - 2i on
+the ATF1504AS and ATF1508AS), and six rows, which depend only on its block.
+Within these 24 places, the place of an option's fuse depends only on the
+option, on whether the macrocell's index in its block is odd, and on the half
+of the device its block is in. This holds for every named option fuse of all
+three devices (768, 1536 and 2848 options; no exception).
+
+  What it predicts: on the ATF1508AS the 32 macrocells whose pad has a pin in
+  no package have, from the fits, 16 of their 24 places named. The rule puts
+  the seven options they lack (d_mux, dfast_mux, o_mux, oe_mux, output_driver,
+  slew_rate, low_power) on the other 8 places of each: 256 fuses, none of them
+  named by anything else, o_mux and dfast_mux on one fuse as everywhere. Named,
+  predicted and the 16 empty columns together are the whole range, exactly.
+  (The report below counts as the fits gave it: without the 96 leaves that
+  fuzzers/037-layout then names, which it lists under "named by the rule".)
+
+  One fit bears on it: asked for low power for the whole design (the property
+  MC_power = on), the fitter changes 128 fuses of the ATF1508AS, the 96
+  low_power fuses that the fuzzers named and the 32 that the rule places for
+  the macrocells without a pin, and no other (fuzzers/037-layout requires it).
+
+Interconnect muxes. Seen as a table of (line, position) -> signal, where a
+line is a switch of a block in the block's order and a position a fuse of its
+mux, the blocks of a half have the same table (ATF1508AS: A to D one table, E to
+H another; ATF1504AS: A, B and C, D; ATF1502AS: one). On the ATF1508AS a block's
+1080 positions are 639 feedbacks, 384 pads (the 96 pads that have a pin in some
+package, four times each), 20 dedicated inputs (four pins, five times each), 13
+GND0 and 24 without a name. Every feedback is selectable five times, but
+MC88_FB four times.
+
+  What it predicts: 128 feedbacks five times each would be 640 positions, and
+  there are 639 and one feedback short of one. MC88_FB is at position 6 in
+  three of its four lines, and one of the 24 unnamed positions is position 6
+  (line 24 in blocks A to D, line 25 in E to H): that position is probably
+  MC88_FB, which the fitter did not happen to use there. The other 23 unnamed
+  positions and the 13 GND0 are 36 positions in a 40 x 27 array that has
+  640 + 384 + 20 signals: probably positions without a signal, of which the
+  fitter uses 13 to park a line. The pads of the 32 macrocells without a pin
+  are not among them: four positions each would need 128.
+
+Output enable muxes. From the fitter's runs alone no rule was found: of the 27
+signals that they name on the ATF1508AS's six muxes, 22 are at a position
+number at which some interconnect line has the same signal, and 5 are not
+(ATF1504AS: 36 of 48; ATF1502AS: 19 of 24). The misses are all one position
+away (but one on the ATF1504AS).
+
+  What a chip read (python3 -m util.goesurvey; tests/bscan/goe_survey; an
+  ATF1508AS, 2026-12-23): of the 27 fuses of a mux 13 do not program, and the
+  other 14 are 13 signals and one position that never enables. With the 47
+  feedbacks and pads that the survey found beside the 27 named, the rule
+  holds for all: 61 of 74 at an interconnect position of the same signal, 13
+  next to one. And the sources of a network are in groups of four: two groups
+  of feedbacks and one of pads, each of one place in the logic block and of
+  the blocks A C F H or B D E G (docs/schema.rst has the table). Four
+  positions that always enable are where two groups lack the macrocells of the
+  JTAG pins: and with a code for those macrocells, the four positions read as
+  their feedbacks, each where the interconnect has it or next to it. All 51
+  sources are in the database, marked as measured on a chip (its `measured`
+  node, written by fuzzers/038-goe_survey from the recorded readings), which
+  is why the report below counts 78 named signals for the ATF1508AS.
+
+The output of `python3 -m util.layout`:
+
+ATF1502AS
+  macrocell options
+    rows of each block: A [0, 1, 2, 3, 4, 5]; B [6, 7, 8, 9, 10, 11]
+    columns of the first, second and last macrocell of a block: [46, 47, 48, 49], [44, 45, 50, 51], [16, 17, 78, 79]
+    rule (option, fuse, parity of the index in the block, half) -> (row group, column): 768 known options, 0 keys with more than one place
+    options that macrocells lack, placed by the rule: {}; not placed: 0
+    predicted fuses: 0 distinct, 0 of them named by a known option
+    the region: 960 fuses = 768 named + 0 predicted + 192 in the first 16 columns of the rows (exactly)
+  interconnect muxes
+    blocks with the same table of (line, position) -> signal: [['A', 'B']]
+    blocks AB, each: 200 positions = {'GND0': 32, 'dedicated input': 12, 'feedback': 92, 'pad': 64}; a feedback is selectable 3 times, but {'MC13_FB': 2, 'MC9_FB': 2, 'MC24_FB': 2, 'MC20_FB': 2}; a pad {2: 32} (times: pads)
+      MC13_FB at (line, position) [(1, 4), (2, 4)]
+      MC9_FB at (line, position) [(11, 4), (12, 4)]
+      MC24_FB at (line, position) [(21, 4), (22, 4)]
+      MC20_FB at (line, position) [(31, 4), (32, 4)]
+      GND0 (line, position): [(0, 3), (1, 3), (3, 4), (4, 4), (5, 4), (6, 4), (7, 4), (9, 3), (10, 3), (11, 3), (13, 4), (14, 4), (15, 4), (16, 4), (17, 4), (19, 3), (20, 3), (21, 3), (23, 4), (24, 4), (25, 4), (26, 4), (27, 4), (29, 3), (30, 3), (31, 3), (33, 4), (34, 4), (35, 4), (36, 4), (37, 4), (39, 3)]
+  output enable muxes: 24 named signals, 19 of them at a position number at which an interconnect line has the same signal
+ATF1504AS
+  macrocell options
+    rows of each block: A [0, 2, 4, 6, 8, 10]; B [1, 3, 5, 7, 9, 11]; C [13, 15, 17, 19, 21, 23]; D [12, 14, 16, 18, 20, 22]
+    columns of the first, second and last macrocell of a block: [16, 17, 78, 79], [18, 19, 76, 77], [46, 47, 48, 49]
+    rule (option, fuse, parity of the index in the block, half) -> (row group, column): 1536 known options, 0 keys with more than one place
+    options that macrocells lack, placed by the rule: {}; not placed: 0
+    predicted fuses: 0 distinct, 0 of them named by a known option
+    the region: 1920 fuses = 1536 named + 0 predicted + 384 in the first 16 columns of the rows (exactly)
+  interconnect muxes
+    blocks with the same table of (line, position) -> signal: [['A', 'B'], ['C', 'D']]
+    blocks AB, each: 360 positions = {'GND0': 28, 'dedicated input': 12, 'feedback': 192, 'pad': 128}; a feedback is selectable 3 times, but none other; a pad {2: 64} (times: pads)
+      GND0 (line, position): [(2, 8), (3, 8), (4, 8), (5, 8), (8, 7), (9, 7), (10, 8), (11, 8), (14, 8), (15, 8), (16, 7), (17, 7), (18, 7), (19, 7), (22, 8), (23, 8), (24, 8), (25, 8), (28, 7), (29, 7), (30, 8), (31, 8), (34, 8), (35, 8), (36, 7), (37, 7), (38, 7), (39, 7)]
+    blocks CD, each: 360 positions = {'GND0': 28, 'dedicated input': 12, 'feedback': 192, 'pad': 128}; a feedback is selectable 3 times, but none other; a pad {2: 64} (times: pads)
+      GND0 (line, position): [(2, 8), (3, 8), (4, 8), (5, 8), (8, 7), (9, 7), (10, 8), (11, 8), (14, 8), (15, 8), (16, 7), (17, 7), (18, 7), (19, 7), (22, 8), (23, 8), (24, 8), (25, 8), (28, 7), (29, 7), (30, 8), (31, 8), (34, 8), (35, 8), (36, 7), (37, 7), (38, 7), (39, 7)]
+  output enable muxes: 48 named signals, 36 of them at a position number at which an interconnect line has the same signal
+ATF1508AS
+  macrocell options
+    rows of each block: A [0, 4, 8, 12, 16, 20]; B [1, 5, 9, 13, 17, 21]; C [2, 6, 10, 14, 18, 22]; D [3, 7, 11, 15, 19, 23]; E [27, 31, 35, 39, 43, 47]; F [26, 30, 34, 38, 42, 46]; G [25, 29, 33, 37, 41, 45]; H [24, 28, 32, 36, 40, 44]
+    columns of the first, second and last macrocell of a block: [16, 17, 78, 79], [18, 19, 76, 77], [46, 47, 48, 49]
+    rule (option, fuse, parity of the index in the block, half) -> (row group, column): 2848 known options, 0 keys with more than one place
+    options that macrocells lack, placed by the rule: {'d_mux': 32, 'dfast_mux': 32, 'low_power': 32, 'o_mux': 32, 'oe_mux': 32, 'output_driver': 32, 'slew_rate': 32}; not placed: 0
+    predicted fuses: 256 distinct, 0 of them named by a known option
+    predicted o_mux and dfast_mux of a macrocell share a fuse: {1: 32}
+    the region: 3840 fuses = 2816 named + 256 predicted + 768 in the first 16 columns of the rows (exactly)
+    named by the rule (fuzzers/037-layout): d_mux, dfast_mux, low_power of 32 macrocells without a pin, 96 leaves
+      the rule gives the place of 2848 option leaves of the fuzzers, with no exception
+      the macrocells without a pin lack d_mux, dfast_mux, low_power, o_mux, oe_mux, output_driver, slew_rate: 256 fuses placed, none of them named; 2816 named + 256 placed + 768 empty = 3840
+      d_mux: values {"comb": 1, "fast": 0} in 96 macrocells with a pin, 4 classes of parity and half
+      dfast_mux: values {"pad": 0, "pt2": 1} in 96 macrocells with a pin, 4 classes of parity and half
+      low_power: values {"off": 0, "on": 1} in 96 macrocells with a pin, 4 classes of parity and half
+  interconnect muxes
+    blocks with the same table of (line, position) -> signal: [['A', 'B', 'C', 'D'], ['E', 'F', 'G', 'H']]
+    blocks ABCD, each: 1080 positions = {'GND0': 13, 'dedicated input': 20, 'feedback': 639, 'pad': 384, 'unnamed': 24}; a feedback is selectable 5 times, but {'MC88_FB': 4}; a pad {4: 96} (times: pads)
+      MC88_FB at (line, position) [(0, 6), (14, 6), (20, 6), (34, 5)]
+      unnamed (line, position): [(24, 3), (24, 6), (36, 3), (36, 7), (36, 10), (36, 11), (36, 14), (37, 3), (37, 7), (37, 10), (37, 11), (37, 14), (38, 3), (38, 7), (38, 10), (38, 11), (38, 14), (38, 24), (39, 3), (39, 7), (39, 10), (39, 11), (39, 14), (39, 24)]
+      GND0 (line, position): [(2, 3), (3, 3), (14, 4), (15, 4), (16, 24), (17, 24), (25, 3), (28, 16), (29, 16), (32, 23), (33, 23), (34, 3), (35, 3)]
+    blocks EFGH, each: 1080 positions = {'GND0': 13, 'dedicated input': 20, 'feedback': 639, 'pad': 384, 'unnamed': 24}; a feedback is selectable 5 times, but {'MC88_FB': 4}; a pad {4: 96} (times: pads)
+      MC88_FB at (line, position) [(1, 6), (15, 6), (21, 6), (35, 5)]
+      unnamed (line, position): [(25, 3), (25, 6), (36, 3), (36, 7), (36, 10), (36, 11), (36, 14), (37, 3), (37, 7), (37, 10), (37, 11), (37, 14), (38, 3), (38, 7), (38, 10), (38, 11), (38, 14), (38, 24), (39, 3), (39, 7), (39, 10), (39, 11), (39, 14), (39, 24)]
+      GND0 (line, position): [(2, 3), (3, 3), (14, 4), (15, 4), (16, 24), (17, 24), (24, 3), (28, 16), (29, 16), (32, 23), (33, 23), (34, 3), (35, 3)]
+  output enable muxes: 78 named signals, 64 of them at a position number at which an interconnect line has the same signal

@@ -669,6 +669,28 @@ Option ``config['reset_hysteresis']``
 
 This option :ref:`configures <reset_hysteresis>` the behavior of the power-on reset circuitry when V\ :sub:`CC` is close to V\ :sub:`RST`.
 
+.. _schema-derived:
+
+Node ``device['derived']``
+==========================
+
+This node lists the leaves of the device that no fit showed and that are in the database all the same, so that a reader can tell them from the rest. It is present only where there are such leaves: in the ATF1508AS. Everything that it does not list was found by the fuzzers in the fitter's output.
+
+``derived['macrocells']`` maps a macrocell name to the names of its options that are named this way. In the ATF1508AS that is ``d_mux``, ``dfast_mux`` and ``low_power`` of the 32 macrocells whose pad has a pin in no package (``MC2``, ``MC7``, ``MC10`` and ``MC15`` of block A, and the macrocells at the same four places of every other block): 96 leaves.
+
+They are written by ``fuzzers/037-layout``, the last step of the database's build, from the leaves that the fuzzers before it found, by this rule (``util/layout.py``, ``notes/layout.txt``): the fuses of a macrocell's options are in six rows and four columns of the macrocell range that are the macrocell's own, and the place of an option's fuse among them depends on the option, on whether the macrocell's index in its block is even or odd, and on the half of the device its block is in, and on nothing else. The fuse of such a leaf is the one at the place that its option has in the macrocells of the same parity and half; its values are the values that those macrocells have for the option (in every one of them ``d_mux``: ``comb`` 1, ``fast`` 0; ``dfast_mux``: ``pad`` 0, ``pt2`` 1; ``low_power``: ``off`` 0, ``on`` 1).
+
+What vouches for them:
+
+* The step's own checks, without which it writes nothing. The rule gives the place of every option fuse that the fuzzers found (2848 leaves of the ATF1508AS), without exception. The macrocells that lack options are exactly the 32 without a pin, and all lack the same seven. The 256 fuses that the rule places for those are named by nothing else in the device, and with the 2816 named fuses and the 768 of the 16 columns that no macrocell has, they are the 3840 fuses of the macrocell range exactly. ``dfast_mux`` is placed on the fuse on which ``o_mux`` is placed, as the two are one fuse in every macrocell that has them. All macrocells of a parity and half have the same values for an option.
+* For ``low_power``, two fits of one design: asked for low power for the whole design (the property ``MC_power = on``), the fitter changes 128 fuses, which are the 96 ``low_power`` fuses that the fuzzers found and the 32 that the rule places, and no other. So the 32 fuses are the fitter's, as a set; that each is the fuse of the macrocell in whose rows and columns it is, is the rule's.
+* For ``d_mux``, a chip: in one macrocell of each parity and half (``MC2``, ``MC7``, ``MC82``, ``MC87``) the register loaded ``PT2`` with ``d_mux`` at ``fast`` (and ``dfast_mux`` at ``pt2``, which is the value that the fitter leaves in that fuse), where it would have loaded the combinatorial function otherwise: the cases ``predicted_d_mux`` and ``predicted_d_mux_mc7``, ``_mc82``, ``_mc87`` of ``tests/bscan/``, on an ATF1508AS, 2026-12-23 (``MC2`` also 2026-12-22).
+* For ``dfast_mux``, a chip: in ``MC10`` and ``MC95`` (odd index in the first half, even index in the second) with ``dfast_mux`` at ``pad`` (and ``d_mux`` at ``fast``) the register no longer loaded ``PT2``. It read 0 throughout: not ``PT2``, and not the combinatorial function, which is constantly 1 in that design. 0 is also what a register holds after programming, so the cases show that the fuse takes ``PT2`` away, and are in keeping with a pad that reads 0, without showing it (``predicted_dfast_mux_mc10``, ``_mc95``, same date).
+
+What nothing vouches for but the rule: ``d_mux`` and ``dfast_mux`` of the macrocells that the cases did not use, and the effect of ``low_power`` in a macrocell without a pin, which **has not been observed on a chip and cannot be by boundary scan** (it changes a macrocell's speed and current, not its function).
+
+The rule also places the four options of the output buffer for these macrocells (``o_mux`` on the fuse of ``dfast_mux``); they are not in the database.
+
 Node ``device['idcodes']``
 ==========================
 
