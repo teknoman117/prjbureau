@@ -32,6 +32,8 @@ only-include = [
     "LICENSE.txt",
     "database.json",
     "schema.json",
+    "timing.json",
+    "timing.schema.json",
     "bsdl",
     "util",
 ]
@@ -46,15 +48,20 @@ only-include = [
     "util/jesd3.py",
     "util/svf.py",
     "util/svfinfo.py",
+    "util/timing.py",
 ]
 sources = {"util" = "prjbureau"}
 
 [tool.hatch.build.targets.wheel.force-include]
 "database.json" = "prjbureau/database.json"
 "schema.json" = "prjbureau/schema.json"
+"timing.json" = "prjbureau/timing.json"
+"timing.schema.json" = "prjbureau/timing.schema.json"
 
 # for tools that are not written in Python
 [tool.hatch.build.targets.wheel.shared-data]
 "database.json" = "share/prjbureau/database.json"
 "schema.json" = "share/prjbureau/schema.json"
+"timing.json" = "share/prjbureau/timing.json"
+"timing.schema.json" = "share/prjbureau/timing.schema.json"
 "bsdl" = "share/prjbureau/bsdl"
