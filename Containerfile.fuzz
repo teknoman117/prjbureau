@@ -1,0 +1,36 @@
+# The image to rebuild the chip database in (python3 -m util.fuzz): Ubuntu 24.04's Python with
+# bitarray and the container engines' client libraries, and Yosys v0.71 (Ubuntu's 0.33 is older
+# than the fuzzers' TT2 translation needs), built here from its tag. The vendor programs do not run
+# in it: util.runner starts their containers beside it, through the engine's socket. See
+# docs/tools/fuzz.rst.
+#
+#   podman build -t prjbureau-fuzz -f Containerfile.fuzz .
+#   (or: docker build -t prjbureau-fuzz -f Containerfile.fuzz .)
+#
+# Yosys: v0.71, tag commit b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1 (ISC licence).
+FROM ubuntu:24.04 AS yosys
+ARG DEBIAN_FRONTEND=noninteractive
+ARG YOSYS_TAG=v0.71
+ARG YOSYS_COMMIT=b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      build-essential clang lld cmake bison flex gawk git make ca-certificates pkg-config python3 \
+      libreadline-dev tcl-dev libffi-dev libfl-dev zlib1g-dev \
+ && rm -rf /var/lib/apt/lists/*
+RUN git clone --branch ${YOSYS_TAG} --depth 1 --recurse-submodules --shallow-submodules \
+      https://github.com/YosysHQ/yosys /src/yosys \
+ && cd /src/yosys && test "$(git rev-parse HEAD)" = "${YOSYS_COMMIT}" \
+ && cmake --preset release -DCMAKE_INSTALL_PREFIX=/opt/yosys -DYOSYS_WITH_PYTHON=OFF \
+ && cmake --build build-rel --parallel "$(nproc)" \
+ && cmake --install build-rel \
+ && /opt/yosys/bin/yosys -V
+
+FROM ubuntu:24.04
+ARG DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      python3 python3-bitarray python3-docker python3-podman \
+      libreadline8t64 tcl libffi8 zlib1g libfl2 \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=yosys /opt/yosys /opt/yosys
+ENV PATH="/opt/yosys/bin:${PATH}" HOME=/tmp
