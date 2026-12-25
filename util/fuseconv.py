@@ -123,6 +123,7 @@ def write_svf(file, svf_bits, device, *, comment, operation='program', secure=Fa
     `secure` sets read protection after programming and verifying (the vendor's
     Program/Verify/Secure, and its Program/Verify of a JED file with `G1`).
     """
+    jtag, waits = device.jtag, device.jtag['flow']['waits']
     # This code is kind of awful.
     def emit_header():
         for comment_line in comment.splitlines():
@@ -135,19 +136,27 @@ def write_svf(file, svf_bits, device, *, comment, operation='program', secure=Fa
         file.write("TDR 0;\n")
         file.write("TIR 0;\n")
         file.write("STATE RESET;\n")
+    def emit_ir(instruction):
+        file.write("SIR {} TDI ({:03x});\n".format(jtag['ir_length'], instruction))
+    def emit_key(key):
+        file.write("SDR {} TDI ({:03x});\n".format(jtag['key_length'], key))
+    def emit_address(address):
+        file.write("SDR {} TDI ({:03x});\n".format(jtag['address_length'], address))
+    def emit_wait(name):
+        file.write("RUNTEST IDLE {}E-6 SEC;\n".format(waits[name]))
     def emit_check_idcode(idcode, mask=0xffffffff):
         file.write("// Check IDCODE\n")
-        file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.IDCODE))
+        emit_ir(ATF15xxInstr.IDCODE)
         file.write("SDR 32 TDI (ffffffff)\n\tTDO ({:08x})\n\tMASK ({:08x});\n".format(idcode, mask))
     def emit_enable():
         file.write("// ISC enable\n")
-        file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.ISC_CONFIG))
-        file.write("SDR 10 TDI ({:03x});\n".format(0x1b9)) # magic constant?
+        emit_ir(ATF15xxInstr.ISC_CONFIG)
+        emit_key(jtag['enable_key'])
         file.write("STATE IDLE;\n")
     def emit_disable():
         file.write("// ISC disable\n")
-        file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.ISC_CONFIG))
-        file.write("SDR 10 TDI ({:03x});\n".format(0x000))
+        emit_ir(ATF15xxInstr.ISC_CONFIG)
+        emit_key(jtag['disable_key'])
         file.write("STATE IDLE;\n")
     def emit_unknown():
         # ATMISP does this for unknown reasons. DR seems to be just BYPASS. Removing this
@@ -155,30 +164,30 @@ def write_svf(file, svf_bits, device, *, comment, operation='program', secure=Fa
         # or capture/update DR), but let's keep it for now. Vendor tools wouldn't emit SIR
         # without any reason whatsoever, right? Right??
         file.write("// ISC unknown\n")
-        file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.ISC_UNKNOWN))
+        emit_ir(ATF15xxInstr.ISC_UNKNOWN)
     def emit_erase():
         file.write("// ISC erase\n")
-        file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.ISC_LATCH_ERASE))
-        file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.ISC_PROGRAM_ERASE))
-        file.write("RUNTEST IDLE 210E-3 SEC;\n")
+        emit_ir(ATF15xxInstr.ISC_LATCH_ERASE)
+        emit_ir(ATF15xxInstr.ISC_PROGRAM_ERASE)
+        emit_wait('erase')
         emit_unknown()
     def emit_program(address, data):
         file.write("// ISC program word\n")
-        file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.ISC_ADDRESS))
-        file.write("SDR 11 TDI ({:03x});\n".format(address))
-        file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.ISC_DATA | (address >> 8)))
+        emit_ir(ATF15xxInstr.ISC_ADDRESS)
+        emit_address(address)
+        emit_ir(device.data_instruction(address))
         file.write("SDR {} TDI ({:0{}x});\n".format(len(data),
             int(data.to01()[::-1], 2), len(data) // 4))
-        file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.ISC_PROGRAM_ERASE))
-        file.write("RUNTEST IDLE 30E-3 SEC;\n")
+        emit_ir(ATF15xxInstr.ISC_PROGRAM_ERASE)
+        emit_wait('program')
         emit_unknown()
     def emit_verify(address, data):
         file.write("// ISC verify word\n")
-        file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.ISC_ADDRESS))
-        file.write("SDR 11 TDI ({:03x});\n".format(address))
-        file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.ISC_READ))
-        file.write("RUNTEST IDLE 20E-3 SEC;\n")
-        file.write("SIR 10 TDI ({:03x});\n".format(ATF15xxInstr.ISC_DATA | (address >> 8)))
+        emit_ir(ATF15xxInstr.ISC_ADDRESS)
+        emit_address(address)
+        emit_ir(ATF15xxInstr.ISC_READ)
+        emit_wait('read')
+        emit_ir(device.data_instruction(address))
         file.write("SDR {} TDI ({:0{}x})\n\tTDO ({:0{}x})\n\tMASK ({:0{}x});\n".format(len(data),
             int(data.to01()[::-1], 2), len(data) // 4,
             int(data.to01()[::-1], 2), len(data) // 4,

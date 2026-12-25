@@ -33,6 +33,8 @@ AS-series CPLDs have a 10 bit long instruction register, and support the followi
 
    Update the description and usage for the ``ATF_UNKNOWN`` instruction based on recent discoveries.
 
+The chip database has all of this page that a programmer needs as data, in the node :ref:`device['jtag'] <schema-jtag>`: the instructions (there ``ISC_READ_UES``, ``ISC_CONFIG``, ``ISC_READ``, ``ISC_DATA``, ``ISC_PROGRAM_ERASE``, ``ISC_ADDRESS``, ``ISC_LATCH_ERASE`` and ``ISC_UNKNOWN``), the register lengths and keys, the memory layout, the fuse packing, and the steps of every operation with their waits. :doc:`fuseconv <../tools/fuseconv>` works from that node alone.
+
 .. _jtagas-layout:
 
 Memory layout
@@ -62,7 +64,7 @@ During :ref:`programming <flowas-program>` or :ref:`reading <flowas-read>`, the 
 Programming flows
 =================
 
-In all programming flows below, after shifting into IR or DR, enter Run-Test/Idle.
+In all programming flows below, after shifting into IR or DR, enter Run-Test/Idle. The waits are given as round numbers; the database (``flow['waits']``) and fuseconv have each as the vendor software's files have it, one microsecond longer (and the waits around the first and the last TAP reset of a file another 20 µs).
 
 .. _flowas-read-ues:
 
@@ -257,34 +259,63 @@ Fuse packing
 
 Running the place & route tool produces a fuse map; a 1d sequence of fuses. However, the device's Flash memory is organized as a series of words; a 2d array of cells. Fuses can be packed into and unpacked from the Flash memory by applying the permutations described below.
 
-In all of the code fragments below, let ``jed_index`` be the index of a fuse, ``svf_row`` be the address of a word, and ``svf_col`` be the bit offset into the word. Then, packing and unpacking are bit copy operations between the two representations.
+The chip database has the packing as runs of fuses (:ref:`device['jtag']['packing'] <schema-jtag>`). For the fuse ``k`` places after the first of a run, let ``q = k div period`` and ``r = k mod period``. If the run goes along the address, the fuse is in the word at ``address + r``, in bit ``bit - q``; if it goes along the bit, in the word at ``address + q``, in bit ``bit - r``. A cell that no fuse is in is always 1, and the fuses after the last run (reserved, always 0) are in no word.
+
+``fuzzers/036-jtag`` finds the cell of every fuse from SVF files that the vendor software writes for fuse maps with a pattern (:ref:`above <jtagas-determined>`), and folds the result into runs: from the lowest fuse not yet in a run, a run goes along the axis on which the next fuse lies, its period is the number of consecutive fuses that lie on that axis, and it is as long as the fuses that follow are where it puts them. The maps in ``fusemap/`` were made earlier by the same method, with ``python3 -m util.patgen``, the vendor software and ``python3 -m util.patmatch`` (``fusemap/generate.sh``); the fuzzer's map equals them, which ``util/test_fuseconv_vendor.py`` checks for every fuse and cell. ``python3 -m util.device`` writes the maps back from the runs.
 
 ATF1502AS
 ---------
 
-The following snippet implements the packing (``jed_to_svf_coords``) and unpacking (``svf_to_jed_coords``) permutations for ATF1502AS:
+.. table::
+   :widths: auto
 
-.. literalinclude:: ../../util/device.py
-   :linenos:
-   :lines: 85-105,107-134
-   :dedent: 4
+   ================ =========== ======= ========== ===========
+   Fuses            Address     Bit     Period     Along
+   ================ =========== ======= ========== ===========
+   ``0..7680``      ``c``       79      96         ``address``
+   ``7680..15360``  ``80``      79      96         ``address``
+   ``15360..16320`` ``0``       79      80         ``bit``
+   ``16320..16720`` ``e0``      79      5          ``address``
+   ``16720..16750`` ``e0``      85      5          ``address``
+   ``16750..16782`` ``100``     31      32         ``bit``
+   ``16782..16786`` ``200``     3       4          ``bit``
+   ``16786..16802`` ``300``     15      16         ``bit``
+   ================ =========== ======= ========== ===========
 
 ATF1504AS
 ---------
 
-The following snippet implements the packing (``jed_to_svf_coords``) and unpacking (``svf_to_jed_coords``) permutations for ATF1504AS:
+.. table::
+   :widths: auto
 
-.. literalinclude:: ../../util/device.py
-   :linenos:
-   :lines: 150-168,170-197
-   :dedent: 4
+   ================ =========== ======= ========== ===========
+   Fuses            Address     Bit     Period     Along
+   ================ =========== ======= ========== ===========
+   ``0..15360``     ``c``       165     96         ``address``
+   ``15360..30720`` ``80``      165     96         ``address``
+   ``30720..32640`` ``0``       165     160        ``bit``
+   ``32640..34134`` ``e0``      165     9          ``address``
+   ``34134..34166`` ``100``     31      32         ``bit``
+   ``34166..34170`` ``200``     3       4          ``bit``
+   ``34170..34186`` ``300``     15      16         ``bit``
+   ================ =========== ======= ========== ===========
 
 ATF1508AS
 ---------
 
-The following snippet implements the packing (``jed_to_svf_coords``) and unpacking (``svf_to_jed_coords``) permutations for ATF1508AS:
+.. table::
+   :widths: auto
 
-.. literalinclude:: ../../util/device.py
-   :linenos:
-   :lines: 213-231,233-260
-   :dedent: 4
+   ================ =========== ======= ========== ===========
+   Fuses            Address     Bit     Period     Along
+   ================ =========== ======= ========== ===========
+   ``0..30720``     ``c``       325     96         ``address``
+   ``30720..61440`` ``80``      325     96         ``address``
+   ``61440..65280`` ``0``       325     320        ``bit``
+   ``65280..74082`` ``e0``      325     27         ``address``
+   ``74082..74114`` ``100``     31      32         ``bit``
+   ``74114..74118`` ``200``     3       4          ``bit``
+   ``74118..74134`` ``300``     15      16         ``bit``
+   ================ =========== ======= ========== ===========
+
+Addresses are hexadecimal, the rest decimal; a range of fuses excludes its upper bound.
