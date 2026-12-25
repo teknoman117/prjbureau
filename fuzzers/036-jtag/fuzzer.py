@@ -14,7 +14,7 @@ from util import database, progress, root_dir, atmisp, vendor
 # derived from the SVF files that the vendor programming software (Atmel ATMISP 7.3) writes for
 # inputs made here. Nothing in this file is a fact about a device: the constants below say what
 # is asked of the vendor software and how what is found is named. The vendor software is run
-# through util.atmisp, without a display; its files stay in work/jtag/.
+# through util.atmisp, without a display; its files stay in work/jtag/ (see CLAUDE.md here).
 #
 # This module must not use util.device, util.fuseconv or what is built on them: they read the
 # node that this step writes.
