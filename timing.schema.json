@@ -1,0 +1,559 @@
+{
+  "$schema": "http://json-schema.org/draft/2019-09/schema#",
+  "$id": "https://whitequark.github.io/prjbureau/database/timing.schema.json",
+  "definitions": {
+    "id": {"type": "string", "pattern": "^[tf][A-Z][A-Za-z0-9]*(_reg)?$"},
+    "page": {"type": "integer", "minimum": 1},
+    "grade": {"type": "string", "pattern": "^-[0-9]+$"},
+    "cited": {
+      "type": "object",
+      "properties": {
+        "table": {"type": "string", "minLength": 1},
+        "figure": {"type": "string", "minLength": 1},
+        "page": {"$ref": "#/definitions/page"}
+      },
+      "required": ["page"],
+      "anyOf": [{"required": ["table"]}, {"required": ["figure"]}]
+    },
+    "noted": {
+      "type": "object",
+      "properties": {
+        "note": {"type": "string", "minLength": 1},
+        "table": {"type": "string", "minLength": 1},
+        "figure": {"type": "string", "minLength": 1},
+        "section": {"type": "string", "minLength": 1},
+        "page": {"$ref": "#/definitions/page"},
+        "equation": {"type": "string", "minLength": 1},
+        "quote": {"type": "string", "minLength": 1}
+      },
+      "required": ["note", "page"],
+      "anyOf": [{"required": ["table"]}, {"required": ["figure"]}, {"required": ["section"]}],
+      "additionalProperties": false
+    },
+    "figure": {
+      "type": "object",
+      "properties": {
+        "figure": {"type": "string", "minLength": 1},
+        "title": {"type": "string", "minLength": 1},
+        "page": {"$ref": "#/definitions/page"},
+        "plots": {"enum": ["tPD", "tCO", "tSU"]},
+        "against": {"enum": ["supply", "temperature"]},
+        "unit": {"enum": ["V", "°C"]},
+        "fixed": {"type": "string", "minLength": 1},
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"at": {"type": "number"}, "value": {"type": "number"}},
+            "required": ["at", "value"],
+            "additionalProperties": false
+          },
+          "minItems": 2
+        },
+        "read": {"type": "string", "minLength": 1},
+        "uncertainty": {"type": "number", "exclusiveMinimum": 0}
+      },
+      "required": ["title", "page", "plots", "against", "unit", "fixed", "points", "read", "uncertainty"],
+      "additionalProperties": false
+    },
+    "chosen": {
+      "type": "object",
+      "properties": {"by_rule": {"$ref": "#/definitions/id"},
+                     "by_print": {"type": "array", "items": {"$ref": "#/definitions/id"}}},
+      "required": ["by_rule", "by_print"],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "what": {"type": "string", "minLength": 1},
+        "covered": {"type": "boolean"},
+        "parameter": {"anyOf": [{"$ref": "#/definitions/id"}, {"type": "null"}]},
+        "rule": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "source": {"$ref": "#/definitions/noted"},
+        "also": {"type": "array", "items": {"$ref": "#/definitions/noted"}, "minItems": 1},
+        "interpretation": {"type": "string", "minLength": 1},
+        "reason": {"type": "string", "minLength": 1},
+        "nearest": {"type": "array", "items": {"$ref": "#/definitions/id"}, "minItems": 1}
+      },
+      "required": ["id", "what", "covered", "parameter"],
+      "if": {"properties": {"covered": {"const": false}}},
+      "then": {"properties": {"parameter": {"type": "null"}}, "required": ["reason", "nearest"]},
+      "else": {"anyOf": [{"required": ["source"]}, {"required": ["interpretation"]}]},
+      "additionalProperties": false
+    },
+    "bounds": {
+      "type": "object",
+      "properties": {"min": {"type": "number"}, "max": {"type": "number"}},
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "parameter": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/definitions/id"},
+        "symbol": {"type": "string", "pattern": "^[tf][A-Z][A-Za-z0-9]*$"},
+        "name": {"type": "string", "minLength": 1},
+        "conditions": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["external", "internal", "adder", "power-down"]},
+        "unit": {"enum": ["ns", "MHz", "µs"]},
+        "unit_printed": {"type": ["string", "null"]},
+        "table": {"type": "string", "minLength": 1},
+        "page": {"$ref": "#/definitions/page"},
+        "values": {
+          "type": "object",
+          "patternProperties": {"^-[0-9]+$": {"$ref": "#/definitions/bounds"}},
+          "minProperties": 1,
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "symbol", "name", "kind", "unit", "table", "page", "values"],
+      "additionalProperties": false
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "device": {"type": "string", "pattern": "^ATF15[0-9]{2}[A-Z]+$"},
+        "parts": {"type": "array", "items": {"type": "string", "pattern": "^ATF15[0-9]{2}[A-Z]+$"},
+                  "minItems": 1, "uniqueItems": true},
+        "source": {
+          "type": "object",
+          "properties": {
+            "publisher": {"type": "string", "minLength": 1},
+            "title": {"type": "string", "minLength": 1},
+            "revision": {"type": "string", "minLength": 1},
+            "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$"},
+            "obtained": {"type": "string", "minLength": 1},
+            "replaces": {"type": "string", "minLength": 1},
+            "replaces_printed": {"type": "string", "minLength": 1}
+          },
+          "required": ["publisher", "title", "revision", "date", "obtained"],
+          "additionalProperties": false
+        },
+        "conditions": {
+          "type": "object",
+          "properties": {
+            "operating": {
+              "allOf": [{"$ref": "#/definitions/cited"}],
+              "properties": {
+                "temperature": {
+                  "type": "object",
+                  "properties": {
+                    "commercial": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+                    "industrial": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+                    "unit": {"const": "°C"}
+                  },
+                  "required": ["commercial", "industrial", "unit"],
+                  "additionalProperties": false
+                },
+                "supply": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {"name": {"type": "string"}, "commercial": {"type": "string"},
+                                   "industrial": {"type": "string"}},
+                    "required": ["name", "commercial", "industrial"],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                },
+                "table": {}, "page": {}
+              },
+              "required": ["temperature", "supply", "table"],
+              "additionalProperties": false
+            },
+            "output_load": {
+              "allOf": [{"$ref": "#/definitions/cited"}],
+              "properties": {
+                "supply": {"type": "string"}, "R1": {"type": "string"}, "R2": {"type": "string"},
+                "CL": {"type": "string"}, "note": {"type": "string"},
+                "at_3V": {
+                  "type": "object",
+                  "properties": {"supply": {"type": "string"}, "R1": {"type": "string"},
+                                 "R2": {"type": "string"}, "note": {"type": "string"}},
+                  "required": ["supply", "R1", "R2", "note"],
+                  "additionalProperties": false
+                },
+                "figure": {}, "page": {}
+              },
+              "required": ["supply", "R1", "R2", "CL", "figure"],
+              "additionalProperties": false
+            },
+            "input": {
+              "allOf": [{"$ref": "#/definitions/cited"}],
+              "properties": {
+                "driving_levels": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
+                "measurement_level": {"type": "string"},
+                "rise_fall": {"type": "string"},
+                "figure": {}, "page": {}
+              },
+              "required": ["driving_levels", "measurement_level", "rise_fall", "figure"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["operating", "output_load", "input"],
+          "additionalProperties": false
+        },
+        "io_supply": {
+          "type": "object",
+          "properties": {
+            "core": {"type": "string", "minLength": 1},
+            "supplies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "volts": {"type": "string", "minLength": 1},
+                  "is": {"enum": ["core", "low"]},
+                  "output_delay": {"$ref": "#/definitions/chosen"},
+                  "output_enable_delay": {"$ref": "#/definitions/chosen"}
+                },
+                "required": ["volts", "is", "output_delay", "output_enable_delay"],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "remark": {"type": "string", "minLength": 1}
+          },
+          "required": ["core", "supplies"],
+          "additionalProperties": false
+        },
+        "grades": {"type": "array", "items": {"$ref": "#/definitions/grade"}, "minItems": 1,
+                   "uniqueItems": true},
+        "ordering": {
+          "allOf": [{"$ref": "#/definitions/cited"}],
+          "properties": {
+            "codes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {"part": {"type": "string"}, "grade": {"$ref": "#/definitions/grade"},
+                               "range": {"enum": ["commercial", "industrial"]}},
+                "required": ["part", "grade", "range"],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "table": {}, "page": {}
+          },
+          "required": ["codes", "table"],
+          "additionalProperties": false
+        },
+        "model": {
+          "allOf": [{"$ref": "#/definitions/cited"}],
+          "properties": {"figure": {}, "page": {}},
+          "required": ["figure"],
+          "additionalProperties": false
+        },
+        "notes": {
+          "type": "object",
+          "patternProperties": {"^.+$": {"type": "array", "items": {"type": "string"}}},
+          "additionalProperties": false
+        },
+        "figures": {
+          "type": "object",
+          "properties": {
+            "normalized_delay": {"type": "array", "items": {"$ref": "#/definitions/figure"}},
+            "other": {
+              "type": "object",
+              "properties": {"pages": {"type": "array", "items": {"$ref": "#/definitions/page"}, "minItems": 1},
+                             "figures": {"type": "string"}, "plot": {"type": "string"}},
+              "required": ["pages", "figures", "plot"],
+              "additionalProperties": false
+            },
+            "remark": {"type": "string"}
+          },
+          "required": ["normalized_delay"],
+          "additionalProperties": false
+        },
+        "absent": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"id": {"$ref": "#/definitions/id"}, "reason": {"type": "string", "minLength": 1},
+                           "so": {"type": "string", "minLength": 1}},
+            "required": ["id", "reason", "so"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "parameters": {"type": "array", "items": {"$ref": "#/definitions/parameter"}, "minItems": 1}
+      },
+      "required": ["device", "parts", "source", "conditions", "io_supply", "grades", "ordering", "model",
+                   "notes", "figures", "parameters"],
+      "additionalProperties": false
+    },
+    "path": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
+        "what": {"type": "string", "minLength": 1},
+        "add": {"type": "array", "items": {"$ref": "#/definitions/id"}, "minItems": 1},
+        "subtract": {"type": "array", "items": {"$ref": "#/definitions/id"}, "minItems": 1},
+        "steps": {
+          "type": "object",
+          "properties": {"add": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+                         "subtract": {"type": "array", "items": {"type": "string"}, "minItems": 1}},
+          "required": ["add"],
+          "additionalProperties": false
+        },
+        "not_steps": {"type": "string", "minLength": 1},
+        "select": {"type": "object", "additionalProperties": {"type": "string"}, "minProperties": 1},
+        "floor": {"type": "number"},
+        "reciprocal": {"const": true},
+        "source": {"$ref": "#/definitions/noted"},
+        "interpretation": {"type": "string", "minLength": 1},
+        "compare": {
+          "type": "object",
+          "properties": {"parameter": {"$ref": "#/definitions/id"}, "bound": {"enum": ["min", "max"]}},
+          "required": ["parameter", "bound"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "what", "add"],
+      "anyOf": [{"required": ["source"]}, {"required": ["interpretation"]}],
+      "oneOf": [{"required": ["steps"]}, {"required": ["not_steps"]}],
+      "additionalProperties": false
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "what": {"type": "string", "minLength": 1},
+        "choose": {"type": "object", "propertyNames": {"$ref": "#/definitions/id"},
+                   "additionalProperties": {"type": "string"}, "minProperties": 2},
+        "selection": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"slew_rate": {"enum": ["fast", "slow"]}, "io_supply": {"enum": ["core", "low"]},
+                           "parameter": {"$ref": "#/definitions/id"}},
+            "required": ["slew_rate", "io_supply", "parameter"],
+            "additionalProperties": false
+          },
+          "minItems": 4, "maxItems": 4
+        },
+        "count": {
+          "type": "object",
+          "properties": {
+            "formula": {"type": "string", "minLength": 1},
+            "terms": {"type": "string", "minLength": 1},
+            "reading": {
+              "type": "object",
+              "properties": {"formula": {"type": "string", "minLength": 1},
+                             "lenders": {"type": "string", "minLength": 1},
+                             "never_less": {"type": "boolean"},
+                             "interpretation": {"type": "string", "minLength": 1}},
+              "required": ["formula", "lenders", "never_less", "interpretation"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["formula", "terms"],
+          "additionalProperties": false
+        },
+        "adds": {"$ref": "#/definitions/id"},
+        "per": {"type": "string", "minLength": 1},
+        "added_to": {"type": "array", "items": {"$ref": "#/definitions/id"}, "minItems": 1},
+        "options": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {"type": "array", "items": {"$ref": "#/definitions/id"}, "minItems": 1}
+          }
+        },
+        "source": {"$ref": "#/definitions/noted"}
+      },
+      "required": ["id", "what", "source"],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "about": {"type": "string"},
+    "documents": {"type": "array", "items": {"$ref": "#/definitions/document"}, "minItems": 1},
+    "selection": {
+      "type": "object",
+      "properties": {
+        "rule": {"type": "string", "minLength": 1},
+        "by": {"const": "source.date"},
+        "take": {"const": "latest"},
+        "defaults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"part": {"type": "string", "pattern": "^ATF15[0-9]{2}[A-Z]+$"},
+                           "grade": {"$ref": "#/definitions/grade"},
+                           "revision": {"type": "string", "minLength": 1}},
+            "required": ["part", "grade", "revision"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["rule", "by", "take", "defaults"],
+      "additionalProperties": false
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "publisher": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "number": {"type": "string", "minLength": 1},
+          "revision": {"type": "string", "minLength": 1},
+          "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$"},
+          "pages": {"type": "integer", "minimum": 1},
+          "obtained": {"type": "string", "minLength": 1},
+          "covers": {"type": "array", "items": {"type": "string", "pattern": "^ATF15[0-9]{2}[A-Z]+$"},
+                     "minItems": 1},
+          "has": {"type": "string", "minLength": 1}
+        },
+        "required": ["id", "publisher", "title", "number", "revision", "date", "pages", "obtained",
+                     "covers", "has"],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "about": {"type": "string"},
+        "figure": {"$ref": "#/definitions/noted"},
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "parameters": {"type": "array", "items": {"$ref": "#/definitions/id"}, "minItems": 1},
+              "from": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+              "to": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+            },
+            "required": ["name", "parameters", "from", "to"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "definitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"id": {"$ref": "#/definitions/id"}, "says": {"type": "string", "minLength": 1},
+                           "source": {"$ref": "#/definitions/noted"}},
+            "required": ["id", "says", "source"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "rules": {"type": "array", "items": {"$ref": "#/definitions/rule"}, "minItems": 1},
+        "io_supply": {
+          "type": "object",
+          "properties": {"core": {"type": "string", "minLength": 1}, "low": {"type": "string", "minLength": 1}},
+          "required": ["core", "low"],
+          "additionalProperties": false
+        },
+        "dedicated_inputs": {
+          "type": "object",
+          "properties": {
+            "about": {"type": "string", "minLength": 1},
+            "devices": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "device": {"type": "string", "pattern": "^ATF15[0-9]{2}[A-Z]+$"},
+                  "pads": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {"pad": {"type": "string", "minLength": 1},
+                                     "specials": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+                                     "printed": {"type": "string", "minLength": 1},
+                                     "networks": {"type": "array", "items": {"type": "string"}, "minItems": 1}},
+                      "required": ["pad", "specials", "printed", "networks"],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {"revision": {"type": "string", "minLength": 1},
+                                   "table": {"type": "string", "minLength": 1},
+                                   "page": {"$ref": "#/definitions/page"},
+                                   "package": {"type": "string", "minLength": 1},
+                                   "pins": {"type": "object", "additionalProperties": {"type": "string"}}},
+                    "required": ["revision", "table", "page", "package", "pins"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["device", "pads", "source"],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": ["about", "devices"],
+          "additionalProperties": false
+        },
+        "steps": {"type": "array", "items": {"$ref": "#/definitions/step"}, "minItems": 1},
+        "paths": {"type": "array", "items": {"$ref": "#/definitions/path"}, "minItems": 1},
+        "reduced_power": {
+          "type": "object",
+          "properties": {
+            "adder": {"$ref": "#/definitions/id"},
+            "added_to": {"type": "array", "items": {"$ref": "#/definitions/id"}, "minItems": 1},
+            "printed": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {"where": {"type": "string"}, "text": {"type": "string"}},
+                "required": ["where", "text"],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "pulse_widths": {
+              "type": "object",
+              "properties": {"parameters": {"type": "array", "items": {"$ref": "#/definitions/id"}, "minItems": 1},
+                             "status": {"enum": ["open"]},
+                             "literal": {"type": "string", "minLength": 1},
+                             "not_said": {"type": "string", "minLength": 1},
+                             "safe": {"type": "string", "minLength": 1}},
+              "required": ["parameters", "status", "literal", "not_said", "safe"],
+              "additionalProperties": false
+            },
+            "remark": {"type": "string"}
+          },
+          "required": ["adder", "added_to", "printed", "pulse_widths", "remark"],
+          "additionalProperties": false
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "parts": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+              "revision": {"type": "string", "minLength": 1},
+              "grade": {"$ref": "#/definitions/grade"},
+              "path": {"type": "string"},
+              "computed": {"type": "number"},
+              "printed": {"type": "number"},
+              "difference": {"type": "number"},
+              "sum": {"type": "number"}
+            },
+            "required": ["parts", "revision", "grade", "path", "computed", "printed", "difference"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["about", "figure", "blocks", "definitions", "rules", "io_supply", "dedicated_inputs",
+                   "steps", "paths", "reduced_power", "checks"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["about", "documents", "selection", "notes", "model"],
+  "additionalProperties": false
+}
