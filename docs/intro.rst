@@ -76,7 +76,7 @@ To install:
 This installs:
 
 * the Python package ``prjbureau``, with the database. ``prjbureau.database.load()`` reads the database, and ``prjbureau-database --path`` prints where it is;
-* the commands ``prjbureau-fuseconv`` and ``prjbureau-fusecli`` (:doc:`tools/fuseconv`, :doc:`tools/fusecli`), and ``prjbureau-database``.
+* the commands ``prjbureau-fuseconv``, ``prjbureau-fusecli`` and ``prjbureau-svfinfo`` (:doc:`tools/fuseconv`, :doc:`tools/fusecli`, :doc:`tools/svfinfo`), and ``prjbureau-database``.
 
 .. _develop:
 
