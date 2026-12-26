@@ -128,7 +128,7 @@ class FuseconvASTestCase(unittest.TestCase):
                              (int(entry[name]['value'], 16), int(entry[name]['mask'], 16)), name)
             checked += 1
         self.assertGreater(checked, 0)
-        # no vendor BSDL file is for the ATF1502ASVL (bsdl/1502_readme.txt); fuseconv assumes the
+        # there is no BSDL file for the ATF1502ASVL; fuseconv assumes the
         # ATF1502ASV's IDCODE for it
         self.assertEqual(missing, {'ATF1502ASVL'})
 

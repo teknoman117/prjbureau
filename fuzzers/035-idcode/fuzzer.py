@@ -6,12 +6,20 @@ from util import database, progress, root_dir
 
 
 # This isn't really a fuzzer (it doesn't run the fitter): the IDCODE of every part is read from
-# its BSDL file (bsdl/, the vendor's), where it is a 32-bit pattern in which an X marks a bit
-# that may be either value. All packages of a part must agree. The vendor's readmes of the BSDL
-# packages (bsdl/*_readme.txt) name the parts each file is for: a file named for the AS part is
-# also for the low-power ASL part, and so on (e.g. "1504ASV_J44.bsd - BSDL file for
-# ATF1504ASV/ASVL in ..."); those parts get the file's IDCODE. Each density's entry lists its parts
-# (e.g. ATF1504AS, ATF1504ASL, ATF1504ASV and ATF1504ASVL); parts that no file is for get no entry.
+# its BSDL file, where it is a 32-bit pattern in which an X marks a bit that may be either value.
+# All packages of a part must agree.
+
+# The parts besides the one it is named for that a BSDL file is for, according to the readmes in
+# the archives these files are distributed in (1502BSDL.ZIP, 1504BSDL.ZIP, and 1508BSDL.ZIP on
+# Microchip's website). There is no file for the ATF1502ASVL, so that part gets no entry.
+low_power_parts = {
+    'ATF1502AS':  'ATF1502ASL',
+    'ATF1504AS':  'ATF1504ASL',
+    'ATF1504ASV': 'ATF1504ASVL',
+    'ATF1508AS':  'ATF1508ASL',
+    'ATF1508ASV': 'ATF1508ASVL',
+}
+
 
 def idcode_of(path):
     with open(path, errors='replace') as f:
@@ -25,28 +33,12 @@ def idcode_of(path):
     return value, mask
 
 
-def parts_of_readme(path):
-    """file name (upper case) -> the part names the readme gives it ("ATF1504AS/ASL" -> both)."""
-    out = {}
-    with open(path) as f:
-        for line in f:
-            match = re.match(r'\s*(\S+\.bsd)\s+-\s+BSDL file for (ATF\d+)(\w+)((?:/\w+)*) in ',
-                             line, re.I)
-            if match:
-                file, family, first, rest = match.groups()
-                out[file.upper()] = [family + suffix for suffix in [first] + rest.split('/')[1:]]
-    return out
-
-
-readme = {}
-for path in sorted(glob.glob(os.path.join(root_dir, 'bsdl', '*_readme.txt'))):
-    readme.update(parts_of_readme(path))
-
 parts = {}
 for path in sorted(glob.glob(os.path.join(root_dir, 'bsdl', '*.[bB][sS][dD]'))):
     file = os.path.basename(path)
     code = idcode_of(path)
-    for part in readme.get(file.upper(), ['ATF' + file.split('_')[0].upper()]):
+    name = 'ATF' + file.split('_')[0].upper()
+    for part in filter(None, (name, low_power_parts.get(name))):
         assert parts.setdefault(part, code) == code, f"{path}: another IDCODE for {part}"
 
 with database.transact() as db:

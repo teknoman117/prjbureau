@@ -132,8 +132,8 @@ def _variant(base, name, idcode, mask, known=True):
 
 # The parts (database: `jtag.parts`) and their IDCODEs (database: `idcodes`, from the vendor's
 # BSDL files, fuzzers/035-idcode). The words and the fuse packing are the same for every part
-# of a density. The database has no IDCODE for the ATF1502ASVL (the vendor's readmes name no
-# BSDL file for it, and the vendor programming software checks none for it). For fuseconv's own
+# of a density. The database has no IDCODE for the ATF1502ASVL (there is no BSDL
+# file for it, and the vendor programming software checks none for it). For fuseconv's own
 # flow it is given the ATF1502ASV's here, as the ASVL parts of the other densities have their
 # ASV part's: an assumption (`idcode_known` is False); the vendor's flow checks only that
 # there is an IDCODE.
