@@ -56,7 +56,7 @@ the board itself has on the chip's pins:
           normal position
   pin 4   its LED: no design drives this pin and the boundary register does not
 
-Since 2026-12-23 a Raspberry Pi Pico is wired to the board (the owner's wiring):
+Since 2026-12-23 a Raspberry Pi Pico is wired to the board:
 
   GPIO8  pin 4     GPIO9  pin 5     GPIO10 pin 6     GPIO11 pin 8
   GPIO12 pin 9     GPIO13 pin 10    GPIO14 pin 11    GPIO15 pin 12
